@@ -199,3 +199,15 @@
   `docs/P1-EXTRA-PROBES.md`。Ubuntu 主基线已编过 8 个 Nura 关键用户态组件。
 - 仍待 NetworkManager、usb-signaller、qsee-supplicant、内核、boot/rootfs 最终
   组装、GitHub Actions 实际执行和真机验收。
+
+### 同日稍后：qsee-supplicant 与 usb-signaller
+
+- **qsee-supplicant**（commit 36e06680，tar SHA-512 与 Nura 一致）：2/2 补丁；
+  Makefile `-Werror` 编译 `qsee-supplicant` 和 `qsee-app-loader` 成功，并按 Nura
+  `install-bin install-systemd install-doc` 安装到探针 chroot 的 /usr。
+- **usb-signaller**（0.4.3，tar SHA-512 与 Nura 一致）：1/1 补丁；
+  Ubuntu 安装 cargo/rustc/cargo-auditable 1.93.1，在 chroot 的 cargo 配置使用
+  USTC sparse 镜像；`cargo fetch --locked` 成功；`cargo auditable build --release
+  --frozen` 用 15m55s 成功，安装 /usr/bin/usb-signaller 与相关 unit/脚本/DBus policy。
+- 目前 Ubuntu 主基线已编译过 10 个 Nura 用户态关键组件；唯一未编译的用户态 fork
+  是 **NetworkManager 1.58.0 + 3 补丁**。尚未运行服务/真机验收。

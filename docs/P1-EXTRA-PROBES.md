@@ -10,6 +10,8 @@ QEMU binfmt），沿用 P1 已构建 rootfs 和此前装好的 libssc / libqmi /
 | hexagonrpcd | 0.5.0，github.com/linux-msm/hexagonrpc tag v0.5.0，tar SHA-512 `919146c9…c78b1b`（与 Nura APKBUILD 一致） | 5/5（serve-sns 先，再 0001–0004） | **32/32** compile/link steps；7 targets | /usr/bin/hexagonrpcd、chrecd、libhexagonrpc、sscregistrygen、3 个 hexagonrpcd systemd unit |
 | libfprint | 1.94.100_git20261116，github.com/wrobelda/libfprint commit `430e24e5…66fa6a`，tar SHA-512 `173ac668…4079b1e2`（与 Nura APKBUILD 一致） | 3/3 clean | **110/110** targets；30 build targets；Drivers=goodixoplus | libfprint-2.so.2.0.0、FPrint-2.0.gir/typelib、libfprint-2.pc |
 | 81voltd | 1.2.0，gitlab.nura.eco tag v1.2.0，tar SHA-512 `23927aae…41377fe`（与 Nura APKBUILD 一致） | 3/3 clean | **8/8** targets；2 build targets | /usr/bin/81voltd、81voltd.service、init.d |
+| qsee-supplicant | 0.1.1_git20261116，github.com/wrobelda/qsee-supplicant commit `36e06680…061d8`，tar SHA-512 `c2cc6602…3b45`（与 Nura APKBUILD 一致） | 2/2 clean | **make 成功**（`-Werror`；qsee-supplicant + qsee-app-loader） | /usr/sbin/qsee-supplicant、/usr/sbin/qsee-app-loader、2 个 systemd unit |
+| usb-signaller | 0.4.3，Codeberg tag v0.4.3，tar SHA-512 `10be75cc…39dd`（与 Nura APKBUILD 一致） | 1/1 clean | **cargo auditable build --release --frozen 成功**（15m55s，Rust 1.93.1，USTC crates 镜像） | /usr/bin/usb-signaller 4,303,800 B + units/scripts/DBus policy |
 
 ## libcamera 0.8.0（最大的一项）
 
@@ -72,8 +74,25 @@ QEMU binfmt），沿用 P1 已构建 rootfs 和此前装好的 libssc / libqmi /
 
 **已编译过 Nura 补丁的组件（Ubuntu 主基线）**：iio-sensor-proxy 3.9、libssc 0.4.4、
 libqmi 1.39.1、ModemManager 1.25.95、libcamera 0.8.0、hexagonrpcd 0.5.0、
-libfprint goodixoplus fork、81voltd 1.2.0。
+libfprint goodixoplus fork、81voltd 1.2.0、qsee-supplicant 0.1.1_git20261116、
+usb-signaller 0.4.3。
 
-**仍待**：NetworkManager 1.58.0 + 3 个 Nura 补丁、usb-signaller 0.4.3 + 补丁、
-qsee-supplicant 0.1.1、设备/UCM/固件集成脚本、内核 7.2.0 + 232 个补丁、
+**仍待**：NetworkManager 1.58.0 + 3 个 Nura 补丁、设备/UCM/固件集成脚本、
+内核 7.2.0 + 232 个补丁、
 boot.img/dtbo 与 rootfs 最终组装、GitHub Actions arm64 真实运行、真机验收。
+
+## 附带说明：qsee-supplicant 与 usb-signaller
+
+- **qsee-supplicant**：Makefile 默认 `-Wall -Wextra -Werror` 全部通过；
+  `make install-bin install-systemd install-doc` 安装到 `/usr/sbin` 与
+  `/usr/lib/systemd/system`（探针 rootfs 内）；没有运行 TEE 服务。
+- **usb-signaller**：安装 `cargo rustc cargo-auditable`（Ubuntu 1.93.1）；
+  在 chroot 的 `/root/.cargo/config.toml` 指向
+  `sparse+https://mirrors.ustc.edu.cn/crates.io-index/`，`cargo fetch --locked`
+  成功，`cargo auditable build --release --frozen` 完成。Rust 在 QEMU 下较慢，
+  发布构建 15 分 55 秒。编译产物已手动按 Nura package() 的路径装入探针 /usr；
+  Nura 的 `cargo auditable` 元数据在二进制内（未额外检查）。
+  这是编译/安装验证，**不是 USB role 运行时验证**。
+
+**重要状态：NetworkManager 1.58.0 + 3 个 Nura 补丁尚未编译。** 这是剩余用户态
+fork 中唯一未做源码验证的；之后还要进入内核构建/镜像组装。
