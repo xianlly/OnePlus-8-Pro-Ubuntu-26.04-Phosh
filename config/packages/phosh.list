@@ -1,0 +1,46 @@
+# P1 Phosh candidate package set (candidate-agnostic).
+# The build uses Apt recommends=true for this profile: the Nura reference relies
+# on useful default components (e.g. Wi-Fi helpers), so a no-recommends rootfs
+# would be misleading. One package per line; comments and blank lines ignored.
+
+# Desktop
+phosh
+phoc
+greetd
+phosh-mobile-settings
+squeekboard
+xwayland
+xdg-user-dirs
+
+# Apps the Nura reference installs/uses
+gnome-calls
+chatty
+gnome-contacts
+gnome-snapshot
+
+# Audio and feedback
+pipewire
+pipewire-pulse
+pipewire-audio
+wireplumber
+alsa-ucm-conf
+alsa-utils
+feedbackd
+
+# Connectivity / device services
+network-manager
+modemmanager
+libqmi-utils
+libqrtr-glib0
+bluez
+iw
+rfkill
+openssh-server
+
+# Base integration
+locales
+tzdata
+ca-certificates
+sudo
+upower
+power-profiles-daemon

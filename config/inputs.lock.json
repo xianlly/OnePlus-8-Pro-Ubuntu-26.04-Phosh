@@ -82,6 +82,13 @@
       "oneplus-instantnoodlep-rootfs.img": "4d1c718d612e52a46c76f106eec02369487716c097d7707521f72bab69ac4828"
     }
   },
+  "ubuntu_archive_keyring": {
+    "file": "keys/ubuntu-archive-keyring.gpg",
+    "sha256": "655e378ede8af51ed5f2ffe3669b38f124593abc1aa769c2cc76ef5986a2f835",
+    "source": "https://ports.ubuntu.com/ubuntu-ports/pool/main/u/ubuntu-keyring/ubuntu-keyring_2026.08.18_all.deb",
+    "source_deb_sha256": "fec10bd81d9ce809a5c11c6227a367611dd0e2589afebb41d46aefb350be8f40",
+    "note": "Public Ubuntu archive signing keyrings extracted from the official package; not a secret."
+  },
   "base_candidates": [
     {
       "id": "debian-trixie",

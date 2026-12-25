@@ -26,6 +26,11 @@ GROUPS = {
     "fingerprint": ["libfprint", "fprintd"],
     "audio": ["pipewire", "wireplumber"],
     "system": ["feedbackd", "upower", "power-profiles-daemon", "qbootctl", "81voltd", "usb-signaller"],
+    "p1-extra": [
+        "bluez", "pipewire-pulse", "pipewire-audio", "alsa-ucm-conf", "libqmi-utils",
+        "libqrtr-glib0", "xwayland", "xdg-user-dirs", "openssh-server", "alsa-utils",
+        "locales", "tzdata", "ca-certificates", "sudo", "iw", "rfkill",
+    ],
 }
 SOURCES = {
     "debian": ("https://qa.debian.org/madison.php", "trixie"),

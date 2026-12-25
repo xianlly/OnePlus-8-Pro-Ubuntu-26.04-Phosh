@@ -74,3 +74,61 @@
 - 还未写任何构建 rootfs/内核/软件包的实际脚本；
 - 还未确定 Debian vs Ubuntu；
 - 真机验收无记录。
+
+## 2026-12-25/26 — P1 最小 rootfs 实验
+
+### 用户协助
+
+- 用户提供了 WSL sudo 权限（不写入仓库/脚本），并要求尽量用国内源。
+- 测速：USTC、清华、阿里云、南大、华为云镜像的 Debian trixie 和 Ubuntu
+  resolute Release 均可达；**默认选 USTC**。
+- 下载/提取 Ubuntu 官方 `ubuntu-keyring_2026.08.18_all.deb`，把
+  `ubuntu-archive-keyring.gpg` 放入 `keys/`（2,334 B，SHA-256
+  `655e378e…a2f835`；deb SHA-256 `fec10bd8…be8f40`），并让 Ubuntu rootfs
+  安装 `ubuntu-keyring`。
+
+### 构建环境与尝试
+
+- WSL Debian 13 x86_64、12 核、约 6.2 GiB 可用、71 GB 空闲、mmdebstrap 1.5.7、
+  qemu-aarch64-static 10.0.13、arm64 binfmt 已启用。
+- 失败尝试（记录在 `docs/P1-RESULTS.md`）：缺 newuidmap；unshare + root 时 gid
+  映射不足；chrootless 非 fakeroot 时 postinst chown 失败。
+- `fakeroot mmdebstrap --mode=chrootless` 成功生成 trixie minbase 139 MB
+  （100.6 s），但不是最终模式。
+- 用户提供 sudo 后，改为 root + `mmdebstrap --mode=root`（真实 chroot），
+  加 USTC 镜像，写 `build/p1-rootfs.sh`。
+
+### 已成功产物（`.work/p1/`，不入 Git）
+
+| 候选/profile | 大小 | SHA-256 | 时间 |
+|---|---:|---|---:|
+| debian-trixie minbase | 145,661,440 | `fa5c2c14…476c83b` | 138.6 s |
+| debian-trixie phosh | 1,895,923,200 | `dc8e35cf…d1f5178` | 1768.1 s |
+| ubuntu-resolute minbase | 130,147,840 | `1fb29210…06ce01a` | 153.0 s |
+| ubuntu-resolute phosh | 1,770,329,600 | `755a85cb…fb9a7bbd` | 1672.6 s |
+
+- Debian Phosh tar：44,281 entries、**856 installed packages**，日志无
+  warning/error/failed；关键版本：Phosh 0.46、phoc 0.46、greetd 0.10.3、
+  NM 1.52.1、MM 1.24.0、libcamera 0.4.0、iio 3.7、pipewire 1.4.2、wireplumber
+  0.5.8、calls 48.2、chatty 0.8.7、gnome-snapshot 48.0.1。
+- Ubuntu Phosh tar：45,102 entries、**881 installed packages**，日志无
+  warning/error/failed；Phosh 0.54、phoc 0.54、NetworkManager 1.54.3、
+  ModemManager 1.25.95、libcamera 0.7.0、iio-sensor-proxy 3.8、PipeWire 1.6.2、
+  WirePlumber 0.5.13、systemd 259.5、ubuntu-keyring 在 rootfs 内。
+- 这证明两个候选的 upstream Phosh 包集安装路径可行，**不证明** Nura 的定制 fork
+  可在此基线编译，也不证明能启动/硬件可用。
+- 详细记录见 `docs/P1-RESULTS.md`。
+
+### 意外删除事件后的完整性复核
+
+- 用户误点把目录移回收站后取消。检查：目录存在，471 个已跟踪文件 0 缺失；
+  `git fsck --full` 无损坏；`check_repo.py --local-inputs` 再次 OK；之前写的
+  `build/`、`config/packages/`、`keys/` 和 `.work/p1/` 输出均在；Phosh 构建
+  job 未被中断并继续跑完。
+- 唯一被删的没有发现，未做恢复写入。
+
+### 下一步
+
+- 用两候选的 rootfs 对 Nura 关键组件做编译可行性（Build-Depends/补丁适用性），
+  再决定基线；当前只有“Ubuntu 起始包版本更接近 Nura”的线索。
+- 在 GitHub Actions arm64 上重放 P1 rootfs 构建；本地是 QEMU user 模拟。

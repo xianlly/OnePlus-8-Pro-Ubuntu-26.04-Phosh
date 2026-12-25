@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T15:13:06+00:00",
+  "observed_at": "2026-12-25T16:30:19+00:00",
   "note": "Planning snapshot only. Source-package versions on the candidate suite; not a build dependency lock.",
   "sources": {
     "debian": {
@@ -53,9 +53,7 @@
         "modemmanager": [
           "modemmanager | 1.24.0-1+deb13u1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
         ],
-        "libqmi": [
-          "libqmi | 1.36.0-1 | trixie | source"
-        ],
+        "libqmi": [],
         "libqrtr-glib": [
           "libqrtr-glib | 1.2.2-1 | trixie | source"
         ],
@@ -64,9 +62,7 @@
         ]
       },
       "camera": {
-        "libcamera": [
-          "libcamera | 0.4.0-7 | trixie | source"
-        ]
+        "libcamera": []
       },
       "sensors": {
         "iio-sensor-proxy": [
@@ -110,6 +106,57 @@
           "81voltd | 1.0.0-1+b1 | trixie | amd64"
         ],
         "usb-signaller": []
+      },
+      "p1-extra": {
+        "bluez": [
+          "bluez | 5.82-1.1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "pipewire-pulse": [
+          "pipewire-pulse | 1.4.2-1 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "pipewire-audio": [
+          "pipewire-audio | 1.4.2-1 | trixie | all"
+        ],
+        "alsa-ucm-conf": [
+          "alsa-ucm-conf | 1.2.14-1 | trixie | source, all"
+        ],
+        "libqmi-utils": [
+          "libqmi-utils | 1.36.0-1 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "libqrtr-glib0": [
+          "libqrtr-glib0 | 1.2.2-1+b2 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "xwayland": [
+          "xwayland | 2:24.1.6-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "xdg-user-dirs": [
+          "xdg-user-dirs | 0.18-2 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "openssh-server": [
+          "openssh-server | 1:10.0p1-7+deb13u4 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "alsa-utils": [
+          "alsa-utils | 1.2.14-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "locales": [
+          "locales | 2.41-12+deb13u5 | trixie | all"
+        ],
+        "tzdata": [
+          "tzdata | 2026f-0+deb13u1 | trixie | source, all"
+        ],
+        "ca-certificates": [
+          "ca-certificates | 20250419+deb13u1 | trixie | source, all"
+        ],
+        "sudo": [
+          "sudo | 1.9.16p2-3+deb13u5 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "iw": [
+          "iw | 6.9-1    | trixie | source, amd64, armel, armhf, i386, ppc64el, riscv64, s390x",
+          "iw | 6.9-1+b1 | trixie | arm64"
+        ],
+        "rfkill": [
+          "rfkill | 2.41.5-0+deb13u1 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ]
       }
     },
     "ubuntu": {
@@ -206,6 +253,56 @@
           "81voltd | 1.1.0-1 | resolute/universe | source, amd64, amd64v3, arm64, armhf"
         ],
         "usb-signaller": []
+      },
+      "p1-extra": {
+        "bluez": [
+          "bluez | 5.85-4 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "pipewire-pulse": [
+          "pipewire-pulse | 1.6.2-1ubuntu1 | resolute | amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "pipewire-audio": [
+          "pipewire-audio | 1.6.2-1ubuntu1 | resolute | all"
+        ],
+        "alsa-ucm-conf": [
+          "alsa-ucm-conf | 1.2.15.3-1ubuntu1 | resolute | source, all"
+        ],
+        "libqmi-utils": [
+          "libqmi-utils | 1.38.0-1 | resolute | amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "libqrtr-glib0": [
+          "libqrtr-glib0 | 1.2.2-2ubuntu1 | resolute | amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "xwayland": [
+          "xwayland | 2:24.1.10-1 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "xdg-user-dirs": [
+          "xdg-user-dirs | 0.19-1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "openssh-server": [
+          "openssh-server | 1:10.2p1-2ubuntu3 | resolute | amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "alsa-utils": [
+          "alsa-utils | 1.2.15.2-1ubuntu1 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "locales": [
+          "locales | 2.43-2ubuntu2 | resolute | all"
+        ],
+        "tzdata": [
+          "tzdata | 2026a-3ubuntu1 | resolute | source, all"
+        ],
+        "ca-certificates": [
+          "ca-certificates | 20260223 | resolute | source, all"
+        ],
+        "sudo": [
+          "sudo | 1.9.17p2-1ubuntu3 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "iw": [
+          "iw | 6.17-1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "rfkill": [
+          "rfkill | 2.41.3-3ubuntu2 | resolute | amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ]
       }
     }
   }

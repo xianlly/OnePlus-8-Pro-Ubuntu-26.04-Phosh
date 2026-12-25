@@ -157,13 +157,31 @@ def check_local_inputs(lock: dict) -> tuple[list[str], list[str]]:
     return problems, checked
 
 
+def check_keyring(lock: dict) -> list[str]:
+    errors: list[str] = []
+    item = lock.get("ubuntu_archive_keyring")
+    if not item:
+        return errors
+    path = ROOT / item["file"]
+    if not path.is_file():
+        return [f"Ubuntu archive keyring missing: {item['file']}"]
+    if sha256_file(path) != item["sha256"]:
+        errors.append("Ubuntu archive keyring hash mismatch")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--local-inputs", action="store_true", help="also hash large archives in the repo root")
     args = parser.parse_args()
 
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    errors = check_reference(lock) + check_locks(lock) + check_components()
+    errors = (
+        check_reference(lock)
+        + check_locks(lock)
+        + check_components()
+        + check_keyring(lock)
+    )
     print(f"reference files checked: {lock['reference']['local_tree_manifest_entries']}")
     print(f"reference manifest sha256: {lock['reference']['local_tree_manifest_sha256']}")
     print(f"pmaports patches: {len(list_reference_patches())} (last: {list_reference_patches()[-1]})")
