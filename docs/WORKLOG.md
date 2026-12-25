@@ -132,3 +132,25 @@
 - 用两候选的 rootfs 对 Nura 关键组件做编译可行性（Build-Depends/补丁适用性），
   再决定基线；当前只有“Ubuntu 起始包版本更接近 Nura”的线索。
 - 在 GitHub Actions arm64 上重放 P1 rootfs 构建；本地是 QEMU user 模拟。
+
+## 2026-12-26 — P1 第一组编译探针（libssc + iio-sensor-proxy）
+
+- 发现 Nura sensor 链还依赖 `libssc-dev`（不在 Nura pmaports 补丁里，也不在
+  Debian/Ubuntu 候选的 madison 查询结果里）。从 Codeberg 拉 libssc v0.4.4
+  （commit `0cf77b93…`）源码，和 iio-sensor-proxy 3.9 一起作为首个编译探针。
+  iio tar SHA-512 与 Nura APKBUILD 一致，Nura 自动旋转补丁干净应用。
+- 两个 Phosh tar 解到 WSL ext4（D 盘 drvfs 不能 mknod，第一次失败），用临时
+  chroot + QEMU binfmt 构建。Debian 装 105 个依赖，Ubuntu 107 个；都走 USTC。
+- **Debian trixie**：libssc 119/119 target 成功并安装（pkg-config 0.4.4）；
+  iio-sensor-proxy 3.9 + Nura 补丁 39/39 target 成功，ssc-support=enabled，
+  7 build targets。为构建安装 `python3-dev`；把 udev.pc 链接到 libudev.pc；
+  显式 `-Dudevrulesdir=/usr/lib/udev/rules.d` 后规则安装到正确位置。
+- **Ubuntu resolute**：同样 119/119 libssc、39/39 iio 成功；udev.pc 同样补别名；
+  gcc 15.2 / glib 2.88 / libqmi 1.38 / meson 1.10 的环境无阻塞。
+- 仅证明编译/链接/安装，**未运行服务、未启动、未真机验证**。因此不能据此选定
+  基线。详细命令、版本和证据在 `docs/P1-COMPILE-PROBE.md`。
+- 下一步：ModemManager 1.25.95_git20261117 + 7 个 Nura 补丁（对 libqmi 版本更敏感），
+  然后 libcamera 0.8.0 / libfprint fork / hexagonrpcd / 81voltd 等。
+- 当前 rootfs（工作拷贝，不在 Git/D 盘）在
+  `/home/xiany/oneplus-debian-phosh-work/p1/{debian-trixie-root,ubuntu-resolute-root}`；
+  本地脚本是 `.work/src/*`（非发布 packaging）。

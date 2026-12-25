@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "note": "Components required by the Nura hardware stack but not changed by its pmaports patch series and not found as packages in the candidate suites. They must be built/ported too.",
+  "components": [
+    {
+      "id": "libssc",
+      "version": "0.4.4",
+      "source": "https://codeberg.org/DylanVanAssche/libssc",
+      "git_commit": "0cf77b93b55752da34dca2dcecc06fca8665184b",
+      "license": "GPL-3.0-or-later",
+      "needed_by": "iio-sensor-proxy 3.9 with -Dssc-support=enabled (Nura temp fork)",
+      "build_system": "meson",
+      "documented_dependencies": ["glib >= 2.56", "libqmi >= 1.33.4", "protobuf-c", "protoc + protoc-gen-c"],
+      "additional_probe_build_dependencies": ["python3-dev (for the always-configured mocking tests)", "gobject-introspection"],
+      "candidate_package_status": "not found via madison for trixie or resolute",
+      "local_probe_result": "Debian trixie and Ubuntu resolute: meson setup/compile/install passed, 119/119 targets"
+    }
+  ]
+}

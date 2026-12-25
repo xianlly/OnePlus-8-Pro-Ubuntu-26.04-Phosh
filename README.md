@@ -48,7 +48,10 @@ Nura 上游 `main` 已核对到
 **P1 最新进展**：两个候选的 arm64 minbase 与 upstream Phosh rootfs 已在本地
 （WSL + qemu-user）构建成功；Debian Phosh rootfs 含 856 包、Ubuntu 881 包。
 详细产物哈希与包版本见 [`docs/P1-RESULTS.md`](docs/P1-RESULTS.md)。这只是
-upstream 包集验证，Nura fork 的编译验证、基线选择和启动测试均未完成。
+upstream 包集验证。第一组源码编译探针也已通过：**libssc 0.4.4** 与带 Nura
+自动旋转补丁的 **iio-sensor-proxy 3.9** 在 Debian、Ubuntu 两个 arm64 chroot
+里都编译/安装成功，见 [`docs/P1-COMPILE-PROBE.md`](docs/P1-COMPILE-PROBE.md)。
+其余 Nura fork 的编译验证、基线选择和启动测试仍未完成。
 
 ## 构建架构
 
