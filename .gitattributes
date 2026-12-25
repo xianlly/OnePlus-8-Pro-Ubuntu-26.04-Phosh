@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+# The Nura reference is byte-pinned by reference/nura-in-scope.sha256.
+reference/nura/** -text
+reference/*.sha256 -text

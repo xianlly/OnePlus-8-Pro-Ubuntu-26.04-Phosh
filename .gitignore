@@ -1,0 +1,24 @@
+# Local-only audit/extraction/build workspace
+/.work/
+/out/
+/cache/
+/rootfs-build/
+/files/
+
+# Source archives and generated binary artefacts are never committed
+/*.tar.gz
+/*.tar.zst
+/*.tar.xz
+/*.tar
+/*.zip
+/*.img
+/*.img.zst
+/*.deb
+/*.log
+
+# Python / editor noise
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db

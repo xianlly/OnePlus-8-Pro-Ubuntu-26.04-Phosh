@@ -1,0 +1,212 @@
+{
+  "observed_at": "2026-12-25T15:13:06+00:00",
+  "note": "Planning snapshot only. Source-package versions on the candidate suite; not a build dependency lock.",
+  "sources": {
+    "debian": {
+      "url": "https://qa.debian.org/madison.php",
+      "suite": "trixie"
+    },
+    "ubuntu": {
+      "url": "https://people.canonical.com/~ubuntu-archive/madison.cgi",
+      "suite": "resolute"
+    }
+  },
+  "distros": {
+    "debian": {
+      "desktop": {
+        "phosh": [
+          "phosh | 0.46.0-3+deb13u1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "phoc": [
+          "phoc | 0.46.0-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "greetd": [
+          "greetd | 0.10.3-4 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "phosh-mobile-settings": [
+          "phosh-mobile-settings | 0.46.0-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "squeekboard": [
+          "squeekboard | 1.43.1-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "phosh-osk-stub": [
+          "phosh-osk-stub | 0.46.0-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "gnome-calls": [
+          "gnome-calls | 48.2-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "chatty": [
+          "chatty | 0.8.7-2 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "gnome-contacts": [
+          "gnome-contacts | 48.0-2    | trixie | source",
+          "gnome-contacts | 48.0-2+b1 | trixie | amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "gnome-snapshot": [
+          "gnome-snapshot | 48.0.1-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ]
+      },
+      "network": {
+        "network-manager": [
+          "network-manager | 1.52.1-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "modemmanager": [
+          "modemmanager | 1.24.0-1+deb13u1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "libqmi": [
+          "libqmi | 1.36.0-1 | trixie | source"
+        ],
+        "libqrtr-glib": [
+          "libqrtr-glib | 1.2.2-1 | trixie | source"
+        ],
+        "libmbim": [
+          "libmbim | 1.32.0-1 | trixie | source"
+        ]
+      },
+      "camera": {
+        "libcamera": [
+          "libcamera | 0.4.0-7 | trixie | source"
+        ]
+      },
+      "sensors": {
+        "iio-sensor-proxy": [
+          "iio-sensor-proxy | 3.7-3 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "hexagonrpcd": [
+          "hexagonrpcd | 0.3.2-2 | trixie | amd64, arm64, armhf"
+        ]
+      },
+      "fingerprint": {
+        "libfprint": [
+          "libfprint | 1:1.94.9-1 | trixie | source"
+        ],
+        "fprintd": [
+          "fprintd | 1.94.5-2 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ]
+      },
+      "audio": {
+        "pipewire": [
+          "pipewire | 1.4.2-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "wireplumber": [
+          "wireplumber | 0.5.8-2 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ]
+      },
+      "system": {
+        "feedbackd": [
+          "feedbackd | 0.8.2-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "upower": [
+          "upower | 1.90.9-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "power-profiles-daemon": [
+          "power-profiles-daemon | 0.30-1.1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "qbootctl": [
+          "qbootctl | 0.2.2-1 | trixie | source, amd64, arm64, armel, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "81voltd": [
+          "81voltd | 1.0.0-1    | trixie | source, arm64, armhf",
+          "81voltd | 1.0.0-1+b1 | trixie | amd64"
+        ],
+        "usb-signaller": []
+      }
+    },
+    "ubuntu": {
+      "desktop": {
+        "phosh": [
+          "phosh | 0.54.0-1 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "phoc": [
+          "phoc | 0.54.0-1 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "greetd": [
+          "greetd | 0.10.3-5 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "phosh-mobile-settings": [
+          "phosh-mobile-settings | 0.53.0-2 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "squeekboard": [
+          "squeekboard | 1.43.1-2 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "phosh-osk-stub": [],
+        "gnome-calls": [
+          "gnome-calls | 49.1.1-1ubuntu1 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "chatty": [
+          "chatty | 0.8.9-2 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "gnome-contacts": [
+          "gnome-contacts | 49.0-2 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "gnome-snapshot": [
+          "gnome-snapshot | 50.0-0ubuntu1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ]
+      },
+      "network": {
+        "network-manager": [
+          "network-manager | 1.54.3-2ubuntu3 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "modemmanager": [
+          "modemmanager | 1.25.95-1ubuntu1 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "libqmi": [
+          "libqmi | 1.38.0-1 | resolute | source"
+        ],
+        "libqrtr-glib": [
+          "libqrtr-glib | 1.2.2-2ubuntu1 | resolute | source"
+        ],
+        "libmbim": [
+          "libmbim | 1.32.0-2ubuntu1 | resolute | source"
+        ]
+      },
+      "camera": {
+        "libcamera": [
+          "libcamera | 0.7.0-1ubuntu2 | resolute | source"
+        ]
+      },
+      "sensors": {
+        "iio-sensor-proxy": [
+          "iio-sensor-proxy | 3.8-1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "hexagonrpcd": [
+          "hexagonrpcd | 0.4.0-1 | resolute/universe | amd64, amd64v3, arm64, armhf"
+        ]
+      },
+      "fingerprint": {
+        "libfprint": [
+          "libfprint | 1:1.95.1+tod1-0ubuntu1 | resolute | source"
+        ],
+        "fprintd": [
+          "fprintd | 1.94.5-4 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ]
+      },
+      "audio": {
+        "pipewire": [
+          "pipewire | 1.6.2-1ubuntu1 | resolute | source, amd64, amd64v3, arm64, armhf, i386, ppc64el, riscv64, s390x"
+        ],
+        "wireplumber": [
+          "wireplumber | 0.5.13-1ubuntu1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ]
+      },
+      "system": {
+        "feedbackd": [
+          "feedbackd | 0.8.9-1 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "upower": [
+          "upower | 1.91.1-1 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "power-profiles-daemon": [
+          "power-profiles-daemon | 0.30-2 | resolute | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "qbootctl": [
+          "qbootctl | 0.2.2-1build1 | resolute/universe | source, amd64, amd64v3, arm64, armhf, ppc64el, riscv64, s390x"
+        ],
+        "81voltd": [
+          "81voltd | 1.1.0-1 | resolute/universe | source, amd64, amd64v3, arm64, armhf"
+        ],
+        "usb-signaller": []
+      }
+    }
+  }
+}

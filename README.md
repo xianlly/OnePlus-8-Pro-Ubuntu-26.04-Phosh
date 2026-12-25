@@ -1,0 +1,106 @@
+# OnePlus 8 Pro · Debian / Ubuntu Phosh
+
+从 **Nura（原 postmarketOS）OnePlus 8 Pro 移植**的源码与补丁出发，构建一个
+**基于 Debian 或 Ubuntu 的 Phosh** 手机系统。目标不是做一个演示 rootfs，而是把
+内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
+可用状态。
+
+> **当前状态：P0（输入锁定与仓库骨架）。还不是可启动镜像。**
+> 基线候选尚未通过真实构建比较；下文凡是“待验证”的项目都还没宣称成功。
+
+## 事实源与边界
+
+本仓库只以两个本地来源为事实依据：
+
+1. `C:\Users\xiany\Downloads\oneplus-instantnoodlep-nura-unofficial-main`
+   —— Nura 上游快照；其必要源文件已按原相对路径复制到
+   [`reference/nura/`](reference/nura/)，并由
+   [`reference/nura-in-scope.sha256`](reference/nura-in-scope.sha256) 逐字节锁定。
+2. `D:\Oneplus-debian-phosh` 中的归档（作为候选源码/对照输入）。
+
+不再参考任何设备上的旧 rootfs、旧构建树或历史验收记录。Nura 的**发布镜像**
+只可作行为观察；最终镜像必须由 Debian/Ubuntu 软件包和从源码构建的组件产生。
+
+Nura 上游 `main` 已核对到
+`246dbe0967e26b9255f3faaa9505f49b4cf98d69`（2026-11-29）。本地 Nura 的 450
+个上游源文件与它 0 差异、0 缺失；本地多出的 7 个文件是发布附件，不属于 Git 树。
+详见 [`docs/PROVENANCE.md`](docs/PROVENANCE.md)。
+
+## 已确认的关键事实
+
+- Nura 是 **Alpine/postmarketOS/musl** 系统，用 `apk` + `pmbootstrap` 构建，Phosh
+  包是 `postmarketos-ui-phosh`。**Debian/Ubuntu 版本必须重建 Nura 的用户态补丁包**，
+  不能只替换 rootfs。
+- 本地 Nura 的 100 个 `pmaports-patches/*.patch` 已全部应用到
+  `pmaports-435205da9604633a7691d3cb9489f3aa89262c82`（2026-10-25），
+  0 个失败，结果 HEAD 为 `5dd739213ba34bcaa06b0de9cfa67869e4855177`。
+  最后一份补丁是 0112，ModemManager 更新到 `git20261117`。
+- 另外两份本地 pmaports 快照在补丁 0001 就失败；它们不是这套补丁的基线。
+- 上游最新 pmaports（`c5b32a1…`，2026-12-25）**尚未验证**：网络下载过慢。当前
+  锁定仍用已验证的 435205da，不把“本地最新候选”说成“上游最新”。
+- `D:\Oneplus-debian-phosh\oneplus-instantnoodlep-install.zip` 的 SHA-256 与 Nura
+  `SHA256SUMS` 不符，`unzip -t` 在 rootfs 项报 `invalid compressed data`，**已判为
+  损坏且禁止作为输入**。Nura 仓库里的同名校验通过副本只作行为对照。
+- 基线候选是 Debian 13.8 (`trixie`) 和 Ubuntu 26.04.1 LTS (`resolute`)，两者都
+  还没有通过本仓库的构建验证。先做最小可行性对比，再定唯一基线。
+
+## 构建架构
+
+```text
+Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
+             │
+      功能矩阵 + 组件清单（docs/FEATURE-MATRIX.md）
+             │
+   ┌─────────┴──────────┐
+   │ Debian 候选        │ Ubuntu 候选
+   └─────────┬──────────┘
+      可行性对比（base gate）
+             │ 选定
+   内核 + Nura 用户态补丁包 + Phosh rootfs + 设备集成层
+             │
+     rootfs / boot.img / dtbo.img / manifest / SHA256SUMS
+             │
+    GitHub Actions（arm64）→ 静态检查 → 真机验收
+```
+
+详细设计见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 与
+[`docs/PLAN.md`](docs/PLAN.md)。
+
+## 仓库内容
+
+| 路径 | 用途 |
+|---|---|
+| [`reference/nura/`](reference/nura/) | Nura 的只读参考源：补丁、文档、固件/传感器/调制解调器 helper、测试 |
+| [`config/inputs.lock.json`](config/inputs.lock.json) | 上游 commit、输入哈希、pmaports 选择、候选基线、拒绝记录 |
+| [`docs/`](docs/) | 架构、计划、功能矩阵、来源说明、验收边界 |
+| [`tests/check_repo.py`](tests/check_repo.py) | 静态校验参考树、锁定文件、候选与补丁数量 |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | 每个 push/PR 的静态校验 |
+| `scripts/`、`packaging/`、`build/` | 后续阶段：构建、打包、验证（尚未实现） |
+
+## 本地自检
+
+在 Linux/WSL 的仓库根目录：
+
+```sh
+python3 tests/check_repo.py
+# 若本机还有大来源归档（D 盘），同时验证它们的哈希：
+python3 tests/check_repo.py --local-inputs
+```
+
+## 下一步（按门槛推进）
+
+1. **P0 完成**：参考树、输入锁、功能/组件清单、静态 CI 自检。
+2. **P1 基线验证**：分别对 Debian/Ubuntu 做最小 arm64 Phosh rootfs，验证 Nura
+   关键组件能否在该基线编译。依据真实阻塞点选基线。
+3. **P2 最小可启动**：内核 + boot 镜像 + rootfs，能启动到 Phosh。
+4. **P3 核心硬件**：音频、蓝牙、传感器、休眠/唤醒、充电等。
+5. **P4 通信**：移动数据、SMS、VoLTE、GNSS。
+6. **P5 完整功能**：五摄、视频编解码、指纹、NFC、外接显示等。
+7. **P6 发布**：可重复构建；CI 全绿；真机验收有记录；发布镜像和校验和。
+
+## 参考项目与署名
+
+本项目是独立的非官方移植，与 Nura/postmarketOS 无隶属关系。内核与设备支持工作来自
+[`darknagel/oneplus-instantnoodlep-nura-unofficial`](https://github.com/darknagel/oneplus-instantnoodlep-nura-unofficial)
+及其上游（postmarketOS、Mobian、hexagonrpc、libcamera、iio-sensor-proxy、libfprint 等）。
+各补丁保留其原项目的许可证。更多说明见 [`docs/PROVENANCE.md`](docs/PROVENANCE.md)。

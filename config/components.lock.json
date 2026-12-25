@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "derived_from": {
+    "pmaports": "pmaports-435205da9604633a7691d3cb9489f3aa89262c82",
+    "patches_applied": 100,
+    "applied_manifest": "config/pmaports-after-apply.sha256",
+    "applied_manifest_sha256": "7ca65687f3bb9abc0bd44e1c6ef844239958790d276c981df5a7e8134d11338d",
+    "applied_manifest_entries": 332,
+    "note": "Every entry is sha256 of a file in the post-patch pmaports tree. APKBUILD hashes below are taken from it."
+  },
+  "components": [
+    {
+      "id": "linux-postmarketos-qcom-sm8250",
+      "kind": "kernel",
+      "nura_pkgver": "7.2.0_git20261010",
+      "nura_pkgrel": "113",
+      "source_url": "https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux",
+      "source_tag": "sm8250-7.2.0_git20261010",
+      "local_source_archive": "linux-sm8250-7.2.0_git20261010.tar.gz",
+      "local_source_archive_sha256": "993203d3864fae0652171a5075965efa78e21867bc9c4ef05169e858004234a4",
+      "patch_files_after_apply": 232,
+      "apkbuild_sha256": "6a33e971fbddc3831a2e0e772a36a2f212b908551b83f070e986f0c017db8379",
+      "distro_action": "build-kernel-package-and-boot-image",
+      "phosh_required": true
+    },
+    {
+      "id": "modemmanager",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "9999_1.25.95_git20261117",
+      "nura_pkgrel": "0",
+      "upstream_pkgver": "1.25.95_git20261117",
+      "source_url": "https://gitlab.freedesktop.org/mobile-broadband/ModemManager",
+      "source_commit": "2c0ecd73fc024f3f906a38b4490f31bee65b437e",
+      "patch_files_after_apply": 7,
+      "apkbuild_sha256": "c83f897d203194acf085ff0d9425517a2d55e5ba31f3a7b90ddd8c52f433de39",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "networkmanager",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "9999_1.58.0",
+      "nura_pkgrel": "4",
+      "upstream_pkgver": "1.58.0",
+      "source_url": "https://github.com/NetworkManager/NetworkManager",
+      "source_tag": "1.58.0",
+      "patch_files_after_apply": 3,
+      "apkbuild_sha256": "1ea4f9e73ddd63448c089036cfe9c26ff2d090e85c7f544b679bc3dc5b8f51bc",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "libcamera",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "9999_0.8.0",
+      "nura_pkgrel": "21",
+      "upstream_pkgver": "0.8.0",
+      "source_url": "https://gitlab.freedesktop.org/camera/libcamera",
+      "source_tag": "v0.8.0",
+      "patch_files_after_apply": 19,
+      "apkbuild_sha256": "e63c70b44f73c9fab62a4c63868657a5eb187fbf195ec83def7572ba80d1ef0e",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "iio-sensor-proxy",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "3.9",
+      "nura_pkgrel": "10",
+      "source_url": "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy",
+      "source_tag": "3.9",
+      "patch_files_after_apply": 1,
+      "apkbuild_sha256": "4d9d69601a765ed3af6976c70bc8d5c47716ff215a69d4757a00293f2838cd69",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "libfprint",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "1.94.100_git20261116",
+      "nura_pkgrel": "2",
+      "source_url": "https://github.com/wrobelda/libfprint",
+      "source_commit": "430e24e538ba137b6edcfe2e1b3b8cc29c66fa6a",
+      "patch_files_after_apply": 3,
+      "apkbuild_sha256": "47e850f5c308f7ba112575862d5b652b2bbefa78300cc2740a48ba6eec897a0e",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "hexagonrpcd",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "0.5.0",
+      "nura_pkgrel": "3",
+      "source_url": "https://github.com/linux-msm/hexagonrpc",
+      "source_tag": "v0.5.0",
+      "patch_files_after_apply": 5,
+      "apkbuild_sha256": "33a0fb1f84f2af090e256601fe2ee25f0b3238bcb5f97bfdc64705b80a9bf67e",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "81voltd",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "1.2.0",
+      "nura_pkgrel": "5",
+      "source_url": "https://gitlab.nura.eco/modem/81voltd",
+      "source_tag": "v1.2.0",
+      "patch_files_after_apply": 3,
+      "apkbuild_sha256": "5df38f411ffd888aa40efcb79ebca816fe238b7f369b5dce78685c81c8189859",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "qsee-supplicant",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "0.1.1_git20261116",
+      "nura_pkgrel": "0",
+      "source_url": "https://github.com/wrobelda/qsee-supplicant",
+      "source_commit": "36e06680cf7f690fccbdcd07abc2a64c4bb061d8",
+      "patch_files_after_apply": 2,
+      "apkbuild_sha256": "bf630b235dec996e67086b2930e4b37b6db6f1e4267607c08a572661fbe85638",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "usb-signaller",
+      "kind": "nura-fork-package",
+      "nura_pkgver": "0.4.3",
+      "nura_pkgrel": "10",
+      "source_url": "https://codeberg.org/DylanVanAssche/usb-signaller",
+      "source_tag": "v0.4.3",
+      "patch_files_after_apply": 1,
+      "apkbuild_sha256": "f1ab06426bdd1d57bb259fd35a714b60319aa0d9fe781794b9270502fbc75134",
+      "distro_action": "rebuild-with-nura-patches",
+      "phosh_required": true
+    },
+    {
+      "id": "device-oneplus-instantnoodlep",
+      "kind": "device-integration-package",
+      "nura_pkgver": "7",
+      "nura_pkgrel": "8",
+      "source_url": "https://postmarketos.org",
+      "source_detail": "files added by Nura pmaports patches (deviceinfo, kernel cmdline, extlinux/initramfs pieces)",
+      "apkbuild_sha256": "3578683b00c373323c1e651060833de14bfaf69ad307eee19b5ddd217b0aaf0a",
+      "distro_action": "port-device-configuration",
+      "phosh_required": true
+    },
+    {
+      "id": "alsa-ucm-conf-oneplus-instantnoodlep",
+      "kind": "device-integration-package",
+      "nura_pkgver": "1",
+      "nura_pkgrel": "5",
+      "source_url": "https://postmarketos.org",
+      "source_detail": "OnePlus8Pro.conf, HiFi.conf, DisplayPort.conf",
+      "apkbuild_sha256": "7b7f4ab7359da01c6f2ce2f4f10769e569ff7cac9a72ad9541ebf3397afdc7a0",
+      "distro_action": "port-ucm-files-to-debian-paths",
+      "phosh_required": true
+    },
+    {
+      "id": "firmware-oneplus-instantnoodlep",
+      "kind": "proprietary-firmware-package",
+      "nura_pkgver": "3",
+      "nura_pkgrel": "2",
+      "source_url": "https://github.com/pangwalla/oneplus-instantnoodlep-firmware",
+      "source_commit": "2dce2681689fcf615198c663555c5a7c7b3650ba",
+      "apkbuild_sha256": "b188596150c87038eba5ea0de45bc9bd63a42f2fc410427f4816eb2f231a30e9",
+      "distro_action": "refactor-to-own-partition-first-boot-firmware-extraction; do not publish vendor blobs",
+      "phosh_required": true
+    },
+    {
+      "id": "goodix-fp-overlay",
+      "kind": "plasma-mobile-addon",
+      "source_detail": "Nura pmaports patches under device/testing/goodix-fp-overlay",
+      "distro_action": "not shipped: Nura README says Phosh has no fingerprint unlock/setup overlay; fprintd still ships",
+      "phosh_required": false
+    }
+  ]
+}

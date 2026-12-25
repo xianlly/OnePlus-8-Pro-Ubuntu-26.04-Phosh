@@ -1,0 +1,95 @@
+# Nura 功能基线与验收矩阵
+
+**依据**：仅 Nura 参考仓库的
+[README](../reference/nura/README.md)、
+[docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
+**状态**：本表是目标与验收判据，不代表 Debian/Ubuntu 构建已经通过。除非另注，
+“我们”一列的当前状态都是 **未开始/待真机验收**。
+
+Nura README 的总体状态是：除明确列出的限制外，显示、触摸、GPU、声音、Wi-Fi、
+蓝牙、USB 网络、通话（VoLTE/2G）、SMS、移动数据、GPS、NFC 读取、五摄、传感器、
+指纹、硬件视频编解码、充电、震动、手电筒、USB-C 外接显示均工作。
+
+## A. 启动、桌面
+
+| ID | 能力 | Nura 参考状态 | 我们要做的验收 | 当前 |
+|---|---|---|---|---|
+| B01 | 启动、1440×3168 显示、触摸、GPU 加速 | README 状态表：工作；GPU 由 msm/dpu + freedreno | 真机启动到图形界面；触摸可操作；`glxinfo`/渲染无软件回退证据 | 未开始 |
+| B02 | Phosh 桌面会话 | README：`postmarketos-ui-phosh` 经测试 | greetd 启动 Phosh；锁屏、解锁、旋转、键盘可用 | 未开始 |
+| B03 | USB 网络 | README：工作；`172.16.42.1` 为参考文档中的手机地址 | USB 插入后宿主机出现 NCM，SSH 可登录 | 未开始 |
+| B04 | 音量键及其他按键 | Nura 使用 postmarketOS 的 key/udev 配置 | 音量键、电源键行为与 Nura 一致 | 未开始 |
+
+## B. 连接、音频
+
+| ID | 能力 | Nura 参考状态 | 验收 | 当前 |
+|---|---|---|---|---|
+| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 未开始 |
+| N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 未开始 |
+| N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 未开始 |
+| A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 未开始 |
+| A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 未开始 |
+| A03 | USB-C/DisplayPort 音频 | README：DisplayPort 音频可用，但睡眠后存在已知问题 | 插外接显示时音频与扬声器切换符合 Nura | 未开始 |
+
+## C. 传感器、指纹
+
+| ID | 能力 | Nura 参考状态 | 验收 | 当前 |
+|---|---|---|---|---|
+| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 未开始 |
+| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 未开始 |
+| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 未开始 |
+| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 未开始 |
+| S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未开始 |
+| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 未开始 |
+
+## D. 移动通信、定位
+
+| ID | 能力 | Nura 参考状态 | 验收 | 当前 |
+|---|---|---|---|---|
+| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | 未开始 |
+| C02 | SMS | README：工作，含 IMS SMS | 发送 SMS 成功并收到 | 未开始 |
+| C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 未开始 |
+| C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 未开始 |
+
+## E. 相机、视频
+
+| ID | 能力 | Nura 参考状态 | 验收 | 当前 |
+|---|---|---|---|---|
+| M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 未开始 |
+| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 未开始 |
+| M03 | 硬件视频编解码 | README：H.264/HEVC/VP8/VP9 等；V4L2 接口 | `v4l2-ctl --list-devices` 看到 venus/iris；ffmpeg/GStreamer 实际编解码 | 未开始 |
+
+## F. 电源、指示灯、外接显示
+
+| ID | 能力 | Nura 参考状态 | 验收 | 当前 |
+|---|---|---|---|---|
+| P01 | 休眠/唤醒 | README：`s2idle`、电源键、RTC、WoW；modem 唤醒等链路 | `systemctl suspend` 后能按 Nura 支持的方式唤醒 | 未开始 |
+| P02 | 充电/电量 | README：5 V 最高约 2 A；快充/无线充电未完成 | 接入充电器显示充电；电量读数/截止正确；不要求快充/无线充 | 未开始 |
+| O01 | 震动、手电筒 | README：工作 | 开关手电筒；触发震动；`white:flash` 能被 Phosh 发现（若 Phosh 暴露） | 未开始 |
+| O02 | NFC 读取 | README：读取标签工作；写入/卡模拟未测 | `neard` 可初始化 NFC，读标签；写入/卡模拟不要求 | 未开始 |
+| O03 | USB-C 外接显示 | README：视频、音频、USB hub、充电可同时工作；睡眠后音频已知问题 | 外接屏显示；DP 音频；USB 外设 | 未开始 |
+
+## G. Nura 明确的限制（不要求超过）
+
+- **指纹**：Phosh 里 `fprintd` 注册/验证可用；没有屏幕指纹解锁/设置界面（那是
+  Nura 给 Plasma Mobile 的 `goodix-fp-overlay`，不在 Phosh 目标内）。
+- **快充（Warp）/无线充电**：未完成。Nura 说明普通充电为 5 V、最高约 2 A。
+- **NFC**：只读取；写入与卡模拟未测试。
+- **外接显示**：睡眠后显示器上的声音会坏（音频路径问题）；Nura 自己仍列为限制。
+- **相机**：自动白平衡只做自动模式，未使用原厂色温曲线；主摄/超广角的全分辨率
+  模式与 30 fps 是 PDAF 取舍。验收以“照片可用且对焦正常”为目标，不要求超越 Nura。
+- **面板**：Nura README 的实测是 IN2023（EU）且为 Samsung AMS678UW01；别的面板
+  可能黑屏。这是硬件依赖/风险，不是 CI 能证明的项目。
+- 充电时手机不会进入和 Android 一样的行为（README 说明）。
+- Nura 的镜像不包含个人 Wi-Fi、APN 或密钥；我们也不得在仓库或镜像里放入这些。
+
+## H. 每个“通过”必须有证据
+
+构建阶段允许写“已完成源码构建 / 已通过静态检查”，但不能写“硬件可用”。
+硬件项目必须在探针版镜像上实测，并附：
+
+1. 镜像版本、时间、`uname -a`；
+2. 执行的命令与输出（脱敏凭据）；
+3. 观察到的结果（照片/截图可选但不要含隐私）；
+4. 未通过时的复现步骤。
+
+未来在 `docs/ACCEPTANCE-<date>.md` 记录；没有记录的项保持“未开始”。
