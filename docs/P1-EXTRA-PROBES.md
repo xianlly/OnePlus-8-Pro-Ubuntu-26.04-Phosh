@@ -1,0 +1,79 @@
+# P1 附加编译探针（Ubuntu 主基线）：相机、传感器 DSP、指纹、IMS
+
+日期：2026-12-26。运行环境：Ubuntu resolute 26.04.1 LTS arm64 chroot（WSL +
+QEMU binfmt），沿用 P1 已构建 rootfs 和此前装好的 libssc / libqmi / ModemManager 等。
+**全部只证明从源码编译、链接与安装成功；没有运行服务、没有相机/传感器/指纹真机测试。**
+
+| 组件 | 版本 / 来源 commit | Nura 补丁 | 结果 | 关键产物 |
+|---|---|---:|---|---|
+| libcamera | 0.8.0，freedesktop GitLab tag v0.8.0，archive SHA-512 `21ada092…88e060`（与 Nura APKBUILD 一致） | 19/19 干净应用 | **178/178** targets；configure 39 targets | libcamera.so 0.8.0、libcamera-base 0.8.0、ipa_softisp.so(.sign)、softisp IPA proxy、v4l2-compat.so |
+| hexagonrpcd | 0.5.0，github.com/linux-msm/hexagonrpc tag v0.5.0，tar SHA-512 `919146c9…c78b1b`（与 Nura APKBUILD 一致） | 5/5（serve-sns 先，再 0001–0004） | **32/32** compile/link steps；7 targets | /usr/bin/hexagonrpcd、chrecd、libhexagonrpc、sscregistrygen、3 个 hexagonrpcd systemd unit |
+| libfprint | 1.94.100_git20261116，github.com/wrobelda/libfprint commit `430e24e5…66fa6a`，tar SHA-512 `173ac668…4079b1e2`（与 Nura APKBUILD 一致） | 3/3 clean | **110/110** targets；30 build targets；Drivers=goodixoplus | libfprint-2.so.2.0.0、FPrint-2.0.gir/typelib、libfprint-2.pc |
+| 81voltd | 1.2.0，gitlab.nura.eco tag v1.2.0，tar SHA-512 `23927aae…41377fe`（与 Nura APKBUILD 一致） | 3/3 clean | **8/8** targets；2 build targets | /usr/bin/81voltd、81voltd.service、init.d |
+
+## libcamera 0.8.0（最大的一项）
+
+- 源码：`https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.8.0/libcamera-v0.8.0.tar.gz`。
+  19 个补丁来自已应用 pmaports 的 `temp/libcamera`，顺序 0001–0019 全部 `patch -p1` 成功。
+  也复制了 15 个 Nura tuning YAML；meson install 后把 15 个文件安装到
+  `/usr/share/libcamera/ipa/softisp`（含 uncalibrated.yaml 共 16 个）。
+- 为控制 P1 探针范围，只启用与 OnePlus 相机相关的路径：
+  `-Dpipelines=simple,uvcvideo -Dipas=softisp -Dv4l2=true -Dwerror=false -Dudev=enabled
+   -Dgstreamer=disabled -Dqcam=disabled -Dcam=disabled -Dlc-compliance=disabled
+   -Dpycamera=disabled -Dtest=false -Ddocumentation=disabled -Dtracing=disabled
+   -Dlibdw=disabled -Dlibunwind=disabled -Dandroid=disabled -Dapps-output-dng=disabled`
+- configure 输出：`Enabled pipelines: simple`、`Enabled IPA modules: softisp`、
+  `Build targets: 39`；`libyuv`、`egl`、`glesv2` 未安装开发包，在 auto 下关闭了；
+  `qcam`/`cam`/`gstreamer`/`pycamera` 明确 disabled。**这不是 Nura 的完整
+  libcamera 配置**（Nura 的 APKBUILD 只显式关 documentation、默认构建其它可用部分）。
+  P1 的最小选项已覆盖 Nura 补丁涉及的 simple pipeline + software ISP 核心。
+- 所需 apt 包（在已装编译依赖之上）：`libyaml-dev`、`libgnutls28-dev`、
+  `python3-jinja2`、`python3-ply`、`python3-yaml`。缺 jinja2 时 configure 失败；
+  libyaml/gnutls 是 configure 必需依赖。没有安装 `libyuv-dev` / EGL dev。
+- 编译/安装：`[178/178] ... v4l2-compat.so`；`pkg-config --modversion libcamera` →
+  **0.8.0**；`ipa_softisp.so` 由 gnutls 签名。Ubuntu rootfs 中原有 0.7 的旧文件
+  在探针 chroot 中仍残留在旁，这是直接装 /usr 的结果，不代表最终干净包。
+- 未验证：拍摄、AF、PDAF、tuning 的实际行为，只是编译/链接成功。
+
+## hexagonrpcd 0.5.0
+
+- 源码通过 WSL→Watt 网关从 codeload.github.com 拉取；tar SHA-512 与 Nura APKBUILD 一致。
+- 第一次按文件名 glob 排序意外把 `serve-sns-reg-version.patch` 放到最后，出现 1 个
+  hunk 冲突；按 Nura APKBUILD **原始 source 顺序**（serve-sns 先，再 0001–0004）
+  重新解包应用，5/5 干净。这是脚本顺序问题，不是补丁不兼容。
+- 依赖：`libjson-c-dev` 0.18（Ubuntu 软件包），meson 默认选项
+  `--prefix=/usr --buildtype=release`。`Build targets: 7`；32 个编译/链接步骤。
+  已安装 /usr/bin/hexagonrpcd、chrecd、libhexagonrpc.so 0.5、tools。
+
+## libfprint goodixoplus fork
+
+- 来源：github.com/wrobelda/libfprint commit `430e24e5…`；tar SHA-512 与 Nura
+  APKBUILD 一致。3 个 Nura 补丁干净应用。
+- 所需 Ubuntu 构建包（此前未装）：`libgusb-dev 0.4.9`、`libssl-dev`、
+  `libpixman-1-dev`；glib/gobject-introspection/gudev 等已在前序探针装好。
+- 构建参数严格沿用 Nura：`-Ddrivers=goodixoplus -Dgtk-examples=false -Ddoc=false
+  -Dudev_hwdb=disabled -Dudev_rules=disabled -Dinstalled-tests=false`。
+  configure 显示 Drivers=goodixoplus；cairo 未装，但 gtk-examples=false 故不阻塞。
+  **110/110** 目标完成；libfprint-2.so.2.0.0 与 GIR/typelib 安装成功。
+- 系统里原来有 Ubuntu libfprint 1.95.1；探针直接覆盖安装到 /usr，最终打包必须
+  确保 libfprint 与 fprintd 的 ABI/API 匹配（尤其 `fprintd` 1.94.5 的约定）。
+
+## 81voltd 1.2.0
+
+- gitlab.nura.eco 可达；tar SHA-512 与 Nura 一致，3 个补丁成功。
+- 依赖：`mm-glib 1.25.95`、`qmi-glib 1.39.1`（均为本仓库自建版本）；
+  `libqrtr-dev 1.1`（Ubuntu）、qrtr-tools。**qmic 在 Ubuntu 没找到**，
+  Meson 走预生成 `qmi_imsd.c/h` fallback，编译成功；最终包可考虑从 libqmi 源
+  安装 qmic 来与 Nura 的 makedepends 对齐（非阻塞）。
+- `meson setup --prefix=/usr` 默认 options；结果 2 build targets、8 个编译/链接
+  步骤；安装 81voltd、81voltd.service、init.d。
+
+## 目前 P1 已解 / 仍待
+
+**已编译过 Nura 补丁的组件（Ubuntu 主基线）**：iio-sensor-proxy 3.9、libssc 0.4.4、
+libqmi 1.39.1、ModemManager 1.25.95、libcamera 0.8.0、hexagonrpcd 0.5.0、
+libfprint goodixoplus fork、81voltd 1.2.0。
+
+**仍待**：NetworkManager 1.58.0 + 3 个 Nura 补丁、usb-signaller 0.4.3 + 补丁、
+qsee-supplicant 0.1.1、设备/UCM/固件集成脚本、内核 7.2.0 + 232 个补丁、
+boot.img/dtbo 与 rootfs 最终组装、GitHub Actions arm64 真实运行、真机验收。

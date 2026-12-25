@@ -174,3 +174,28 @@
   Debian 不可用；两边实测都可行。
 - 还没有运行 ModemManager、测试 modem，也未测 libcamera 0.8 / libfprint /
   hexagonrpcd / 81voltd / 内核。下一步是这些组件和内核构建。
+
+## 2026-12-26 上午 — P1 附加探针（Ubuntu 主基线）
+
+- **libcamera 0.8.0**：源码 archive SHA-512 与 Nura APKBUILD 一致；19/19 补丁
+  干净应用；enable `simple` pipeline + `softisp` IPA（最小组合），关闭 GStreamer/
+  Qt/qcam/cam/python/test/docs；补装 `libyaml-dev libgnutls28-dev python3-jinja2
+  python3-ply python3-yaml`。configure 39 targets，**178/178 compile/link**；
+  libcamera 0.8.0 + ipa_softisp.so（gnutls 签名）+ v4l2-compat 安装成功；
+  15 个 Nura tuning YAML 安装到 `/usr/share/libcamera/ipa/softisp`。
+  这是最小构建，不是 Nura 完整默认选项；libyuv/EGL 未使用。
+- **hexagonrpcd 0.5.0**：GitHub v0.5.0 tar SHA-512 与 Nura 一致；第一次补丁顺序
+  错（serve-sns 放最后）出现一个 hunk 冲突；按 APKBUILD 原顺序重试 5/5 成功；
+  7 targets、32/32 步骤；安装 hexagonrpcd、sscregistrygen、libhexagonrpc、units。
+- **libfprint fork**：commit 430e24e5 tar SHA-512 与 Nura 一致；3/3 补丁；
+  `-Ddrivers=goodixoplus -Dgtk-examples=false -Ddoc=false -Dudev_hwdb=disabled
+  -Dudev_rules=disabled -Dinstalled-tests=false`；补装 libgusb-dev/libssl-dev/
+  libpixman-1-dev；**110/110** 目标成功，装出 libfprint-2.so、GIR/typelib。
+- **81voltd 1.2.0**：gitlab.nura.eco 可达，tar SHA-512 与 Nura 一致；3/3 补丁；
+  依赖自建 mm-glib 1.25.95、qmi-glib 1.39.1、Ubuntu libqrtr-dev 1.1；
+  qmic 不在 Ubuntu PATH，自动走预生成 qmi_imsd.c/h 的 fallback；**8/8** 步骤，
+  安装 81voltd 与 systemd unit。
+- 全部仅是编译/链接/安装；未运行服务/未真机测试。证据在
+  `docs/P1-EXTRA-PROBES.md`。Ubuntu 主基线已编过 8 个 Nura 关键用户态组件。
+- 仍待 NetworkManager、usb-signaller、qsee-supplicant、内核、boot/rootfs 最终
+  组装、GitHub Actions 实际执行和真机验收。
