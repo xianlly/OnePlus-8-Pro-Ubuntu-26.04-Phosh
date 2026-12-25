@@ -1,8 +1,9 @@
 # 构建计划与门槛
 
-状态：**P0 已完成（本地检查通过）；P1 进行中。**
-Debian trixie 与 Ubuntu resolute 的 minbase 和 upstream Phosh rootfs 已在本地
-构建成功（见 [P1-RESULTS.md](P1-RESULTS.md)）；尚未选定基线、尚无内核或可启动镜像。
+状态：**P0 已完成（本地检查通过）；P1 的基线可行性对比已完成并选定主基线
+Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选。**
+详细结果见 [P1-RESULTS.md](P1-RESULTS.md)、[P1-COMPILE-PROBE.md](P1-COMPILE-PROBE.md)
+和 [BASE-DECISION.md](BASE-DECISION.md)；尚无内核或可启动镜像。
 所有阶段以可核对的产物和检查为准，不以“写好了脚本”算通过。
 
 ## 原则
@@ -11,7 +12,8 @@ Debian trixie 与 Ubuntu resolute 的 minbase 和 upstream Phosh rootfs 已在�
    `D:\Oneplus-debian-phosh` 的归档。其他历史仓库/设备 rootfs 不进入输入。
 2. **构建与硬件验收分离**：CI 可以证明镜像结构/软件依赖正确；传感器、通话、
    相机等只能真机验收。
-3. **发行版未定**：Debian 和 Ubuntu 先做候选验证，用真实构建结果决定，不预设。
+3. **基线由实际构建决定**：两候选 P1 验证后选 Ubuntu 为主基线；若后续硬阻塞，
+   按 `config/base.lock.json` 的复核条件重评，Debian 的已验证路径保留。
 4. **不搬运旧结论**：之前设备上的“已验证”、“默认 Debian”、“保留某槽”等一律
    不算本仓库的证据。
 5. **不追求超过 Nura**：Nura README 的已知限制保留为目标边界。
@@ -34,7 +36,7 @@ Debian trixie 与 Ubuntu resolute 的 minbase 和 upstream Phosh rootfs 已在�
 
 **下一步**：提交 P0 文件；完成组件锁定 JSON；查询两发行版包版本；搭 CI。
 
-## P1 — 基线可行性对比
+## P1 — 基线可行性对比（已完成到基线选定）
 
 为 Debian 13.8 (`trixie`) 和 Ubuntu 26.04.1 LTS (`resolute`) 各做最小实验：
 
@@ -48,6 +50,12 @@ Debian trixie 与 Ubuntu resolute 的 minbase 和 upstream Phosh rootfs 已在�
 **选择规则**：优先选择能编译最多关键组件、需要最少基础库替换/额外 fork 的
 基线；同分时再看 Phosh 版本/工具链可维护性。选择后写入 `config/base.lock.json`，
 另一条成为未启用候选。若两者都有不可接受阻塞，停下来报告，不盲目继续。
+
+**实际结果**：两边 rootfs、libssc 0.4.4 + iio 3.9、libqmi 1.39.1 + ModemManager
+1.25.95 都编过；两边 stock libqmi 都不够。基于 Phosh 0.54 等基础包更新、更接近
+Nura 源码年代，选定 **Ubuntu resolute 为主基线**，Debian 保留为备选。原始证据和
+适配点（python3-dev、udev.pc 别名、udevdir、xsltproc、libqmi）均已记录。libcamera
+0.8.0、libfprint fork、hexagonrpcd、81voltd 和内核工具链仍待 P1 的后续验证。
 
 ## P2 — 最小可启动镜像
 

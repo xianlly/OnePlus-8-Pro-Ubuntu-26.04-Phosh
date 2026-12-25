@@ -14,6 +14,21 @@
       "additional_probe_build_dependencies": ["python3-dev (for the always-configured mocking tests)", "gobject-introspection"],
       "candidate_package_status": "not found via madison for trixie or resolute",
       "local_probe_result": "Debian trixie and Ubuntu resolute: meson setup/compile/install passed, 119/119 targets"
+    },
+    {
+      "id": "libqmi",
+      "version": "1.39.1",
+      "upstream_revision": "main commit 1cad48593c8335b9b18992f97bf5320b101a112a (2026-11-14); NON_IP enum comment says Since 1.40",
+      "source": "https://gitlab.freedesktop.org/mobile-broadband/libqmi",
+      "license": "GPL-2.0-or-later",
+      "needed_by": "Nura ModemManager 1.25.95_git20261117 (>= 1.37.95 required; QMI_WDS_PDP_TYPE_NON_IP needed at compile)",
+      "build_system": "meson",
+      "candidate_stock": {
+        "debian-trixie": "1.36.0 - configure fails version >= 1.37.95",
+        "ubuntu-resolute": "1.38.0 - configure passes, compile fails missing QMI_WDS_PDP_TYPE_NON_IP"
+      },
+      "probe_build_options": "-Dman=false -Dbash_completion=false -Dintrospection=false -Dgtk_doc=false -Dfirmware_update=false -Dudev=false (qrtr stays enabled); udev requires firmware_update in its Meson",
+      "local_probe_result": "both candidates: 145/145 targets, qmi-glib 1.39.1; then Nura ModemManager 542/542 targets succeeded on both"
     }
   ]
 }

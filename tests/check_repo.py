@@ -170,6 +170,24 @@ def check_keyring(lock: dict) -> list[str]:
     return errors
 
 
+def check_base_decision(lock: dict) -> list[str]:
+    path = ROOT / "config" / "base.lock.json"
+    if not path.is_file():
+        return ["config/base.lock.json missing"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    known = {b["id"] for b in lock.get("base_candidates", [])}
+    errors: list[str] = []
+    if data.get("selected_candidate") not in known:
+        errors.append("base.lock selected candidate is not a P1 candidate")
+    fallback = data.get("fallback", {}).get("candidate")
+    if fallback not in known:
+        errors.append("base.lock fallback candidate is not a P1 candidate")
+    for ev in data.get("evidence", []):
+        if not (ROOT / ev).is_file():
+            errors.append(f"base.lock evidence missing: {ev}")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--local-inputs", action="store_true", help="also hash large archives in the repo root")
@@ -181,6 +199,7 @@ def main() -> int:
         + check_locks(lock)
         + check_components()
         + check_keyring(lock)
+        + check_base_decision(lock)
     )
     print(f"reference files checked: {lock['reference']['local_tree_manifest_entries']}")
     print(f"reference manifest sha256: {lock['reference']['local_tree_manifest_sha256']}")

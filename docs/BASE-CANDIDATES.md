@@ -1,6 +1,7 @@
 # 基线候选：Debian 与 Ubuntu
 
-**状态：候选，不是选定基线。** 2026-12-25 通过 Debian/Ubuntu 的 madison 接口查询
+**历史观察（2026-12-25，当时尚未决定）；最终决定见 [BASE-DECISION.md](BASE-DECISION.md)：
+Ubuntu resolute 为主基线，Debian trixie 为已验证备选。** 通过 Debian/Ubuntu 的 madison 接口查询
 arm64 源/二进制包版本；未经本仓库构建验证。原始响应快照在
 [`config/base-candidates.observed.json`](../config/base-candidates.observed.json)，
 可用 [`scripts/probe_distro_versions.py`](../scripts/probe_distro_versions.py) 复查。

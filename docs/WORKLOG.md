@@ -154,3 +154,23 @@
 - 当前 rootfs（工作拷贝，不在 Git/D 盘）在
   `/home/xiany/oneplus-debian-phosh-work/p1/{debian-trixie-root,ubuntu-resolute-root}`；
   本地脚本是 `.work/src/*`（非发布 packaging）。
+
+## 2026-12-26 — P1 第二组编译探针（libqmi + ModemManager）与基线决定
+
+- 下载 Nura 指定的 ModemManager commit `2c0ecd73…`，archive SHA-512 与 Nura
+  APKBUILD 一致；从已应用 pmaports 树取出 7 个补丁，全部干净应用。
+- 第一次 Debian configure 先因 `udevdir` pkg-config 变量缺失失败；加
+  `-Dudevdir=/usr/lib/udev` 后，真正的门槛是
+  `qmi-glib 1.36.0 需 >= 1.37.95`。
+- Ubuntu stock libqmi 1.38.0 过了 configure，但编译到 `mm-modem-helpers-qmi.c`
+  时缺 `QMI_WDS_PDP_TYPE_NON_IP`；需 `xsltproc`（已装）。
+- 查 libqmi 上游 main：commit `1cad4859…`（2026-11-14，project version 1.39.1），
+  枚举注释明确 `Since 1.40`。两边在 chroot 里编译安装同一份 libqmi main（145/145
+  targets；关掉不需要的 udev/firmware_update/man/introspection），得到 qmi-glib 1.39.1。
+- 用自建 libqmi 后，两候选 ModemManager 都 542/542 compile/link + install 成功。
+  **两边 stock libqmi 都不够；两边都需要自建 libqmi 和 libssc。**
+- P1 基线决定：主基线 **Ubuntu 26.04.1 LTS (resolute)**，Debian 13.8 为已验证备选；
+  依据和复核条件在 `docs/BASE-DECISION.md` / `config/base.lock.json`。没有声称
+  Debian 不可用；两边实测都可行。
+- 还没有运行 ModemManager、测试 modem，也未测 libcamera 0.8 / libfprint /
+  hexagonrpcd / 81voltd / 内核。下一步是这些组件和内核构建。

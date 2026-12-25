@@ -5,9 +5,11 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **当前状态：P1 进行中。P0 输入锁定已完成；Debian 13 与 Ubuntu 26.04 的
-> upstream Phosh rootfs 都已在本地构建成功。尚未选定基线、尚未构建内核，也
-> 还不是可启动镜像。** 下文凡是“待验证”的项目都还没宣称成功。
+> **当前状态：P1 完成关键可行性检查，主基线已选定为 Ubuntu 26.04.1 LTS
+> (`resolute`)，Debian 13.8 保留为已验证备选。** 两候选的 upstream Phosh rootfs、
+> libssc + iio-sensor-proxy、libqmi + ModemManager 都已在本地 arm64 chroot 编译通过。
+> **尚未构建内核或 boot 镜像，还不是可启动镜像。** 下文凡是“待验证”的项目
+> 都还没宣称成功。
 
 ## 事实源与边界
 
@@ -42,16 +44,18 @@ Nura 上游 `main` 已核对到
 - `D:\Oneplus-debian-phosh\oneplus-instantnoodlep-install.zip` 的 SHA-256 与 Nura
   `SHA256SUMS` 不符，`unzip -t` 在 rootfs 项报 `invalid compressed data`，**已判为
   损坏且禁止作为输入**。Nura 仓库里的同名校验通过副本只作行为对照。
-- 基线候选是 Debian 13.8 (`trixie`) 和 Ubuntu 26.04.1 LTS (`resolute`)，两者都
-  还没有通过本仓库的构建验证。先做最小可行性对比，再定唯一基线。
+- Debian 13.8 (`trixie`) 与 Ubuntu 26.04.1 LTS (`resolute`) 的 arm64 upstream
+  Phosh rootfs 都已在本地构建成功。经 P1 编译探针后选定 Ubuntu 为主基线，
+  决定与复核条件见 [`docs/BASE-DECISION.md`](docs/BASE-DECISION.md)。
 
-**P1 最新进展**：两个候选的 arm64 minbase 与 upstream Phosh rootfs 已在本地
+**P1 进展**：两个候选的 arm64 minbase 与 upstream Phosh rootfs 已在本地
 （WSL + qemu-user）构建成功；Debian Phosh rootfs 含 856 包、Ubuntu 881 包。
-详细产物哈希与包版本见 [`docs/P1-RESULTS.md`](docs/P1-RESULTS.md)。这只是
-upstream 包集验证。第一组源码编译探针也已通过：**libssc 0.4.4** 与带 Nura
-自动旋转补丁的 **iio-sensor-proxy 3.9** 在 Debian、Ubuntu 两个 arm64 chroot
-里都编译/安装成功，见 [`docs/P1-COMPILE-PROBE.md`](docs/P1-COMPILE-PROBE.md)。
-其余 Nura fork 的编译验证、基线选择和启动测试仍未完成。
+详细产物哈希与包版本见 [`docs/P1-RESULTS.md`](docs/P1-RESULTS.md)。源码探针：
+**libssc 0.4.4**、带 Nura 补丁的 **iio-sensor-proxy 3.9**、上游 main 的
+**libqmi 1.39.1**、带 7 个 Nura 补丁的 **ModemManager 1.25.95** 已在两个 arm64
+chroot 编译/安装成功，见 [`docs/P1-COMPILE-PROBE.md`](docs/P1-COMPILE-PROBE.md)。
+**两边 stock libqmi 都不够**，必须自建 libqmi 1.39.1；libssc 也必须自建。
+其余 Nura fork 的编译验证、内核和启动测试仍未完成。
 
 ## 构建架构
 

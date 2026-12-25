@@ -86,3 +86,69 @@ Nura 的 `iio-sensor-proxy` 3.9 源码（`temp/iio-sensor-proxy`）有 1 个自�
   正式 Debian 源码包/补丁。
 - 本地编译环境细节（例如 chroot 内的 `/usr/local` 状态）已修改在临时 rootfs 中，
   不在 Git、也不在最终产物里。
+
+---
+
+## 第二组编译探针：ModemManager 1.25.95 + 7 个 Nura 补丁（连带 libqmi）
+
+日期：2026-12-26。结论：**两边最终都能编译/安装 ModemManager，但两边的 stock
+libqmi 都不足以兼容 Nura 该提交；两边都需要自建 libqmi 1.39.1。**
+
+### 输入
+
+- ModemManager 上游 commit `2c0ecd73fc024f3f906a38b4490f31bee65b437e`
+  （Nura 命名为 1.25.95_git20261117）。源码 archive SHA-512 与 Nura APKBUILD 的
+  `46cda335…42bee8` 完全一致。
+- Nura 的 7 个补丁（从成功应用的 pmaports 树取出）：从
+  `0001-intel-XMM7360-fix-big-endian-handling-of-ASN-integer.patch` 到
+  `0007-broadband-modem-qmi-reset-only-real-net-ports.patch`。全部 `patch -p1` 干净应用。
+- 构建选项沿用 Nura APKBUILD 的关键项并适配 Debian 路径：
+  `-Dsystemdsystemunitdir=/usr/lib/systemd/system -Ddbus_policy_dir=/usr/share/dbus-1/system.d
+  -Dgtk_doc=false -Dpolkit=permissive -Dsystemd_journal=false
+  -Dsystemd_suspend_resume=true -Dvapi=true -Dplugin_mtk=disabled
+  -Dplugin_mtk_legacy=disabled -Dplugin_rolling=disabled -Dman=false -Dtests=false
+  -Dudevdir=/usr/lib/udev`。额外安装 `valac`、`bash-completion`、`libdbus-1-dev`。
+
+### 结果
+
+1. **Debian trixie，stock libqmi 1.36.0**：Meson configure 先因 udevdir 变量
+   缺失需要 `-Dudevdir=/usr/lib/udev`（这是 Debian 的 libudev.pc 与 Alpine eudev
+   包装差异）；设置后报：
+   `Dependency qmi-glib found: NO. Found 1.36.0 but need: '>= 1.37.95'`。
+   此时 glib 2.84、libmbim 1.32.0、libsystemd 257、gudev、polkit 都通过。
+2. **Ubuntu resolute，stock libqmi 1.38.0**：configure、qrtr 等全部通过，进入编译；
+   但在 `src/mm-modem-helpers-qmi.c:2376` 因
+   `QMI_WDS_PDP_TYPE_NON_IP` 未声明失败。Ubuntu 的 libqmi 1.38.0 头文件只到
+   `QMI_WDS_PDP_TYPE_IPV4_OR_IPV6 = 3`。另外 Ubuntu 缺 `xsltproc`（安装即可）。
+3. 查上游 libqmi main（commit `1cad48593c8335b9b18992f97bf5320b101a112a`，
+   2026-11-14，项目版本 **1.39.1**）：`qmi-enums-wds.h` 的注释明确写
+   `QMI_WDS_PDP_TYPE_NON_IP: Non IP. Since 1.40.`，枚举值 = 4。两边 stock 都不够。
+4. 两候选各自在 chroot 中构建 **libqmi main 1.39.1**（commit 同上），配置：
+   `--prefix=/usr --buildtype=release -Dman=false -Dbash_completion=false
+   -Dintrospection=false -Dgtk_doc=false -Dfirmware_update=false -Dudev=false`。
+   （libqmi 的 Meson 要求 udev 与 firmware_update 不能单独开启；这里不需要刷写
+   工具，只要核心 qmi-glib 与 qrtr。）各 **145/145 targets** 成功；
+   `pkg-config --modversion qmi-glib` → **1.39.1**，头文件包含 NON_IP。
+5. 用自建 libqmi 1.39.1 重跑 ModemManager：两候选都 configure 通过
+   (`Run-time dependency qmi-glib found: YES 1.39.1`, `Build targets: 157`），
+   **542/542 compile/link 成功并 meson install 成功**。Debian 在 8 线程下完成，
+   Ubuntu 4 线程也完成。
+
+### 对基线判断的意义
+
+- **两候选均具备构建 Nura 通信用户态关键组件的能力**，前提是补建：
+  `libssc 0.4.4`、`libqmi 1.39.1`（两者都比候选 stock 新）。
+- Debian 的额外成本并非不可解：仅是把 libqmi 从 1.36 改为自建 1.39.1、加
+  `xsltproc`、Vala/bash-completion、`-Dudevdir` 和 `udev.pc` 适配。
+- Ubuntu 的 stock 版本更接近但仍不够；它的优势是 Phosh 0.54、NM 1.54.3、
+  libcamera 0.7、libfprint 1.95.1、hexagonrpcd 0.4 等起点更新、离 Nura
+  2026-11 源码年代更近。Ubuntu 也已被本探针实际证明能编译 Nura 的 ModemManager、
+  iio-sensor-proxy 与 libssc。
+- **主基线选定：Ubuntu 26.04.1 LTS (`resolute`)。** 理由不是“Debian 不能构建”，
+  而是两边都要做同等关键的 libqmi/libssc 自建，Ubuntu 的桌面与硬件依赖年代
+  更接近 Nura、已验证的 Phosh/包集合更新，后续 libcamera/fprint 等移植工作预计
+  更少。Debian trixie 13.8 保留为**已验证过 P1 最小构建与关键组件的备选基线**。
+  此决定记录在 `config/base.lock.json`，不删除 Debian 的构建脚本/证据。
+
+**仍未运行** ModemManager 服务、DBus 查询、没有 modem 硬件，也没有测试
+SDX55/MHI/QMAP/VoLTE。上面的成功仅是源码构建与安装。

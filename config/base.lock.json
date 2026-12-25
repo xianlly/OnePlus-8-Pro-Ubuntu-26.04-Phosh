@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "selected-primary",
+  "selected_at": "2026-12-26",
+  "selected_candidate": "ubuntu-resolute",
+  "selected_release": "26.04.1 LTS (Resolute Raccoon)",
+  "architecture": "arm64",
+  "selection_basis": [
+    "P1 local builds: both Debian trixie and Ubuntu resolute built minbase and upstream Phosh rootfs; both compiled libssc 0.4.4 + Nura iio-sensor-proxy 3.9 and (after self-built libqmi 1.39.1) Nura ModemManager 1.25.95.",
+    "Both required a newer libqmi than stock: Debian 1.36.0 fails configure (>=1.37.95); Ubuntu 1.38.0 compiles most of ModemManager but fails on QMI_WDS_PDP_TYPE_NON_IP introduced for 1.40 in upstream main.",
+    "Ubuntu stock baseline is newer and closer to the Nura source era: Phosh/phoc 0.54 vs Debian 0.46; NetworkManager 1.54.3 vs 1.52.1; libcamera 0.7.0 vs 0.4.0; iio-sensor-proxy 3.8 vs 3.7; hexagonrpcd 0.4.0 vs 0.3.2; libfprint 1.95.1 vs 1.94.9; 81voltd has an arm64 package (still rebuild Nura's fork).",
+    "No decisive Debian-only blocker was found; Debian remains a verified P1 fallback, not discarded. Selection is provisional and can be revisited if later components fail on Ubuntu."
+  ],
+  "required_self_built_dependencies": [
+    "libssc 0.4.4 (both candidates; not packaged in either candidate suite)",
+    "libqmi main 1.39.1 at commit 1cad48593c8335b9b18992f97bf5320b101a112a (both candidates)"
+  ],
+  "review_if": [
+    "libcamera 0.8.0 or libfprint fork cannot be built on Ubuntu without replacing base libraries",
+    "Ubuntu snapshot/package availability breaks reproducibility",
+    "P2 runtime tests show a Debian-specific advantage"
+  ],
+  "fallback": {
+    "candidate": "debian-trixie",
+    "release": "13.8",
+    "status": "P1-verified fallback: minbase/Phosh rootfs built, libssc+iio+libqmi+ModemManager compile passed after the same self-built deps"
+  },
+  "evidence": [
+    "docs/P1-RESULTS.md",
+    "docs/P1-COMPILE-PROBE.md",
+    "docs/BASE-CANDIDATES.md"
+  ]
+}
