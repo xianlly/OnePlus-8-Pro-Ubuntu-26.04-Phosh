@@ -355,3 +355,17 @@
   raw sha256 4f2c24b3…0d5c；压缩 830,432,665 B sha256 ddaaf21b…7864；
   debugfs 确认 UCM（带空格名）、WirePlumber 规则、ois-gyro 软链在镜像中。
   仍无真机验证；完整 modem/81voltd 服务集成仍待。
+
+## 2026-12-26 — SDX55 modem 服务组、81voltd、首启固件导入
+
+- 修正 helper 命名 bug：sdx55-gnss/sdx55-sim/sdx55-modemstate 现在为无扩展名，
+  py_compile 全部通过。安装 Nura modem unit：rfsd、gnss、sim、callaudio、
+  gnss-sleep；ModemManager drop-in、79-sdx55-efssave udev、CallAudio DBus service、
+  /var/lib/sdx55-rfs/efs 0700；保留完整 /usr/local/share/nura/modem/。
+- 新增 oneplus-modem-bootstrap.service（modem_a 条件，multi-user，Before MM/sdx55），
+  首次启动运行 Nura 原版 install.sh 从手机分区取 sdx55m 固件/EFS/DDR。
+- enable：sdx55-rfsd/gnss/sim/callaudio、gnss-sleep、81voltd、oneplus-modem-bootstrap。
+  Ubuntu 上 81voltd 的 OpenRC /etc/init.d/81voltd 干扰 systemctl enable；移除后成功。
+- 重建 ext4（63091 inodes，741232/2097152 blocks，clean）：raw sha256 3f329113…d9a1；
+  压缩 830,448,892 B sha256 8fb1fd30…210e。debugfs 确认全部 unit/软链/helper 在镜像中。
+  仍未真机验证；完整 modem 服务运行/网络验证等后续。

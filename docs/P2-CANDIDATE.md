@@ -8,14 +8,14 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `4f2c24b3f3355aebc8f52f24e3751a6ff7576846c5094c7c2100849b392f0d5c` |
-| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,432,665 B（约 792 MiB） | `ddaaf21b3dcab7c9b2ccd5179077e0061ee186092e5a334dadc2ed1a9a867864` |
+| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `3f329113e3ee1180066e31ca7556c4c87878cd8a8a0ede355af9c56140b5d9a1` |
+| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,448,892 B（约 792 MiB） | `8fb1fd3096483539b641df48970a1d84ab12c7d41704834ee5a0826dac8d210e` |
 | `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e` |
 | `dtbo.img` | 272 B | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - rootfs 是 **ext4 8 GiB**，卷标 `oneplus-phosh`，文件系统 UUID
-  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63052 inodes，
-  741193/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
+  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63091 inodes，
+  741232/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
   的 `root=UUID=` 同样指它。
 - **dtbo.img 与 Nura 参考 dtbo 逐字节相同**；由 Nura device 包的
   `sm8250-oneplus-instantnoodlep-empty.dts` 经 `dtc` 生成。
@@ -65,8 +65,8 @@
 - 这些服务的最终运行仍需真机：`dsp-firmware` 将从手机 modem_/dsp_/persist 分区提取
   SLPI/Venus/CDSP 与 proximity 校准；oneplus-ota-fetch 从 OnePlus 官方 OTA
   下载传感器配置、指纹 TA、语音校准（需要手机联网）。当前**没有运行验证**。
-- 已有 UCM/WirePlumber 相机、扬声器规则与 ois-gyro（下节）；依旧未完成：完整
-  modem install（rfsd/gnss/sim/callaudio unit）、81voltd 服务集成等。
+- 已有 UCM/WirePlumber 相机、扬声器规则与 ois-gyro（下节）；SDX55 modem/81voltd
+  服务在第九轮安装。
 
 ## 第八轮新增：audio UCM、WirePlumber 与相机/OIS
 
@@ -84,13 +84,32 @@
   活跃时用 ssccli 保持陀螺仪流。modprobe `ak7375.conf`、`qcom-camss-pdaf.conf`
   已在上一轮安装。
 - debugfs 确认 UCM（含空格名）、两条 WirePlumber 规则与 ois-gyro 软链在 ext4 内。
-  未运行 PipeWire/WirePlumber/相机/OIS 的真机验证；`81voltd` 已在 rootfs 但未
-  enable，等完整 modem 服务组。
+  未运行 PipeWire/WirePlumber/相机/OIS 的真机验证；`81voltd` 当时未 enable，
+  第九轮已随完整 modem 服务组启用。
+
+## 第九轮新增：SDX55 modem 服务组、81voltd、首启固件导入
+
+- 修正上一轮 helper 命名：`sdx55-gnss`、`sdx55-sim`、`sdx55-modemstate` 现在为
+  Nura unit 期望的无扩展名路径（原 `.py` 名删除），全部通过 `py_compile`。
+- 按 Nura `modem/install.sh` 的 unit 内容写入 `/etc/systemd/system/`：
+  sdx55-rfsd、sdx55-gnss、sdx55-sim、sdx55-callaudio、sdx55-gnss-sleep；
+  ModemManager drop-in `sdx55.conf`；`/etc/udev/rules.d/79-sdx55-efssave.rules`；
+  `/usr/local/share/dbus-1/services/org.mobian_project.CallAudio.service`；
+  `/var/lib/sdx55-rfs/efs` 0700。
+- 新增 `oneplus-modem-bootstrap.service`（multi-user，oneshot，ConditionPathExists=
+  `/dev/disk/by-partlabel/modem_a`，After=local-fs，Before=ModemManager/sdx55-*），
+  在首启运行锁定的 Nura 原版 `/usr/local/share/nura/modem/install.sh`：
+  从 modem_a 复制 sdx55m 固件、从 mdm1m9kefs1/2 → efs1/2、mdm1oemnvbktmp → efs3、
+  mdmddr → mdmddr.mbn，并再次安装/enable unit。**尚未真机运行。**
+- 已 enable：sdx55-rfsd/gnss/sim/callaudio、sdx55-gnss-sleep（sleep.target）、
+  81voltd、oneplus-modem-bootstrap。Ubuntu 的 `systemctl enable 81voltd` 曾被
+  `/etc/init.d/81voltd`（OpenRC 脚本）干扰；已移除该 OpenRC 文件后正常 enable。
+- debugfs 确认上述 unit/软链/helper/state 目录都在 ext4 中。
 
 **候选的局限**：它基于多次源码编译后的 **probe rootfs**，因此含大量开发工具/
 调试文件；firmware/DSP/传感器/OTA fetch 的 runtime 与 helper 虽已安装，但**还没
-在真机运行**；UCM/WirePlumber/OIS 配置已安装但没在真机测试；完整 modem/81voltd
-集成仍缺。这次只能验证：
+在真机运行**；UCM/WirePlumber/OIS 配置与 SDX55/81voltd 服务已安装但没有真机
+测试；首启 modem bootstrap 是否成功也未验证。这次只能验证：
 它是否能过 initramfs、挂载 rootfs、systemd 启动并以 mobian 自动进入 Phosh 的
 初始画面；不能据此期望 Wi-Fi/移动网络/相机/音频完全工作。最终干净 rootfs 需要
 重做同样的收尾并叠加设备集成。
