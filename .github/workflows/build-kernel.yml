@@ -1,0 +1,72 @@
+name: build-kernel
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'kernel-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-kernel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel:
+    runs-on: ${{ vars.ARM64_RUNNER || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install kernel build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang lld llvm make flex bison bc pahole \
+            libssl-dev libelf-dev libdw-dev python3 git patch cpio kmod \
+            zstd lz4 xz-utils ca-certificates
+
+      - name: Fetch locked kernel and pmaports sources
+        env:
+          KERNEL_URL: https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/archive/sm8250-7.2.0_git20261010/linux-sm8250-7.2.0_git20261010.tar.gz
+          PMAPORTS_URL: https://gitlab.postmarketos.org/postmarketOS/pmaports/-/archive/435205da9604633a7691d3cb9489f3aa89262c82/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
+        run: |
+          mkdir -p inputs
+          curl -fL --retry 3 -o inputs/linux-sm8250-7.2.0_git20261010.tar.gz "$KERNEL_URL"
+          curl -fL --retry 3 -o inputs/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz "$PMAPORTS_URL"
+
+      - name: Build kernel + modules + DTB staging
+        env:
+          KERNEL_TAR: ${{ github.workspace }}/inputs/linux-sm8250-7.2.0_git20261010.tar.gz
+          PMAPORTS_TAR: ${{ github.workspace }}/inputs/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
+          WORK_DIR: ${{ github.workspace }}/.work/kernel-ci
+          OUT_DIR: ${{ github.workspace }}/.work/kernel-out
+        run: sudo --preserve-env=KERNEL_TAR,PMAPORTS_TAR,WORK_DIR,OUT_DIR,JOBS bash build/build-kernel.sh
+
+      - name: Upload kernel artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-7.2.0-${{ github.run_number }}
+          path: |
+            .work/kernel-out/stage-rootfs
+            .work/kernel-out/kernel-artifacts.sha256
+            .work/kernel-out/build-info.txt
+            .work/kernel-out/config.nura-original
+            .work/kernel-out/kernel-patch-order.txt
+            .work/kernel-out/build.log
+          if-no-files-found: error
+
+      - name: Upload logs even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-7.2.0-logs-${{ github.run_number }}
+          path: |
+            .work/kernel-out/*.log
+            .work/kernel-out/build-info.txt
+          if-no-files-found: ignore

@@ -282,3 +282,20 @@
 - 锁定 `config/boot-layout.json`。**还需用该 UUID 创建最终 ext4 rootfs 镜像并
   完成最终 rootfs 配置**；probe rootfs 不是最终镜像，未刷机/未启动。
   详细：`docs/P1-INITRAMFS-BOOT.md`。
+
+## 2026-12-26 — 构建流程入仓与 GitHub Actions
+
+- 新增 `build/build-kernel.sh`：从 kernel tar + pmaports tar 开始，校验 SHA-512/
+  SHA-256，应用 100 个 pmaports 补丁与 232 个内核补丁，olddefconfig、编译、
+  modules_install/dtbs_install、staging 与 hash manifest。
+- `PREPARE_ONLY=1` 在全新 `kernel-ci-test` 工作目录实际跑通：
+  `PREPARE_OK kernel_patches=232 pmaports_patches=100`（不再花 30 分钟重编译）。
+- 新增 `config/kernel-build.lock.json`：输入 URL、哈希、patch order hash、
+  kbuild version、已验证本地结果等。
+- 新增 `.github/workflows/build-rootfs.yml`（workflow_dispatch，选
+  ubuntu-resolute/debian-trixie，用 build/p1-rootfs.sh 生成并上传 Phosh rootfs）
+  与 `.github/workflows/build-kernel.yml`（workflow_dispatch 或 kernel-* tag，
+  下载锁定 kernel/pmaports，用 build-kernel.sh 构建并上传 staging）。
+- workflow YAML、JSON 文件解析通过；`bash -n` 通过；`tests/check_repo.py` 通过。
+  仍**没有 GitHub 远程**，Actions 未实际运行；runner 的 mmdebstrap/clang 版本与
+  本地不同，首次运行需看日志。说明在 `docs/CI.md`。

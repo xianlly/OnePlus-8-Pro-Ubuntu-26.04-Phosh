@@ -108,7 +108,12 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/`](docs/) | 架构、计划、功能矩阵、来源说明、验收边界 |
 | [`tests/check_repo.py`](tests/check_repo.py) | 静态校验参考树、锁定文件、候选与补丁数量 |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | 每个 push/PR 的静态校验 |
-| `scripts/`、`packaging/`、`build/` | 后续阶段：构建、打包、验证（尚未实现） |
+| [`build/p1-rootfs.sh`](build/p1-rootfs.sh) | 两候选 arm64 minbase / Phosh rootfs 构建 |
+| [`build/build-kernel.sh`](build/build-kernel.sh) | 锁定源 → 100 pmaports 补丁 → 232 内核补丁 → 编译 → staging |
+| [`.github/workflows/build-rootfs.yml`](.github/workflows/build-rootfs.yml)、[`build-kernel.yml`](.github/workflows/build-kernel.yml) | workflow_dispatch 的 arm64 构建（尚未远程运行） |
+| [`docs/CI.md`](docs/CI.md) | GitHub Actions 使用方式、runner 要求与未完成项 |
+| [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |
+| `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检
 

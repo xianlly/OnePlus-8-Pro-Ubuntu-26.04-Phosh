@@ -1,0 +1,55 @@
+name: build-rootfs
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: 'Base distribution'
+        required: true
+        default: ubuntu-resolute
+        type: choice
+        options:
+          - ubuntu-resolute
+          - debian-trixie
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-rootfs-${{ github.ref }}-${{ inputs.candidate }}
+  cancel-in-progress: false
+
+jobs:
+  rootfs:
+    runs-on: ${{ vars.ARM64_RUNNER || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 120
+    env:
+      CANDIDATE: ${{ inputs.candidate || 'ubuntu-resolute' }}
+      OUTDIR: ${{ github.workspace }}/out
+      UBUNTU_MIRROR: ${{ vars.UBUNTU_MIRROR || 'http://ports.ubuntu.com/ubuntu-ports/' }}
+      DEBIAN_MIRROR: ${{ vars.DEBIAN_MIRROR || 'http://deb.debian.org/debian/' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install rootfs builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mmdebstrap ca-certificates zstd
+
+      - name: Build Phosh rootfs
+        run: |
+          sudo --preserve-env=CANDIDATE,OUTDIR,UBUNTU_MIRROR,DEBIAN_MIRROR \
+            bash build/p1-rootfs.sh "$CANDIDATE" phosh
+
+      - name: Upload rootfs and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phosh-rootfs-${{ env.CANDIDATE }}-${{ github.run_number }}
+          path: |
+            out/*.tar
+            out/*.tar.sha256
+            out/*.log
+          if-no-files-found: warn

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "arch": "arm64",
+  "llvm": 1,
+  "kernel_source": {
+    "file": "linux-sm8250-7.2.0_git20261010.tar.gz",
+    "url": "https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/archive/sm8250-7.2.0_git20261010/linux-sm8250-7.2.0_git20261010.tar.gz",
+    "sha512": "05df1589411d2817fecc403402f1dea2c405c5de102bf92e23089e430fc2c623702bd778fbea5b87f70ea02e9eff7f02a7de292f895d47ff40ae88dafdfbab58"
+  },
+  "pmaports": {
+    "commit": "435205da9604633a7691d3cb9489f3aa89262c82",
+    "file": "pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz",
+    "url": "https://gitlab.postmarketos.org/postmarketOS/pmaports/-/archive/435205da9604633a7691d3cb9489f3aa89262c82/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz",
+    "sha256": "38bcb8f3a3b1c0ead2557c1ebfba7ba1208f863dd5427f191583ff53448bad80",
+    "nura_pmaports_patches": 100
+  },
+  "kernel_patches": 232,
+  "kernel_patch_order_sha256": "73219cce6ae13a01bbf4d621301b81310034466c8e1fb7a10df26ea1e06d8fb6",
+  "kernel_config_source_sha512": "2464edaf5030e2b34f75a9e3ff4c3648ac18f50d83142cfdac15f1f75fe41a3789c598da8ee468a937416137f14deabef26cc97edc37a5eca3258a582ba0040e",
+  "kbuild_build_version": "114-postmarketos-qcom-sm8250",
+  "kbuild_build_user": "pmos",
+  "kbuild_build_host": "postmarketos",
+  "expected_kernelrelease": "7.2.0",
+  "verified_local_result": {
+    "host": "WSL2 Debian 13 x86_64, clang 19.1.7, ld.lld 19.1.7, 12 cores",
+    "start_utc": "2026-12-26T00:09:08Z",
+    "end_utc": "2026-12-26T00:38:02Z",
+    "duration_seconds": 1734,
+    "image_sha256": "9861a6e1474a2cc2979010514ab0fcbc96c767b30d46fe750cf28b50982d1c5b",
+    "vmlinuz_sha256": "7a0fbb83c4799d607a5c1e6371c78313d863ffd0be801106e98889b9017b44bf",
+    "vmlinuz_efi_sha256": "29068dc2c03e8a40c11cc83a1a57e28735b8578f049e6a4c279620e4e1bf22d8",
+    "dtb_sha256": "e8c10994441fbd25f39eced846fb2f916d0146f5a9c2ab5895792f6a9974785a",
+    "modules_ko_zst": 614,
+    "dtbs": 401,
+    "stage_bytes": "135M"
+  },
+  "note": "The local verified build used clang 19; CI arm64 runner may use a different clang. olddefconfig will adapt compiler-capability symbols; the build script aborts on patch/hash failures."
+}
