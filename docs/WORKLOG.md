@@ -806,3 +806,36 @@
   为 active。新增 docs/P2-FLATHUB.md；更新 lock flathub/rootfs_grow/warnings/runtime、
   README、HW validation。
   未实际 flatpak install 应用 / GNOME Software 界面点装，需用户 UI 确认 Flathub 列表。
+
+## 2026-12-26 — 读取 Nura 的 Phosh 安装清单并与我们的 app 集对齐
+
+- Nura README Desktop 的 apk add: xdg-user-dirs, base-ui audio pipewire, xwayland,
+  postmarketos-ui-phosh, stevia-schemas, doas. Nura 发布 rootfs 是 console UI，
+  无 phosh 已装 DB；读 pmaports 435205da 的 postmarketos-ui-phosh (33) +
+  postmarketos-base-ui-gnome (14) + gnome-mobile (2) + base-ui (62) 的
+  depends/_pmb_recommends。
+- ui-phosh 直接 deps 包含 phosh/phosh-wallpapers/.../udiskie/xdg portals/base-ui etc；
+  base-ui-gnome _pmb_recommends = cups, decibels, firefox-esr, flatpak, fprintd, g4music,
+  gnome-* apps, gst-*, gvfs-full, loupe, nautilus, papers, rygel, showtime, snapshot,
+  tuned-ppd；gnome-mobile recommends = calls, chatty, lpa-gtk, mobile-config-firefox,
+  pmos tweaks definitions, ttyescape, vvmplayer；ui-phosh recommends phosh-mobile-settings,
+  phosh-tour，default OSK phosh-osk-stub.
+- 对照实机 dpkg: 大多已具备。apt-get install 补 6 个：cups 2.4.16-1ubuntu1,
+  gnome-user-share 48.2-1, udiskie 2.6.2-1, gst-audio-thumbnailer 1.0.0-0ubuntu1,
+  gst-video-thumbnailer 1.0.0-0ubuntu1, vvmplayer 2.6-1build1。rc0，dpkg rows
+  1645->1688 (+43 deps), systemctl --failed 空，df 73G avail。phosh.list 加入这6个+
+  gapless/gnome-bluetooth-sendto/glycin-loaders/glycin-thumbnailers (equiv already installed)。
+- 等价：g4music=gapless, gnome-bluetooth=gnome-bluetooth-sendto, gvfs-full=gvfs-backends,
+  glycin-loaders-all=glycin-loaders, gst-thumbnailers=gst-audio/video-thumbnailer,
+  plugin-apk→plugin-flatpak, power-profiles-provider=PPD, greeter etc.
+  不可用：phosh-osk-stub (Ubuntu no pkg; 用 stevia 0.58 中文), tuned-ppd (冲突 PPD),
+  firefox-esr (Ubuntu firefox 是 snap 过渡；epiphany-browser 已装),
+  decibels (apt 无，Flathub org.gnome.Decibels 未装), lpa-gtk, ttyescape,
+  mobile-config-firefox, pmos tweaks definitions, postmarketos-usb-moded,
+  gst-plugins-rs-dav1d, qt tweaks (仅 env 脚本) 已记录。
+- 保留此前 extras (gnome-terminal/music/system-monitor/disk-utility/logs/characters/
+  file-roller/wl-clipboard/phosh-games/plugins/usage/livi; 其中数个 Ubuntu phosh-full
+  recommends) — 本次是补齐 Nura 推荐，不改动既有 superset。
+- 新增 config/nura-phosh-alignment.json, docs/P2-NURA-PHOSH-ALIGNMENT.md；
+  更新 config/packages/phosh.list, config/phosh-apps.lock.json nura_alignment,
+  p2-candidate warnings, README, WORKLOG。

@@ -58,6 +58,11 @@
 > **根分区已恢复为 80GiB**：sda23 一直是 80GiB，但刷入的 ext4 只有 8GiB；2026-12-26
 > `resize2fs /dev/sda23` 在线扩到 80GiB（df 79G / 73G avail，未改 GPT），见
 > [`docs/P2-ROOTFS-GROW.md`](docs/P2-ROOTFS-GROW.md)。
+> **Phosh 应用集已与 Nura 对齐**：读取 Nura 的 `postmarketos-ui-phosh` +
+> `postmarketos-base-ui-gnome{,-mobile}` 的 depends/`_pmb_recommends`，补装 Ubuntu 对应
+> 的缺项（cups、gnome-user-share、udiskie、gst-{audio,video}-thumbnailer、vvmplayer），
+> 并记录代替/不可用项（g4music→gapless、tuned-ppd 冲突 PPD、phosh-osk-stub→stevia 等）；
+> 详见 [`docs/P2-NURA-PHOSH-ALIGNMENT.md`](docs/P2-NURA-PHOSH-ALIGNMENT.md)。
 
 ## 事实源与边界
 

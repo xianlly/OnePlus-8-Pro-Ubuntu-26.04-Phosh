@@ -94,5 +94,51 @@
     "desktop_entries_after": 108,
     "disk_after": "/dev/sda23 7.8G total, 5.7G used, 2.1G avail",
     "doc": "docs/P2-CHINESE-INPUT.md"
+  },
+  "nura_alignment": {
+    "date": "2026-12-26",
+    "doc": "docs/P2-NURA-PHOSH-ALIGNMENT.md",
+    "machine_readable": "config/nura-phosh-alignment.json",
+    "nura_sources": [
+      "reference/nura/README.md Desktop",
+      "pmaports 435205da main/postmarketos-ui-phosh/APKBUILD pkgver=33",
+      "pmaports 435205da main/postmarketos-base-ui-gnome/APKBUILD pkgver=14",
+      "pmaports 435205da main/postmarketos-base-ui-gnome-mobile/APKBUILD pkgver=2",
+      "pmaports 435205da main/postmarketos-base-ui/APKBUILD pkgver=62"
+    ],
+    "newly_installed": {
+      "cups": "2.4.16-1ubuntu1",
+      "gnome-user-share": "48.2-1",
+      "udiskie": "2.6.2-1",
+      "gst-audio-thumbnailer": "1.0.0-0ubuntu1",
+      "gst-video-thumbnailer": "1.0.0-0ubuntu1",
+      "vvmplayer": "2.6-1build1"
+    },
+    "dpkg_package_rows": {"before": 1645, "after": 1688, "delta": 43},
+    "equivalent_names": {
+      "g4music": "gapless",
+      "gnome-bluetooth": "gnome-bluetooth-sendto",
+      "gvfs-full": "gvfs-backends",
+      "glycin-loaders-all": "glycin-loaders + glycin-thumbnailers",
+      "gst-thumbnailers": "gst-audio-thumbnailer + gst-video-thumbnailer",
+      "gnome-software-plugin-apk": "gnome-software-plugin-flatpak",
+      "power-profiles-provider": "power-profiles-daemon",
+      "postmarketos-base-ui-audio-backend-pipewire": "pipewire + pipewire-pulse + wireplumber"
+    },
+    "not_available_or_substituted": {
+      "phosh-osk-stub": "Ubuntu no package; phosh-osk-stevia 0.58 + uim Pinyin (Chinese input user-confirmed)",
+      "tuned-ppd": "Conflict with power-profiles-daemon; PPD 0.30-2 installed as provider",
+      "firefox-esr": "no apt ESR; epiphany-browser installed (phosh-core recommend)",
+      "decibels": "no apt package; available on Flathub org.gnome.Decibels, not installed",
+      "lpa-gtk": "no Ubuntu apt candidate",
+      "mobile-config-firefox": "Alpine-only",
+      "postmarketos-tweaks-setting-definitions": "Alpine-only; phosh-mobile-settings provides the UI",
+      "ttyescape": "no Ubuntu apt candidate",
+      "postmarketos-usb-moded": "Alpine service; usb-signaller/gadget setup in this build",
+      "gst-plugins-rs-dav1d": "no gstreamer1.0-plugins-rs package found in resolute",
+      "postmarketos-base-ui-qt-tweaks": "env script only (no package dependency)",
+      "postmarketos-base-ui-qt-wayland": "env script only (no package dependency)"
+    },
+    "kept_extras": ["gnome-terminal", "gnome-music", "gnome-system-monitor", "gnome-disk-utility", "gnome-logs", "gnome-characters", "file-roller", "wl-clipboard", "phosh-games", "phosh-plugins", "gnome-usage", "livi"]
   }
 }

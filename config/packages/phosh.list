@@ -80,6 +80,21 @@ livi
 iputils-ping
 curl
 
+# Nura postmarketos-ui-phosh / _pmb_recommends alignment (Ubuntu equivalents,
+# installed on the device 2026-12-26). "g4music" is named gapless in Ubuntu;
+# gnome-bluetooth is split into gnome-bluetooth-sendto; glycin-thumbnailers and
+# gst-audio/video-thumbnailer replace gst-thumbnailers.
+cups
+gnome-user-share
+udiskie
+gapless
+gnome-bluetooth-sendto
+glycin-loaders
+glycin-thumbnailers
+gst-audio-thumbnailer
+gst-video-thumbnailer
+vvmplayer
+
 # A/B boot management: mark the Linux slot successful after boot (otherwise the
 # bootloader marks slot a unbootable after its retry count is exhausted and falls
 # back to Android b). Installed as qbootctl 0.2.2-1build1 on the device.

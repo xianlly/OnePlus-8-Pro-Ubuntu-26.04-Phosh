@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "date": "2026-12-26",
+  "sources": [
+    "reference/nura/README.md#Desktop (lines 98-106: xdg-user-dirs, audio backend pipewire, xwayland, postmarketos-ui-phosh, stevia-schemas, doas)",
+    "pmaports 435205da9604633a7691d3cb9489f3aa89262c82 main/postmarketos-ui-phosh/APKBUILD (pkgver=33)",
+    "pmaports 435205da9604633a7691d3cb9489f3aa89262c82 main/postmarketos-base-ui-gnome/APKBUILD (pkgver=14)",
+    "pmaports 435205da9604633a7691d3cb9489f3aa89262c82 main/postmarketos-base-ui-gnome-mobile/APKBUILD (pkgver=2)",
+    "pmaports 435205da9604633a7691d3cb9489f3aa89262c82 main/postmarketos-base-ui/APKBUILD (pkgver=62; qt_tweaks/qt_wayland subpackages are env scripts only)"
+  ],
+  "nura": {
+    "ui_phosh_depends": [
+      "bluez", "cellbroadcastd", "greetd-phrog", "phosh", "phosh-wallpapers",
+      "postmarketos-base-ui-gnome", "postmarketos-base-ui-gnome-mobile",
+      "postmarketos-base-ui-qt-tweaks", "postmarketos-base-ui-qt-wayland",
+      "postmarketos-usb-moded", "sound-theme-phosh", "udiskie",
+      "xdg-desktop-portal-phosh", "xdg-desktop-portal-wlr"
+    ],
+    "ui_phosh_systemd_depends": ["libcap-utils"],
+    "ui_phosh_default_osk": ["phosh-osk-stub"],
+    "ui_phosh_recommends": ["phosh-mobile-settings", "phosh-tour"],
+    "base_ui_gnome_depends": [
+      "gcr-ssh-agent", "glycin-loaders-all", "glycin-thumbnailer", "gnome-backgrounds",
+      "gnome-bluetooth", "gnome-keyring", "gst-thumbnailers", "iio-sensor-proxy",
+      "modemmanager", "polkit-elogind", "postmarketos-artwork-wallpapers",
+      "postmarketos-base-ui", "postmarketos-base-ui-audio", "postmarketos-base-ui-networkmanager",
+      "power-profiles-provider", "xdg-desktop-portal-gtk", "xdg-user-dirs",
+      "xdg-user-dirs-gtk", "xwayland"
+    ],
+    "base_ui_gnome_subpackage_gnome_software": ["gnome-software", "gnome-software-plugin-apk"],
+    "base_ui_gnome_recommends": [
+      "cups", "decibels", "firefox-esr", "flatpak", "fprintd", "g4music",
+      "gnome-calculator", "gnome-calendar", "gnome-clocks", "gnome-console",
+      "gnome-contacts", "gnome-maps", "gnome-text-editor", "gnome-user-share",
+      "gnome-weather", "gst-libav", "gst-plugins-bad", "gst-plugins-good",
+      "gst-plugins-rs-dav1d", "gvfs-full", "loupe", "nautilus", "papers", "rygel",
+      "showtime", "snapshot", "tuned-ppd"
+    ],
+    "base_ui_gnome_mobile_recommends": [
+      "calls", "chatty", "lpa-gtk", "mobile-config-firefox",
+      "postmarketos-tweaks-setting-definitions", "ttyescape", "vvmplayer"
+    ],
+    "readme_add": [
+      "postmarketos-base-ui-audio-backend-pipewire", "xwayland", "postmarketos-ui-phosh",
+      "stevia-schemas", "xdg-user-dirs", "doas"
+    ]
+  },
+  "alignment": {
+    "newly_installed_on_device": [
+      {"nura": "cups", "ubuntu": "cups", "version": "2.4.16-1ubuntu1"},
+      {"nura": "gnome-user-share", "ubuntu": "gnome-user-share", "version": "48.2-1"},
+      {"nura": "udiskie", "ubuntu": "udiskie", "version": "2.6.2-1"},
+      {"nura": "gst-thumbnailers", "ubuntu": "gst-audio-thumbnailer", "version": "1.0.0-0ubuntu1"},
+      {"nura": "gst-thumbnailers", "ubuntu": "gst-video-thumbnailer", "version": "1.0.0-0ubuntu1"},
+      {"nura": "vvmplayer", "ubuntu": "vvmplayer", "version": "2.6-1build1"}
+    ],
+    "install_command": "apt-get -y -o Dpkg::Options::=--force-confold install cups gnome-user-share udiskie gst-audio-thumbnailer gst-video-thumbnailer vvmplayer",
+    "install_result": "rc=0; dpkg package rows 1645 -> 1688 (+43 including dependencies); systemctl --failed empty; df / 79G with 73G avail",
+    "already_present_ubuntu": [
+      "phosh", "phosh-wallpapers", "phosh-mobile-settings", "phosh-tour",
+      "gnome-software", "gnome-software-plugin-flatpak", "flatpak", "fprintd",
+      "gapless", "gnome-calculator", "gnome-calendar", "gnome-clocks", "gnome-console",
+      "gnome-contacts", "gnome-maps", "gnome-text-editor", "gnome-weather", "loupe",
+      "nautilus", "papers", "showtime", "gnome-snapshot", "gnome-calls", "chatty",
+      "gnome-backgrounds", "gnome-bluetooth-sendto", "gnome-keyring", "gcr4",
+      "glycin-loaders", "glycin-thumbnailers", "gstreamer1.0-libav",
+      "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-good", "gvfs-backends",
+      "rygel", "xdg-desktop-portal-gtk", "xdg-user-dirs", "xdg-user-dirs-gtk",
+      "xdg-desktop-portal-wlr", "xdg-desktop-portal-phosh", "cellbroadcastd",
+      "sound-theme-phosh", "libcap2-bin", "power-profiles-daemon", "iio-sensor-proxy",
+      "modemmanager", "bluez", "xwayland", "pipewire", "wireplumber"
+    ],
+    "equivalent_names": [
+      {"nura": "g4music", "ubuntu": "gapless", "note": "same upstream G4Music renamed; desktop id com.github.neithern.g4music.desktop"},
+      {"nura": "gnome-bluetooth", "ubuntu": "gnome-bluetooth-sendto", "note": "Ubuntu split package"},
+      {"nura": "gvfs-full", "ubuntu": "gvfs-backends", "note": "Ubuntu backend split"},
+      {"nura": "glycin-loaders-all + glycin-thumbnailer", "ubuntu": "glycin-loaders + glycin-thumbnailers", "note": "Ubuntu split names"},
+      {"nura": "gst-thumbnailers", "ubuntu": "gst-audio-thumbnailer + gst-video-thumbnailer", "note": "both installed 2026-12-26"},
+      {"nura": "gnome-software-plugin-apk", "ubuntu": "gnome-software-plugin-flatpak", "note": "Ubuntu/Flatpak backend (this system uses Flathub)"},
+      {"nura": "polkit-elogind", "ubuntu": "polkitd", "note": "Ubuntu uses polkitd, note exact package was not rechecked in this pass"},
+      {"nura": "doas", "ubuntu": "sudo", "note": "already installed; user in sudo group"},
+      {"nura": "power-profiles-provider", "ubuntu": "power-profiles-daemon", "note": "installed; provides the PPD role"},
+      {"nura": "postmarketos-base-ui-audio-backend-pipewire", "ubuntu": "pipewire + pipewire-pulse + wireplumber", "note": "installed; device audio tested earlier"},
+      {"nura": "greetd-phrog", "ubuntu": "greetd", "note": "greetd installed; our /etc/greetd/config.toml autologin Phosh, phrog drop-in overridden same-name"},
+      {"nura": "gnome-bluetooth", "ubuntu": "gnome-bluetooth-sendto", "note": "installed and Bluetooth scan/pair verified"}
+    ],
+    "not_available_or_substituted": [
+      {"nura": "phosh-osk-stub", "ubuntu": null, "note": "Ubuntu has no phosh-osk-stub package; we use phosh-osk-stevia 0.58 + uim/pinyin, user-confirmed Chinese input"},
+      {"nura": "tuned-ppd", "ubuntu": null, "note": "apt has 2.25.1-1ubuntu1 but Conflicts: power-profiles-daemon; PPD 0.30-2 already installed and kept as provider"},
+      {"nura": "firefox-esr", "ubuntu": null, "note": "no firefox-esr; Ubuntu firefox is snap-transitional. epiphany-browser is installed (phosh-core Recommends). mobile-config-firefox not available."},
+      {"nura": "decibels", "ubuntu": null, "note": "no apt candidate in Ubuntu resolute; Flathub has org.gnome.Decibels but it was not installed"},
+      {"nura": "lpa-gtk", "ubuntu": null, "note": "no Ubuntu apt candidate"},
+      {"nura": "mobile-config-firefox", "ubuntu": null, "note": "Alpine/postmarketOS config package, no Ubuntu package"},
+      {"nura": "postmarketos-tweaks-setting-definitions", "ubuntu": null, "note": "Alpine config package; phosh-mobile-settings 0.58 installed instead"},
+      {"nura": "ttyescape", "ubuntu": null, "note": "no Ubuntu apt candidate"},
+      {"nura": "postmarketos-usb-moded", "ubuntu": null, "note": "Alpine service; this build uses its own usb-signaller/gadget setup"},
+      {"nura": "postmarketos-base-ui-qt-tweaks", "ubuntu": null, "note": "APKBUILD subpackage only installs an env script (no package deps); not a software package"},
+      {"nura": "postmarketos-base-ui-qt-wayland", "ubuntu": null, "note": "APKBUILD subpackage only installs an env script (no package deps); not a software package"},
+      {"nura": "gst-plugins-rs-dav1d", "ubuntu": null, "note": "no gstreamer1.0-plugins-rs package found in Ubuntu resolute apt; other GStreamer plugins already installed"}
+    ],
+    "kept_extras_not_in_nura_lists": [
+      "gnome-terminal", "gnome-music", "gnome-system-monitor", "gnome-disk-utility",
+      "gnome-logs", "gnome-characters", "file-roller", "wl-clipboard",
+      "phosh-games", "phosh-plugins", "gnome-usage", "livi"
+    ],
+    "extras_note": "These were installed by our earlier 'common GNOME apps' step; Ubuntu phosh-full Recommends some (phosh-games/plugins, gnome-usage, livi) and others were our explicit additions. Left installed (superset); Nura's exact baseline does not require them."
+  }
+}
