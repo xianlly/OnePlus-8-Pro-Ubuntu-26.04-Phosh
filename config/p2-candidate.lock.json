@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "first-boot-to-phosh-confirmed-partial-hardware-validation-runtime-fixes-not-repackaged",
+  "status": "first-boot-to-phosh-confirmed-partial-hardware-validation-runtime-fixes-not-repackaged; device-restored-to-initial-phosh-candidate; usb-serial-fix-patch-0003-not-repackaged",
   "date": "2026-12-26",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
@@ -147,6 +147,17 @@
       "caveat": "apt installed gdm3 as a dependency and repointed display-manager to gdm3; repaired to greetd, gdm3 disabled+masked. phosh-core's phrog drop-in then switched greetd to the phrog login screen; fixed by a same-name /etc/systemd/system/greetd.service.d/phrog.conf override back to /etc/greetd/config.toml (a 90-*.conf override lost in filename ordering). Reboot verified mobian autologin Phosh, phoc --session=phosh, systemd 0 failed, desktop count 103. Apt trigger replaced /boot/initrd.img-7.2.0 with a gzip cpio (24,421,053 B); currently booted boot.img initrd unchanged."
     },
     "live_rootfs_modified_after_flash": true
+  },
+  "current_device_state": {
+    "date": "2026-12-26T16:37+08:00",
+    "restored_by": "fastboot flash boot_a .work/p1/boot-ubuntu-probe-initrd.img; fastboot -S 256M flash debian .work/p1/ubuntu-resolute-phosh.sparse.img; fastboot reboot",
+    "rootfs_sha256": "77fea55e3c1363ed038a0bf8400567738d0eea341c987b31358e5dc26699df46",
+    "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
+    "active_slot": "a",
+    "state": "initial Phosh 8GiB candidate (pre-live-fixes); all later fixes are committed in the repo but the clean candidate is not rebuilt",
+    "ext4_size_note": "reflash restored the 8GiB ext4; run resize2fs /dev/sda23 again to use the 80GiB partition",
+    "usb": "Windows shows original USB\\VID_1D6B&PID_0103 USB Composite Device CM_PROB_FAILED_START Code10; usb-signaller serial patch 0003 is not in this image",
+    "source_of_truth": "docs/P2-STATUS-SUMMARY.md"
   },
   "warnings": [
     "The hashes in this lock are the first-Phosh image flashed on 2026-12-26. The live rootfs was modified afterwards (fastrpc rule, bootmac, sdx55m symlink/MHI retry, fingerprint TA/enrollment, sensor/voice data, 465 apt-installed Phosh apps, qbootctl 0.2.2-1build1, XDG_CURRENT_DESKTOP=Phosh:GNOME greetd env, phosh/phoc/Stevia 0.58 upgrade + uim Pinyin, camera PipeWire 1.6.12 libcamera 0.8 plugin, UCM VA_DEC 74, GNSS permission drop-in, modem resume recovery hook); the raw/zst/sparse images have NOT been regenerated and do not contain these later changes.",

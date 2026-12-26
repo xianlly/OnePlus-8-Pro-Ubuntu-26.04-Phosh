@@ -5,6 +5,14 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
+> **2026-12-26 16:44 当前状态更新**：为了 Nura USB A/B，手机已被刷回**最初的
+> Phosh 8GiB 候选**（boot sha `60d58973…`，rootfs sparse sha `77fea55e…`），
+> 不包含后来在 live rootfs 上验证过的修复；它们都已提交到仓库，但 **clean
+> candidate 尚未重打包**。当前 USB 又回到原始 Code10（serial 根因需 patch 0003）。
+> reflash 后 80GiB 分区也需要重新 `resize2fs`。总览请先看
+> [`docs/P2-STATUS-SUMMARY.md`](docs/P2-STATUS-SUMMARY.md)；下面大段是历史记录，
+> 不代表当前设备上的镜像。
+
 > **当前状态：P2 候选镜像已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到
 > Phosh 图形界面。** rootfs 写在专用 `debian` 分区（80 GiB），A 槽启动；
 > **没有写 `super`、没有动 Android b 槽**（中间切回 b 能正常启动 Android）。P1 的主基线为

@@ -3,8 +3,10 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态**：本表是目标与验收判据，不代表 Debian/Ubuntu 构建已经通过。除非另注，
-“我们”一列的当前状态都是 **未开始/待真机验收**。
+**状态（2026-12-26 16:44 更新）**：本表是目标与验收判据。“当前”列记录的是
+**先前 live rootfs 上的实机验证结果**；但手机随后为做 Nura USB 对比，已刷回
+**初始 Phosh 8GiB 候选**（未带后续 fixes）。因此“通过”是证据/工程记录，**不是
+当前候选镜像已经包含这些修复**。clean candidate 重打包、patch 0003 USB 复验仍待做。
 
 Nura README 的总体状态是：除明确列出的限制外，显示、触摸、GPU、声音、Wi-Fi、
 蓝牙、USB 网络、通话（VoLTE/2G）、SMS、移动数据、GPS、NFC 读取、五摄、传感器、
@@ -14,31 +16,31 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 我们要做的验收 | 当前 |
 |---|---|---|---|---|
-| B01 | 启动、1440×3168 显示、触摸、GPU 加速 | README 状态表：工作；GPU 由 msm/dpu + freedreno | 真机启动到图形界面；触摸可操作；`glxinfo`/渲染无软件回退证据 | 未开始 |
-| B02 | Phosh 桌面会话 | README：`postmarketos-ui-phosh` 经测试 | greetd 启动 Phosh；锁屏、解锁、旋转、键盘可用 | 未开始 |
-| B03 | USB 网络 | README：工作；`172.16.42.1` 为参考文档中的手机地址 | USB 插入后宿主机出现 NCM，SSH 可登录 | 未开始 |
-| B04 | 音量键及其他按键 | Nura 使用 postmarketOS 的 key/udev 配置 | 音量键、电源键行为与 Nura 一致 | 未开始 |
+| B01 | 启动、1440×3168 显示、触摸、GPU 加速 | README 状态表：工作；GPU 由 msm/dpu + freedreno | 真机启动到图形界面；触摸可操作；`glxinfo`/渲染无软件回退证据 | 通过（基础）：A 槽启动到 Phosh、触摸/显示可用、a650 GPU firmware 加载；GPU 渲染/视频硬解性能未测 |
+| B02 | Phosh 桌面会话 | README：`postmarketos-ui-phosh` 经测试 | greetd 启动 Phosh；锁屏、解锁、旋转、键盘可用 | 通过（基础）：greetd 自动登录 Phosh；锁屏/解锁、中文键盘可用；自动旋转未测 |
+| B03 | USB 网络 | README：工作；`172.16.42.1` 为参考文档中的手机地址 | USB 插入后宿主机出现 NCM，SSH 可登录 | 部分：手机侧 usb0/unudhcpd/usb-moded-notify 已通；Windows Code10 根因是 serial 含逗号，patch 0003 已入仓但**未重打包/复验** |
+| B04 | 音量键及其他按键 | Nura 使用 postmarketOS 的 key/udev 配置 | 音量键、电源键行为与 Nura 一致 | 未测 |
 
 ## B. 连接、音频
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 未开始 |
+| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 部分通过：连接、DHCP、SSH、重启后重连；WPA3/休眠保持等未单测 |
 | N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 通过：发现 20 台；配对并连接一加 13 成功（Paired/Connected yes） |
 | N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 部分通过：magic 已启用、systemctl suspend/RTC 唤醒通过；未实际发 magic packet |
-| A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 未开始 |
-| A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 未开始 |
-| A03 | USB-C/DisplayPort 音频 | README：DisplayPort 音频可用，但睡眠后存在已知问题 | 插外接显示时音频与扬声器切换符合 Nura | 未开始 |
+| A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 部分通过：扬声器 440Hz 用户确认；麦克风 VA_DEC 74 用户确认清晰；耳机/路由切换未单测 |
+| A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 部分通过：出站通话经 sdx55-callaudio/hs-lte-wb；回声/3 麦/来电未验证 |
+| A03 | USB-C/DisplayPort 音频 | README：DisplayPort 音频可用，但睡眠后存在已知问题 | 插外接显示时音频与扬声器切换符合 Nura | 未测 |
 
 ## C. 传感器、指纹
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 未开始 |
-| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 未开始 |
-| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 未开始 |
-| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 未开始 |
-| S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未开始 |
+| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 部分：ssccli 加速度/陀螺仪有连续值；monitor-sensor 在 SSH 会话被 polkit 拒，GUI 方向未验 |
+| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 部分：ssccli light=57.8 lux；遮蔽变化未验 |
+| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 部分：ssccli proximity 初值 FAR；近距变化未验 |
+| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 部分：magnetometer/compass 有连续读数；heading 行为未验 |
+| S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未测 |
 | S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 通过：Settings 登记 left-thumb，`fprintd-verify` verify-match；Phosh 锁屏无指纹入口（不支持解锁） |
 
 ## D. 移动通信、定位
@@ -54,19 +56,19 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 未开始 |
-| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 未开始 |
-| M03 | 硬件视频编解码 | README：H.264/HEVC/VP8/VP9 等；V4L2 接口 | `v4l2-ctl --list-devices` 看到 venus/iris；ffmpeg/GStreamer 实际编解码 | 未开始 |
+| M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 部分：Front + Main Snapshot 实拍；5 个 cs 都枚举和 tuning 加载；其余 3 摄实拍未验 |
+| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 部分：libcamera 0.8 tuning 生效、用户重拍确认颜色正常；AF/OIS 未单测 |
+| M03 | 硬件视频编解码 | README：H.264/HEVC/VP8/VP9 等；V4L2 接口 | `v4l2-ctl --list-devices` 看到 venus/iris；ffmpeg/GStreamer 实际编解码 | 未测 |
 
 ## F. 电源、指示灯、外接显示
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
 | P01 | 休眠/唤醒 | README：`s2idle`、电源键、RTC、WoW；modem 唤醒等链路 | `systemctl suspend` 后能按 Nura 支持的方式唤醒 | 通过（RTC 唤醒；gnss-sleep 生效）。resume 后 ModemManager 丢 modem，已用 oneplus-modem-resume-recover hook 自动重启恢复；地址会变，长时/来电/真实 WoW 未测 |
-| P02 | 充电/电量 | README：5 V 最高约 2 A；快充/无线充电未完成 | 接入充电器显示充电；电量读数/截止正确；不要求快充/无线充 | 未开始 |
-| O01 | 震动、手电筒 | README：工作 | 开关手电筒；触发震动；`white:flash` 能被 Phosh 发现（若 Phosh 暴露） | 未开始 |
-| O02 | NFC 读取 | README：读取标签工作；写入/卡模拟未测 | `neard` 可初始化 NFC，读标签；写入/卡模拟不要求 | 未开始 |
-| O03 | USB-C 外接显示 | README：视频、音频、USB hub、充电可同时工作；睡眠后音频已知问题 | 外接屏显示；DP 音频；USB 外设 | 未开始 |
+| P02 | 充电/电量 | README：5 V 最高约 2 A；快充/无线充电未完成 | 接入充电器显示充电；电量读数/截止正确；不要求快充/无线充 | 未测（充电功率/电量截止未验收） |
+| O01 | 震动、手电筒 | README：工作 | 开关手电筒；触发震动；`white:flash` 能被 Phosh 发现（若 Phosh 暴露） | 未测 |
+| O02 | NFC 读取 | README：读取标签工作；写入/卡模拟未测 | `neard` 可初始化 NFC，读标签；写入/卡模拟不要求 | 未测 |
+| O03 | USB-C 外接显示 | README：视频、音频、USB hub、充电可同时工作；睡眠后音频已知问题 | 外接屏显示；DP 音频；USB 外设 | 未测 |
 
 ## G. Nura 明确的限制（不要求超过）
 
