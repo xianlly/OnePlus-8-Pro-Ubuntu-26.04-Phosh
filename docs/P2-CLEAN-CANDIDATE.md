@@ -139,6 +139,11 @@ HTTP Range** 并行；临时 remote 指 `http://127.0.0.1:8899/flathub` 后完�
   `ldd` 0.8，wireplumber+pipewire 日志 `libcamera v0.8.0` + 五个 tuning file；六类
   sensor 读数见首段；AppStream timer 成功 11s GPG summary+commit；search 正常；
   qbootctl `already marked successful` + `Marked boot successful`。
+- **Android 切换工具往返**：用外部 fastboot `set_active b` 进 Android（未用
+  qbootctl -s），装适配 v4 的 Switch to Phosh 2.0，`.so`/boot hash preflight 全 [OK]，
+  用户授权 Magisk root 后点 app 的切换并重启 → 回到 v4 Phosh（slot a，running/
+  mobile stable，qbootctl `Marked boot successful`，camera0.8 tuning/sensor/
+  Flathub 仍正常）。见 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md)。
 - 旧 live 的扬声器/麦克风/通话/SMS/休眠/GNSS/蓝牙/指纹登记等证据未在 v4 全部复测；
   fingerprint TA/voicecal 已注入，TA loader active，但 enrolled print 不在镜像。
 - 用户已确认相机颜色正常（在 v3 live 热替换 v4 的同 sha `.so` 后）；v4 刷后没有再次

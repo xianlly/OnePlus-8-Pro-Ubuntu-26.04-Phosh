@@ -84,6 +84,7 @@ TimeoutStartSec=90、dash 前缀**，live 测试 1.9s 返回且不 failed；v4 �
 | 相机颜色 | v3 失败（uncalibrated）→ v4 camera-spa 0.8 修复；用户确认颜色正常，v4 两次 boot 加载 5 tuning |
 | 传感器六类 | v2 引入，v3/v4 两次 boot active + 六类读数（v4 值见上） |
 | Flathub | v3/v4 AppStream cache + search + timer 通过；v4 timer 有上限；实际 app install/UI 未做 |
+| Android→Phosh 切换 | Switch to Phosh 2.0 APK：ColorOS b → v4 Phosh a 已真机点按钮验证；Linux→Android 仍用 fastboot，不开 qbootctl -s |
 | 移动数据 | v1/v2 自动重连；v4 第二 boot wait mobile stable（旧 v1 ping/HTTP 200） |
 | WiFi | v4 第二 boot 自动 192.168.7.100；profile 本地恢复、不入镜像；WPA3/休眠未测 |
 | 根分区 | v4 刷后 resize2fs 到 80GiB |

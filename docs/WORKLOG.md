@@ -1158,3 +1158,35 @@
 - lock 更新 v4（previous_clean_candidate_v3 保留旧 hashes）；新增
   clean_candidate_rebuild.camera_spa（根因/编译/用户确认/两次 boot），flathub_bootstrap
   追加 timer timeout 修复；docs/README 全切到 v4。仍未 from-zero，仍未实际装 Flathub app。
+
+## 2026-12-26 21:45–21:58 — Switch to Phosh 2.0（Android b → v4 a）适配并真机验证
+
+- 用户之前问“可不可以做个 android 的系统切换工具”。旧仓库
+  `dualboot-switch/switch-to-linux-android` 已有用户以前真机验证过的单向 APK：
+  ColorOS b 用厂商 `update_engine_client --oplus_switch_slot` → Linux a。复制源码到
+  `tools/switch-to-linux-android/` 并适配 v4：package 保持
+  `org.oneplus8pro.switchtolinux`，label **Switch to Phosh**，versionCode 2 /
+  versionName 2.0，输出 `out/switch-to-linux-android/SwitchToPhosh-2.0-debug.apk`
+  （20,978B，sha256 3a3eb8b144b2b9a878689ca8f26519767202290c5f6c2180f86ebd5ab5081566）。
+- 旧 APK 的 preflight 绑定 trixie `boot_a` 前缀 hash e7f03b8d…，不能用于 v4。从当前
+  Phosh 读得 boot_a 前 22,831,104 B hash `6669623c0ec5bf77525899084206175ac4f143bd63a3a09048c9c4e410aca3d8`，
+  dtbo_a 仍 e227e0c8…；更新 `switch-to-linux.sh` 常量、Ubuntu Phosh 文案与 UI。
+  仍是同一已验证 vendor hook；没有 qbootctl/bootctl、没有直写 /dev、没有 INTERNET。
+- helper fake tests `SWITCH HELPER TESTS PASS`；手动 aapt2/javac/d8/zipalign/apksigner
+  构建通过（v2 签名，同一 debug keystore）。旧通用 dualboot-switch qbootctl -s 路径
+  仍不启用（旧审计：会改 GPT/XBL，0.2.2 GUID bug）。
+- 用已验证的外部 fastboot 路径进 Android：v4 Phosh → `systemctl --reboot-argument=
+  bootloader reboot` → fastboot `set_active b`（slot-successful b 变 no，正常）→ adb
+  出现；`ro.boot.slot_suffix=_b`、IN2020、ColorOS .190、virtual_ab=true、Magisk root
+  uid=0、`update_engine_client --oplus_switch_slot` 存在。Android 启动完成后 ADB 一度
+  消失（USB 仅 MIDI/MTP）；用户解锁并开 USB 调试后 ADB 恢复。`adb install -r` Success。
+- App 首次 su 被拒（UI Root 不可用）；请用户到 Magisk 同意 Switch to Phosh 后，预检
+  全 [OK] 并显示 PREFLIGHT_OK（截图 docs/P2-SWITCH-TOOL-ANDROID.png，uiautomator xml
+  在 .work）。点击“切换并重启进入 Linux →”确认框，再点“切换并重启”。ADB 数秒断开，
+  ~8s USB NCM 172.16.42.1 回。确认回 v4：state running/mobile stable、slot _a、
+  qbootctl `SLOT _a: Marked boot successful`；plugin 950c… / libcamera0.8 五个 tuning、
+  sensor active、Flathub search 51.1、bounded timer 36s 成功。**Android b → v4 a
+  按钮方案真机通过**。
+- 新增 `docs/P2-SWITCH-TOOL.md` 与 tracked 截图；README/status-summary/lock 记录。
+  Linux→Android 仍 external fastboot set_active b；没有启用机内 qbootctl -s，无完整
+  双向手机端工具。首次 APK 需 Magisk 授权；以后 boot_a/dtbo_a 变化必须更新 preflight hash。

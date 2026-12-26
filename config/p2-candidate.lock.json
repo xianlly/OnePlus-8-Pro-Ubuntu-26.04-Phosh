@@ -179,7 +179,8 @@
       "first_boot_v4": "USB NCM + SSH OK; WiFi profile restored locally over USB SSH (192.168.7.1 initially); online resize2fs to 20971520 blocks; after boot during wait state=running, mobile stable count 1 at ~13:40:26Z. systemd --failed empty. qbootctl already marked successful + Marked boot successful. Camera: v0.8 / five tuning files. Sensors: hexagonrpcd-sdsp + iio-sensor-proxy active, light 85.8 lux, accel 0.981/0.306/9.787. Flathub search works; bounded appstream timer succeeded this boot (17s, 11.6MB).",
       "second_cold_boot_v4": "systemctl reboot via USB SSH at 13:40:43Z; USB returned after 50s; stable poll reached running + mobile count 1 at ~13:44:49Z. state running, 0 failed; WiFi auto-connected to 192.168.7.100/24. Camera plugin still sha 950c..., ldd 0.8; logs both wireplumber & pipewire: libcamera v0.8.0 + Using tuning file s5k3m5/imx586/imx471/imx689/gc5035.yaml. Sensors all six read. Flathub timer succeeded again: libostree pull ... complete, GPG summary+commit, Pulled appstream2/aarch64 (11s); flatpak search Calculator → flathub 51.1; timer active, service inactive success. qbootctl service already marked successful + Marked boot successful.",
       "camera_color_user_confirmation": "User confirmed 相机颜色正常 after hotfix (v3 live with the v4 plugin sha), and chose continue to flash v4. v4 boot logs confirm same plugin and all five tuning YAMLs; no separate user re-confirmation after v4 reboot.",
-      "usb_mobile_ext4": "USB fixed serial continues: Windows PnP POSTMARKETOS + Ncm #34, usb0 172.16.42.1, SSH works; WiFi auto 192.168.7.100 after second boot; 80GiB online grow; qbootctl pass."
+      "usb_mobile_ext4": "USB fixed serial continues: Windows PnP POSTMARKETOS + Ncm #34, usb0 172.16.42.1, SSH works; WiFi auto 192.168.7.100 after second boot; 80GiB online grow; qbootctl pass.",
+      "android_switch_tool_roundtrip": "After v4 two-boot validation, switched with fastboot set_active b to Android b, installed rebuilt Switch to Phosh 2.0 via ADB, granted Magisk su (user), PREFLIGHT_OK shown in app, clicked switch and reboot. ADB disappeared; USB NCM returned in ~8s; booted v4 slot a, state running/mobile stable, qbootctl Marked boot successful, camera0.8 tuning/sensors/Flathub still OK. See android_switch_tool."
     },
     "honest_limits": [
       "Still built from prepared P1 probe rootfs (contains build/compiler tools); full from-zero build and actual GitHub Actions run are not done yet. User requested retesting from-zero after sensor/Flathub work.",
@@ -216,8 +217,8 @@
     }
   },
   "current_device_state": {
-    "date": "2026-12-26T21:45:00+08:00",
-    "state": "v4 camera-spa0.8+sensor+Flathub candidate flashed, first boot + second cold boot verified; systemd running/0 failed; camera v0.8 loads five tuning YAMLs; Flathub search+timer pass; sensors all six read",
+    "date": "2026-12-26T21:58:00+08:00",
+    "state": "v4 camera-spa0.8+sensor+Flathub candidate; after Android Switch to Phosh roundtrip, back on slot a v4 Phosh running/0 failed; camera0.8 tuned, sensors active, Flathub search+recent timer success; Android b -> Phosh a app button verified",
     "rootfs_sha256": "a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f",
     "rootfs_raw_sha256": "93235dd75081788f9121edd6d3a7b158130e63c9336253030abb438b451cc8e1",
     "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
@@ -238,7 +239,8 @@
     "usb_notify": "usb-moded-notify user unit active/Event USB connected in logs; user visually confirmed popup on v1; v3 popup not separately user-confirmed.",
     "known_gap": "from-zero GitHub Actions retest pending; actual Flathub app install/GNOME Software UI not tested; earlier audio/camera modes/call/SMS/GNSS/Bluetooth/fingerprint enrollment not all retested on v4; dynamic sensor behavior untested",
     "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md",
-    "camera": "v4 plugin /usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so is 231808 B sha 950c5c8e... linked libcamera.so.0.8; both boot logs show libcamera v0.8.0 and Using tuning file imx586/imx471/s5k3m5/imx689/gc5035; user confirmed camera color normal after v3 live hotfix with same plugin"
+    "camera": "v4 plugin /usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so is 231808 B sha 950c5c8e... linked libcamera.so.0.8; both boot logs show libcamera v0.8.0 and Using tuning file imx586/imx471/s5k3m5/imx689/gc5035; user confirmed camera color normal after v3 live hotfix with same plugin",
+    "last_android_roundtrip": "fastboot set_active b -> ColorOS b (ADB + Magisk); installed Switch to Phosh 2.0; PREFLIGHT_OK; clicked app switch -> vendor --oplus_switch_slot -> reboot -> v4 a; state running/mobile stable."
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -333,7 +335,8 @@
     "v4 verified: v3/v4 sensor local data preserved, sensors active six readings; USB POSTMARKETOS NCM/SSH; WiFi profile restored on first boot then auto-connect 192.168.7.100 after second; mobile stable; qbootctl; 80GiB resize. See validation.",
     "Local proprietary sensor/TA/voicecal/WiFi profile are NOT committed. AppStream cache and flatpak repo state in /var/lib/flatpak are inside v4 (not git). v4 built from prepared P1 probe rootfs, not from-zero CI; GitHub/public from-zero is pending.",
     "GitHub/public OTA path default ENABLE_OTA_FETCH=1; local v4 ENABLE_OTA_FETCH=0. Actual GitHub Actions from-zero/OTA not executed.",
-    "Flathub actual app install/GNOME Software UI still untested; camera color only (not all modes/dynamic range); other live hardware tests not all re-run on v4; sensor dynamic behavior untested."
+    "Flathub actual app install/GNOME Software UI still untested; camera color only (not all modes/dynamic range); other live hardware tests not all re-run on v4; sensor dynamic behavior untested.",
+    "Android switch tool (2026-12-26): Switch to Phosh 2.0 APK adapted to current v4 boot_a hash 6669623c... and dtbo_a e227e0c8..., installed + PREFLIGHT_OK + app-button Android b -> v4 Phosh a verified after fastboot set_active b entry. One-way only; Linux->Android remains fastboot set_active b; no qbootctl -s. Rebuild preflight hashes if boot images change. APK in out/ (ignored)."
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -355,5 +358,52 @@
     "zstd_sha256": "7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5",
     "sparse_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
     "validation": "v3 booted twice with embedded AppStream/search/timer and sensors; camera color was uncalibrated (libcamera0.7); fixed live with rebuilt camera-spa and superseded by v4."
+  },
+  "android_switch_tool": {
+    "date": "2026-12-26T21:58:00+08:00",
+    "name": "Switch to Phosh (adapted from the user-verified switch-to-linux-android app)",
+    "status": "verified on current v4: Android ColorOS slot b -> Ubuntu Phosh slot a by app button; returned to v4 running + mobile stable",
+    "source": "tools/switch-to-linux-android/",
+    "doc": "docs/P2-SWITCH-TOOL.md",
+    "apk": "out/switch-to-linux-android/SwitchToPhosh-2.0-debug.apk",
+    "apk_size_bytes": 20978,
+    "apk_sha256": "3a3eb8b144b2b9a878689ca8f26519767202290c5f6c2180f86ebd5ab5081566",
+    "package": "org.oneplus8pro.switchtolinux",
+    "label": "Switch to Phosh",
+    "version_code": 2,
+    "version_name": "2.0",
+    "signing": "debug keystore (same key as old installed app; not a release signature); apksigner v2 verified",
+    "preflight_hashes": {
+      "boot_a_first_22831104_bytes_sha256": "6669623c0ec5bf77525899084206175ac4f143bd63a3a09048c9c4e410aca3d8",
+      "dtbo_a_full_partition_sha256": "e227e0c866d764bdc605ff4cd4f353b48b20b390d7d50531745e1d7bdbdf4d17",
+      "note": "old trixie boot hash e7f03b8d... was replaced; dtbo hash unchanged. Recompute these if boot_a/dtbo_a changes before rebuilding the APK."
+    },
+    "preflight": [
+      "Magisk su uid=0",
+      "model IN2020",
+      "ColorOS IN2020_13.1.0.190(CN01)",
+      "ro.virtual_ab.enabled=true",
+      "slot b in both /proc/cmdline and ro.boot.slot_suffix",
+      "battery capacity >= 30%",
+      "/dev/block/by-name/debian exists",
+      "boot_a readable and first 22831104 bytes hash 6669623c...",
+      "dtbo_a readable and full partition hash e227e0c8...",
+      "/system/bin/update_engine_client executable"
+    ],
+    "mutation": "only ColorOS vendor /system/bin/update_engine_client --oplus_switch_slot; on rc=0 sync; sleep 1; reboot. No qbootctl/bootctl, no direct /dev writes, no INTERNET permission.",
+    "tests": {
+      "helper_unit": "SWITCH HELPER TESTS PASS (preflight OK; dry-run no vendor/reboot; vendor failure no reboot; wrong slot/low battery refused)",
+      "apk": "aapt2/javac/d8/zipalign/apksigner manual build succeeded; apksigner v2 verified; package versionCode=2 versionName=2.0 label Switch to Phosh",
+      "install": "adb install -r SwitchToPhosh-2.0-debug.apk -> Success (old package same debug key)",
+      "real_device": "User granted Magisk su to app; UI showed all [OK] + PREFLIGHT_OK and button enabled. Clicked button, confirmation dialog, clicked 切换并重启. ADB disconnected; USB NCM 172.16.42.1 returned in ~8s. v4 booted: slot _a, running, 0 failed, mobile stable, qbootctl 'SLOT _a: Marked boot successful'; camera plugin sha 950c... libcamera0.8 + five tuning; sensors active; Flathub search OK and timer succeeded (36s)."
+    },
+    "how_to_enter_android_b_safely": "From Phosh: systemctl --reboot-argument=bootloader reboot (via USB SSH used); PC: fastboot set_active b; fastboot reboot. This is the verified fastboot path; no qbootctl -s was used.",
+    "limitations": [
+      "One-way app: Android b -> Phosh a only. Linux -> Android still requires external fastboot set_active b; no on-device shortcut.",
+      "App depends on exact current boot_a prefix hash and dtbo_a hash/ColorOS build/slot b; it correctly refuses after mismatches. Rebuild after flashing new boot images.",
+      "Vendor update_engine_client --oplus_switch_slot writes boot selection metadata and is not zero-risk; keep USB fastboot set_active a|b recovery.",
+      "Generic dualboot-switch qbootctl -s path remains disabled: qbootctl 0.2.2 risks GPT/XBL writes and Type GUID bug (audit in old repo).",
+      "debug-signed local test APK; not published release."
+    ]
   }
 }

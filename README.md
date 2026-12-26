@@ -27,6 +27,11 @@
 > `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=**1**（GitHub/公开用 Nura
 > 默认 Google OTA）；本地 v4 显式 0，用用户备份。**GitHub Actions from-zero 全链路
 > 尚未实际复测**；WiFi profile 不入镜像，本地测试是刷机后手动恢复。
+> **Android → Phosh 切换工具已可用并真机验证**：适配旧 `SwitchToLinux` 的
+> **Switch to Phosh 2.0** APK（`org.oneplus8pro.switchtolinux`）改为校验当前 v4
+> `boot_a` 哈希，实际从 Android b 一键切回 v4 Phosh 成功；它只用 ColorOS 厂商
+> `update_engine_client --oplus_switch_slot`，不用有 GPT/XBL 写入风险的 `qbootctl -s`。Linux →
+> Android 仍走 fastboot `set_active b`。见 [docs/P2-SWITCH-TOOL.md](docs/P2-SWITCH-TOOL.md)。
 > 下面的大段是此前 live 验证的历史记录（不代表当前镜像的全部复测范围）。
 
 > **历史状态（clean candidate 之前）：P2 候选已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到
@@ -211,6 +216,7 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/CI.md`](docs/CI.md) | GitHub Actions 使用方式、runner 要求与未完成项 |
 | [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |
 | [`docs/P2-REPRODUCIBILITY.md`](docs/P2-REPRODUCIBILITY.md) | 已脚本化的设备 overlay 与仍未脚本化的构建边界 |
+| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.0 APK、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检
