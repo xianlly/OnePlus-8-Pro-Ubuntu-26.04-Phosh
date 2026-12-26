@@ -11,7 +11,8 @@
 > Ubuntu initramfs 的 boot.img 和 dtbo.img** 候选集合，并配置了 `mobian` 用户和
 > greetd 自动登录 Phosh。它基于 probe rootfs，仍含开发工具；已叠加 Nura
 > firmware/DSP/传感器/OTA fetch runtime 与 helper、qsee-supplicant、device
-> drop-in，但**没有真机运行验证**，音频/相机 UCM、完整 modem/81voltd 集成仍缺。
+> drop-in、audio UCM 与 WirePlumber 相机/扬声器规则、ois-gyro，但**没有真机运行
+> 验证**，完整 modem/81voltd 集成仍缺。
 > **下一步需要用户明确同意后做首次真机启动验证。** 下文凡是“待验证”的项目都还没宣称成功。
 
 ## 事实源与边界
@@ -80,9 +81,10 @@ rootwait rw`），见 [`docs/P1-INITRAMFS-BOOT.md`](docs/P1-INITRAMFS-BOOT.md)�
 `mobian` 用户、greetd 自动登录、fstab 和 SSH。候选镜像集合见
 [`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)。**从未刷机/启动。** 仍待：
 最终干净 rootfs 的自动化打包；已装入 firmware/sensor/voice runtime 与 device
-overlay（erofs/pil-squasher/sscregistrygen、helper 与 unit enable；见
-[`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)），但真机验证、音频/相机/完整
-modem 集成、正式发布与 GitHub Actions 实际运行仍待完成。
+overlay（erofs/pil-squasher/sscregistrygen、helper 与 unit enable）、UCM、
+WirePlumber 相机/扬声器规则和 ois-gyro（见
+[`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)），但真机验证、完整 modem/81voltd
+集成、正式发布与 GitHub Actions 实际运行仍待完成。
 
 ## 构建架构
 

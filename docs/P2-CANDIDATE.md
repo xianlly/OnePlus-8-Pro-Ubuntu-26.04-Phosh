@@ -8,14 +8,14 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `c1089351d6cfc6ce4bdc393c114848aa847ba5e9a1a3805e01f8cb65d9c969f5` |
-| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,498,789 B（约 792 MiB） | `c2e18e99a805f291b67bd83edbf64bc5c2a576ae6861e5360a21012fb24a6ce2` |
+| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `4f2c24b3f3355aebc8f52f24e3751a6ff7576846c5094c7c2100849b392f0d5c` |
+| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,432,665 B（约 792 MiB） | `ddaaf21b3dcab7c9b2ccd5179077e0061ee186092e5a334dadc2ed1a9a867864` |
 | `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e` |
 | `dtbo.img` | 272 B | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - rootfs 是 **ext4 8 GiB**，卷标 `oneplus-phosh`，文件系统 UUID
-  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63043 inodes，
-  741185/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
+  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63052 inodes，
+  741193/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
   的 `root=UUID=` 同样指它。
 - **dtbo.img 与 Nura 参考 dtbo 逐字节相同**；由 Nura device 包的
   `sm8250-oneplus-instantnoodlep-empty.dts` 经 `dtc` 生成。
@@ -65,12 +65,32 @@
 - 这些服务的最终运行仍需真机：`dsp-firmware` 将从手机 modem_/dsp_/persist 分区提取
   SLPI/Venus/CDSP 与 proximity 校准；oneplus-ota-fetch 从 OnePlus 官方 OTA
   下载传感器配置、指纹 TA、语音校准（需要手机联网）。当前**没有运行验证**。
-- 依旧未完成：audio/UCM 与相机配置、完整 modem install（rfsd/gnss/sim/callaudio
-  unit）、81voltd 服务集成等；它们随后续轮次处理。
+- 已有 UCM/WirePlumber 相机、扬声器规则与 ois-gyro（下节）；依旧未完成：完整
+  modem install（rfsd/gnss/sim/callaudio unit）、81voltd 服务集成等。
+
+## 第八轮新增：audio UCM、WirePlumber 与相机/OIS
+
+- 按锁定 pmaports 的 `alsa-ucm-conf-oneplus-instantnoodlep` 安装：
+  `/usr/share/alsa/ucm2/conf.d/sm8250/OnePlus 8 Pro.conf`（含空格文件名）和
+  `/usr/share/alsa/ucm2/OnePlus8Pro/{HiFi.conf,DisplayPort.conf}`；三个源文件
+  SHA-512 与 APKBUILD 中锁定值完全一致。
+- 安装 Nura WirePlumber 规则到 `/etc/wireplumber/wireplumber.conf.d/`：
+  `60-oneplus-instantnoodlep-cameras.conf`（Main/Ultrawide/Telephoto/Colour Filter/Front
+  名称）和 `61-oneplus-instantnoodlep-speaker-s16.conf`（TFA9874 扬声器 16-bit）。
+- 确认用户 service 默认链：`pipewire.service.wants/wireplumber.service`、
+  `pipewire-session-manager.service → wireplumber.service`、default.target 里有
+  pipewire/pipewire-pulse。
+- `ssccli --help` 在 chroot 中可运行；enable `ois-gyro.service`，它会在主摄 OIS
+  活跃时用 ssccli 保持陀螺仪流。modprobe `ak7375.conf`、`qcom-camss-pdaf.conf`
+  已在上一轮安装。
+- debugfs 确认 UCM（含空格名）、两条 WirePlumber 规则与 ois-gyro 软链在 ext4 内。
+  未运行 PipeWire/WirePlumber/相机/OIS 的真机验证；`81voltd` 已在 rootfs 但未
+  enable，等完整 modem 服务组。
 
 **候选的局限**：它基于多次源码编译后的 **probe rootfs**，因此含大量开发工具/
 调试文件；firmware/DSP/传感器/OTA fetch 的 runtime 与 helper 虽已安装，但**还没
-在真机运行**，音频/相机 UCM、完整 modem/81voltd 集成仍缺。这次只能验证：
+在真机运行**；UCM/WirePlumber/OIS 配置已安装但没在真机测试；完整 modem/81voltd
+集成仍缺。这次只能验证：
 它是否能过 initramfs、挂载 rootfs、systemd 启动并以 mobian 自动进入 Phosh 的
 初始画面；不能据此期望 Wi-Fi/移动网络/相机/音频完全工作。最终干净 rootfs 需要
 重做同样的收尾并叠加设备集成。

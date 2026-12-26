@@ -340,3 +340,18 @@
   sha256 c2e18e99…a6ce2。debugfs 确认 helper/unit/软链均在镜像内。
 - 仍无真机验证；audio/UCM、相机、完整 modem/81voltd 服务集成未做。
   更新了 docs/P2-CANDIDATE.md 与 config/p2-candidate.lock.json。
+
+## 2026-12-26 — Audio UCM、WirePlumber 相机/扬声器规则、OIS
+
+- 从已应用 pmaports 435205da 的 alsa-ucm-conf-oneplus-instantnoodlep 安装
+  OnePlus 8 Pro.conf（/usr/share/alsa/ucm2/conf.d/sm8250/ 带空格）、
+  OnePlus8Pro/{HiFi,DisplayPort}.conf；三文件 sha512 与 APKBUILD 锁定一致。
+- 安装 Nura system/ 的 60-...cameras.conf、61-...speaker-s16.conf 到
+  /etc/wireplumber/wireplumber.conf.d/；确认用户级 pipewire/service → wireplumber
+  默认链与 pipewire-pulse 在 default.target。
+- /usr/bin/ssccli 已存在，chroot smoke test `ssccli --help` 正常；enable
+  ois-gyro.service。81voltd 已在 rootfs 但未 enable（待完整 modem 组）。
+- 再次重建 ext4（63052 inodes，741193/2097152 blocks，clean）：
+  raw sha256 4f2c24b3…0d5c；压缩 830,432,665 B sha256 ddaaf21b…7864；
+  debugfs 确认 UCM（带空格名）、WirePlumber 规则、ois-gyro 软链在镜像中。
+  仍无真机验证；完整 modem/81voltd 服务集成仍待。
