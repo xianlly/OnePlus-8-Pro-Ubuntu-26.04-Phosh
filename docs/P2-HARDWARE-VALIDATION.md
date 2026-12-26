@@ -218,3 +218,14 @@ Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并
   qbootctl.service 自动运行（日志 `SLOT _a: already marked successful`），`qbootctl`
   dump：`Current slot: _a`, `Active 1`, `Successful 1`, `Bootable 1`。
 - 没有修改 GPT、super、persist、modemst 或任何分区；与上次售后故障不同。
+
+## 中文屏幕键盘（2026-12-26，用户确认通过）
+
+用户反馈默认 OSK 无中文。原 Stevia 0.53 只有 hunspell/presage/varnam 无 uim，
+IBus `libpinyin` source 又被 Stevia 忽略；升级（用户同意）到 **Phosh/Stevia 0.58**
+并安装 `phosh-osk-stevia-uim` + `uim-pinyin` 后，输入源
+`[('xkb','us'), ('ibus','uim:cn')]` 显示为 **Pinyin**，从键盘 bottom-left layout menu
+选择 Pinyin、切换 中/英、输入 `nihao` 并选候选词上屏，用户确认成功。
+固定步骤、apt 源与版本见 [P2-CHINESE-INPUT.md](P2-CHINESE-INPUT.md)；app lock 的
+`post_uim_upgrade` 也记录了 0.58 版本。stonking 源升级后已 disabled；升级后
+greetd/qbootctl/sensors/hexagonrpcd/MHI retry/bluetooth/qsee 等服务仍 active、0 failed。

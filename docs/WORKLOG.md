@@ -608,3 +608,26 @@
   /usr/bin/qbootctl -m → `SLOT _a: Marked boot successful`, active(exited)。把 qbootctl、
   phosh-full/phosh-phone 及全部 app 包加入 config/packages/phosh.list。
   XDG env 修复验证（Phosh env Phosh:GNOME，Gio both true）。下一轮重启验证槽位保持 a。
+
+## 2026-12-26 — Phosh 中文屏幕键盘（Stevia 0.58 + uim Pinyin）
+
+- 用户反馈默认 OSK 没中文。检查：IBus/libpinyin 已装，sources 原本
+  `[('xkb','us'),('ibus','libpinyin')]`，但 `phosh-osk-stevia` 0.53 log:
+  `ibus layout 'libpinyin' has no language - ignoring`。Stevia 不走 IBus 总线：
+  sources 的 `('ibus','<engine>:<lang>')` 是找内置 completer，0.53 只有
+  hunspell/presage/varnam，无 uim、无 libpinyin completer。
+- 查得 uim 支持 0.54+（如 `('ibus','uim:cn')`，显示名 Pinyin，中/英切换）。
+  Ubuntu 26.04 只有 0.53.0-1；临时加 stonking(26.10) ubuntu-ports 源（USTC），
+  用户同意整套升级后执行 apt-get -t stonking --no-install-recommends install
+  phosh-osk-stevia phosh-osk-stevia-uim uim uim-pinyin：22 upgraded / 23 new / 1 removed
+  (libgnome-desktop-3-20t64)，33.6MB/+54.9MB；phosh/phoc/phosh-mobile-settings etc 0.58.0-1，
+  stevia 0.58.0-1、uim-pinyin 1.9.6-1build7。
+- sources 改 [('xkb','us'),('ibus','uim:cn')]，mru 同步，current=1；reboot 到
+  192.168.7.96。用户点键盘底行最左 layout-menu → Pinyin → 中英切换输入中文并选候选，
+  确认成功。详见 docs/P2-CHINESE-INPUT.md，app lock post_uim_upgrade 块。
+- 升级后把 /etc/apt/sources.list.d/stonking.list 改名 .disabled，apt-get update
+  只留 resolute（避免无意升级到 26.10）。已装 0.58 保留。升级后 desktop 108、
+  rootfs 5.7G used/2.1G avail；greetd/qbootctl/iio/hexagonrpcd/MHI retry/bluetooth/
+  qsee loader 仍 active、0 failed。
+- 后续重建 rootfs/CI 需把 Phosh 0.58 升级与 uim 包带入（目前 phosh.list 用 resolute
+  源只装 0.53）；候选镜像 hashes 仍不含本次升级。

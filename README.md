@@ -34,6 +34,10 @@
 > [`docs/P2-PHOSH-APPS.md`](docs/P2-PHOSH-APPS.md) 与 `config/phosh-apps.lock.json`。
 > apt 曾把 display-manager 改成 gdm3、phosh-core 的 phrog drop-in 又一度接管 greetd；
 > 已恢复 greetd 自动 Phosh（同名 `/etc/.../greetd.service.d/phrog.conf` 覆盖），并重启验证。
+> 中文屏幕键盘已可用：临时用 stonking 源把 Phosh/Stevia 升级到 0.58 并装
+> `phosh-osk-stevia-uim` + `uim-pinyin`，输入源 `('ibus','uim:cn')`（Pinyin 布局），
+> 用户实测候选词上屏成功；详见 [`docs/P2-CHINESE-INPUT.md`](docs/P2-CHINESE-INPUT.md)。
+> stonking 源升级后已 disabled；该升级尚未并入自动构建与重打包。
 
 ## 事实源与边界
 

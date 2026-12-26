@@ -17,16 +17,23 @@
     "purpose": "mobile data ping/curl verification"
   },
   "packages": {
-    "phosh": "0.54.0-1",
-    "phoc": "0.54.0-1",
+    "phosh": "0.58.0-1",
+    "phoc": "0.58.0-1",
     "phosh-full": "52",
     "phosh-core": "52",
     "phosh-phone": "52",
     "phosh-games": "52",
-    "phosh-plugins": "0.54.0-1",
+    "phosh-plugins": "0.58.0-1",
     "phosh-tour": "0.54.0-1",
     "phosh-wallpapers": "0.42.0-1build1",
-    "phosh-mobile-settings": "0.53.0-2",
+    "phosh-mobile-settings": "0.58.0-1",
+    "phosh-osk-stevia": "0.58.0-1",
+    "phosh-osk-stevia-common": "0.58.0-1",
+    "phosh-osk-stevia-uim": "0.58.0-1",
+    "uim": "1:1.9.6-1build7",
+    "uim-pinyin": "1:1.9.6-1build7",
+    "uim-anthy": "1:1.9.6-1build7",
+    "uim-data": "1:1.9.6-1build7",
     "gnome-terminal": "3.58.0-1ubuntu1",
     "gnome-console": "49.2-1",
     "nautilus": "1:50.0-0ubuntu2",
@@ -56,10 +63,36 @@
     "gdm3": "50.0-0ubuntu1"
   },
   "notes": [
-    "phosh/phoc stayed at the pre-installed 0.54.0-1; apt reported 0 upgraded / 0 removed. The meta packages are version 52.",
+    "phosh/phoc stayed at the pre-installed 0.54.0-1 during the app-suite install (0 upgraded / 0 removed; meta packages version 52). Later the Chinese input fix upgraded the stack to 0.58.0-1 via the temporary stonking source; see post_uim_upgrade and docs/P2-CHINESE-INPUT.md.",
     "apt installed gdm3/gnome-shell/ubuntu-session as dependencies and repointed /etc/systemd/system/display-manager.service to gdm3.service. Repaired to /usr/lib/systemd/system/greetd.service; greetd enabled; gdm3 disabled+masked. Verified after reboot: greetd active, gdm3 inactive/masked.",
     "phosh-core recommends phrog, whose /usr/lib/systemd/system/greetd.service.d/phrog.conf drop-in switches greetd to the phrog mobile login screen. A differently named /etc/.../90-oneplus-autologin.conf lost because drop-ins apply in filename order (90-... before phrog.conf). Final fix: put the override at /etc/systemd/system/greetd.service.d/phrog.conf (same name; same config.toml phosh-session user mobian). After reboot verified greetd config.toml, phoc -session=phosh, /usr/libexec/phosh and phosh-tour --run-once running, gdm3 inactive/masked, systemd 0 failed.",
     "An apt trigger ran update-initramfs -u -k 7.2.0 and replaced /boot/initrd.img-7.2.0 with a 24,421,053-byte gzip cpio because zstd was not in PATH. The currently booted boot.img still embeds the old 17,446,047-byte initrd; the regenerated initrd has not been booted. Any future boot.img rebuild must account for this.",
     "These applications are installed only on the live rootfs after flashing; the raw/zst/sparse candidate image hashes in config/p2-candidate.lock.json do not include them. Rootfs generation will need an apt package-list stage or a refreshed image."
-  ]
+  ],
+  "post_uim_upgrade": {
+    "date": "2026-12-26",
+    "reason": "Chinese Pinyin on the Phosh on-screen keyboard: Stevia 0.53 has no uim completer; 0.58 has one (Pinyin, uim:cn).",
+    "apt_source": "temporary stonking (26.10) arm64 source; /etc/apt/sources.list.d/stonking.list disabled after successful upgrade",
+    "command": "apt-get -y --no-install-recommends -t stonking install phosh-osk-stevia phosh-osk-stevia-uim uim uim-pinyin",
+    "result": "22 upgraded, 23 newly installed, 1 removed (libgnome-desktop-3-20t64); 33.6MB download, +54.9MB disk",
+    "versions": {
+      "phosh": "0.58.0-1",
+      "phoc": "0.58.0-1",
+      "phosh-plugins": "0.58.0-1",
+      "phosh-mobile-settings": "0.58.0-1",
+      "libphosh-0.45-0": "0.58.0-1",
+      "xdg-desktop-portal-phosh": "0.58.0-1",
+      "phosh-mobile-tweaks": "0.58.0-1",
+      "phosh-osk-stevia": "0.58.0-1",
+      "phosh-osk-stevia-common": "0.58.0-1",
+      "phosh-osk-stevia-uim": "0.58.0-1",
+      "uim": "1:1.9.6-1build7",
+      "uim-pinyin": "1:1.9.6-1build7"
+    },
+    "input_sources": "[('xkb', 'us'), ('ibus', 'uim:cn')]",
+    "user_confirmed": "Pinyin candidate input works via Stevia layout menu (verified on device)",
+    "desktop_entries_after": 108,
+    "disk_after": "/dev/sda23 7.8G total, 5.7G used, 2.1G avail",
+    "doc": "docs/P2-CHINESE-INPUT.md"
+  }
 }
