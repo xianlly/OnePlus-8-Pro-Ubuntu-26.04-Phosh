@@ -63,13 +63,14 @@
 > 的缺项（cups、gnome-user-share、udiskie、gst-{audio,video}-thumbnailer、vvmplayer），
 > 并记录代替/不可用项（g4music→gapless、tuned-ppd 冲突 PPD、phosh-osk-stub→stevia 等）；
 > 详见 [`docs/P2-NURA-PHOSH-ALIGNMENT.md`](docs/P2-NURA-PHOSH-ALIGNMENT.md)。
-> **USB 网络与模式选择器**：Nura 的弹窗 app 是 `usb-moded-notify`，已作为 mobian
-> user service 装好并随 graphical-session 启动。修掉 Ubuntu 把 usb0 当 unmanaged 的
-> 两层配置（NM `10-globally-managed-devices.conf` 加 ethernet、udev
-> `85-nm-unmanaged.rules` 排除 usb0）后，reboot 验证 usb0 自动 Developer mode /
-> 172.16.42.1/16。usb-signaller 本地 patch2 自动设 Microsoft OS descriptor
-> `WINNCM`（已重编 2dc3…、reboot 验证）。Windows 端仍待管理员
-> `usbipd unbind --busid 1-6` + 物理重插确认；见
+> **USB 网络与模式选择器**：Nura 的弹窗 app `usb-moded-notify` 已安装为 mobian
+> user service；Ubuntu 把 usb0 标 unmanaged 的 NM/udev 两层配置也已修（reboot 验证
+> usb0 自动 Developer mode 172.16.42.1/16）。**Windows Code10 的最终根因**：
+> usb-signaller 用设备树 compatible `oneplus,instantnoodlep`（含逗号）当 USB
+> serialnumber → Windows usbccgp 启动失败；Nura initramfs 的 g1 用合法 serial
+> `postmarketOS` 就正常。本地 patch3 把非法 serial 清洗/回退为 postmarketOS
+> （Nura 上 A/B 已排除 bcdUSB、VID/PID、OS descriptor）。手机当前已刷回 Phosh
+> 初始候选（8GiB），该修复尚未重新打包进候选验证；见
 > [`docs/P2-USB-NETWORK.md`](docs/P2-USB-NETWORK.md)。
 
 ## 事实源与边界

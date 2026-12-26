@@ -910,3 +910,46 @@
   所以 Host→Device 即时切换失败（该 usb-signaller 版本/现场限制），但
   charging_only ↔ developer_mode 切换可用。第二次 reboot 后 DHCP IP .84→.72
   （随机 MAC）；mobile attempt1 稳定性失败、attempt2 15:18:37 `mobile up and stable`。
+
+## 2026-12-26 — USB 根因锁定：usb-signaller serialnumber 逗号，Nura initramfs g1 对比
+
+- 用户要求临时启动 Nura 做 USB 握手对比。先刷 Nura boot.img + 仅 pmOS_root 切片到 sda23，
+  Nura initramfs 的 USB gadget 18d1:d001 出现但 SSH 不通，因缺 pmOS_boot
+  子分区。之后读 Nura raw：带 4096 字节扇区 GPT（pmOS_boot offset 0x800000 UUID
+  1ee3121d… 480MiB；pmOS_root offset 0x1e800000 UUID 89d1f32b… 1.33GiB），按官方
+  install 把完整 `nura-rootfs.sparse.img`（SHA256 4d1c718d…）刷 sda23，Nura boot.img
+  刷 boot_a（current-slot a）。未动 super/GPT。→ Nura edge 完整启动，kernel
+  7.2.0 #114；SSH root@172.16.42.1（root）成功。
+- Nura USB 实际是 **boot.img/initramfs 的 g1 gadget**：systemctl usb-signaller
+  **inactive**。initramfs `setup_usb_network_configfs`：idVendor=18d1, idProduct=d001,
+  serial=postmarketOS, manufacturer=OnePlus, product=OnePlus 8 Pro, config c.1
+  "USB network", ncm.usb0, bcdUSB=0x0210, bcdDevice=0x0702, max_speed=super-speed-plus,
+  DeviceClass 0/0/0, os_desc use=0, 初始 high-speed/configured, usb0 UP 172.16.42.1/16。
+  Windows: parent `USB\VID_18D1&PID_D001\POSTMARKETOS` USB Composite Device OK;
+  child `USB\VID_18D1&PID_D001&MI_00\...` UsbNcm Host Device OK; 网卡 以太网3 Up,
+  IP 172.16.42.2/24; port22 True.
+- 因 SSH over USB，直接前台 unbind 会切掉自己（犯过一次，靠用户/ fastboot reboot 恢复），
+  之后 A/B 都改 setsid 后台脚本并 30s 自动回滚，结果在 /tmp/usb_ab_*.log：
+  * bcdUSB 0x0210→0x0320：仍 UsbNcm Host Device OK, 随后 super-speed, port22 True.
+  * idVendor/idProduct 18d1:d001→1d6b:0103（serial postmarketOS）：仍 USB Composite
+    Device OK + UsbNcm Host Device #34 OK + port22 True.
+  * serial postmarketOS→oneplus,instantnoodlep（其它全不变）：立刻变 `USB Composite
+    Device` / 网卡消失 / port22 失败；日志 wrote serial=oneplus,instantnoodlep →
+    reverted 后 UsbNcm Host Device 恢复/port22 True。
+  ⇒ **唯一能复现 Code10 的变量是 USB serial string 含逗号**。bcdUSB、VID/PID、
+  OS descriptor、USB2/3 全排除。
+- usb-signaller `src/udc.rs` 把 `/sys/firmware/devicetree/base/compatible` 第一串
+  (`oneplus,instantnoodlep`) 直接当所有 gadget 的 serialnumber。Windows 因此没用
+  serial 实例（位置实例 USB\VID_1D6B&PID_0103\6&19A726CE&0&6）且 usbccgp 启动失败
+  Problem10/0xC000000E。Nura 的合法 serial postmarketOS → 正常。
+- 修复：新增 `build/patches/usb-signaller/0003-sanitize-usb-serial.patch`：只允许
+  [A-Za-z0-9_-]，否则回退 `postmarketOS`（A/B 实测有效）；`&serialnumber` 传给
+  ConfigFsGadget::create。fetch-userland-sources.sh 拷贝本地 *.patch 并 apply 3；
+  components/userland-sources lock patch 数 2→3 + local_patches 0002+0003。
+  0002 OS descriptor 不是修复，仅保留先前尝试。
+- 测试后已按约定恢复：刷 `.work/p1/ubuntu-resolute-phosh.sparse.img`（SHA256 77fea55e…）
+  → sda23；`boot-ubuntu-probe-initrd.img`（60d58973…）→ boot_a；reboot。Windows 又显示
+  原来的 `1d6b:0103 USB Composite Device` Code10（未带 USB fix 的原始 Phosh 候选）。
+  原 live Phosh 上后续 fixes 未在初始候选镜像内（clean candidate 重打包仍待做）。
+- 文档更新 P2-USB-NETWORK 顶部+末尾最终根因/证据；README；lock usb_network；
+  WORKLOG。修复 patch 已入仓但未重新打包/装机验证。

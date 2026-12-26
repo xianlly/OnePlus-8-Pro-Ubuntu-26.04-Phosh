@@ -171,8 +171,8 @@ fetch_archive usb-signaller-0.4.3.tar.gz \
     10be75cccb2fa02bb818c2d02e57067b4bb9405041b0989537e0ecc53b9917e7bdc5ada4666a1cff3fa8e3f3c4593535ecf5470db86c6822b9b049d871f539dd
 unpack_into usb-signaller-0.4.3.tar.gz usb-signaller-src
 copy_patch_dir "$PMAPORTS/temp/usb-signaller" . usb-signaller-patches
-cp "$REPO/build/patches/usb-signaller/0002-ncm-microsoft-os-descriptor.patch" usb-signaller-patches/
-apply_glob_patches usb-signaller-src usb-signaller-patches 2
+cp "$REPO/build/patches/usb-signaller/"*.patch usb-signaller-patches/
+apply_glob_patches usb-signaller-src usb-signaller-patches 3
 
 # -------------------------------------------------------------- NetworkManager
 echo "=== NetworkManager 1.58.0"

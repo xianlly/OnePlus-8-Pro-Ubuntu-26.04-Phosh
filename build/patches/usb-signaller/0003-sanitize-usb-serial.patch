@@ -1,0 +1,35 @@
+--- a/src/udc.rs
++++ b/src/udc.rs
+@@ -129,11 +129,22 @@
+         println!("Preparing gadget mode switch");
+         let name;
+         let binding = sysfs_read(PathBuf::from(DEVICE_TREE_BASE_PATH).join(COMPATIBLE_NODE))?;
+-        let serialnumber = binding
++        let serialnumber_raw = binding
+             .split("\0")
+             .collect::<Vec<&str>>()
+             .first()
+             .map_or("usb-signaller", |v| v);
++        /* Windows usbccgp fails on an invalid USB serial string, e.g. the
++         * comma in the OnePlus DT compatible "oneplus,instantnoodlep".
++         * Use a simple alphanumeric serial; postmarketOS is proven on g1. */
++        let serialnumber = if serialnumber_raw
++            .chars()
++            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
++        {
++            serialnumber_raw.to_string()
++        } else {
++            "postmarketOS".to_string()
++        };
+         let vendor;
+         let product;
+         let id_vendor;
+@@ -240,7 +251,7 @@
+             id_product,
+             vendor,
+             product,
+-            serialnumber,
++            &serialnumber,
+             default_function,
+             configuration_description,
+         )?;

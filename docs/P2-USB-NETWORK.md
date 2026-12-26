@@ -2,6 +2,14 @@
 
 ## 结论速览
 
+> **最终根因（16:30 实测，优先于下方中间结论）**：Windows 的 usbccgp 不能接受
+> usb-signaller 用设备树 compatible 串生成的 USB 序列号
+> **`oneplus,instantnoodlep`（含逗号）**。Nura 的 g1 gadget serial 是合法的
+> `postmarketOS`，所以 Windows 自动绑定 UsbNcm。已在 Nura 上通过后台 A/B 证明：
+> 只改 serial 成 `oneplus,instantnoodlep` → `USB Composite Device`/网卡消失/SSH
+> 不通；改回 `postmarketOS` → 恢复 OK。bcdUSB、VID/PID、OS descriptor 均已排除。
+> 修复见 `build/patches/usb-signaller/0003-sanitize-usb-serial.patch` 与文末。
+
 - Nura 插 USB 后的小弹窗应用叫 **`usb-moded-notify`**（不是 GNOME 设置）。它来自
   postmarketOS 的 `postmarketos-usb-moded` 依赖链：
   `postmarketos-ui-phosh → postmarketos-usb-moded → umtprd + usb-signaller + usb-moded-notify`。
@@ -273,3 +281,66 @@ Get-NetAdapter
 - [ ] 用户管理员 `usbipd unbind` + 物理重插 → Windows 是否 OK；必要时手动选 UsbNcm 驱动
 - [x] 通知动作日志：15:13:56 有真实 `Action clicked: host_mode`；charging_only→developer_mode 的 D-Bus 切换成功（Host→Device 即时切回失败，reboot 恢复）
 - [ ] 用户截图/目视确认通知 UI（日志已证明显示并被点击）
+
+## 最终根因（16:30 实测）：USB serialnumber 含逗号
+
+### 对照步骤与实测结果
+
+1. Nura 官方 `nura-rootfs.sparse.img`（1,015,056,660 B，SHA256 `4d1c718d…`）
+   整盘刷进 sda23；Nura 官方 `boot.img` 刷 `boot_a`；`current-slot=a`，未动 super/GPT。
+   Nura 的 GPT 是 **4096 字节扇区**（`deviceinfo_rootfs_image_sector_size="4096"`），
+   含 `pmOS_boot`（offset `0x800000`, UUID `1ee3121d…`）和 `pmOS_root`
+   （offset `0x1e800000`, UUID `89d1f32b…`）。仅刷 root 切片时 initramfs 能起 USB
+   但缺 pmOS_boot 到不了 rootfs/SSH；刷完整 sparse 后正常。
+2. Nura 完整启动（OS `Nura edge`, kernel `7.2.0 #114-postmarketos-qcom-sm8250`）后：
+   - `systemctl is-active usb-signaller` = **inactive** → USB SSH 不是 usb-signaller，
+     是 **boot.img/initramfs 的 `g1` gadget**。
+   - `/sys/kernel/config/usb_gadget/g1`: `idVendor=0x18d1`, `idProduct=0xd001`,
+     `serialnumber=postmarketOS`, manufacturer `OnePlus`, product `OnePlus 8 Pro`,
+     `configs/c.1/strings/0x409/configuration=USB network`, function `ncm.usb0`,
+     `bcdUSB=0x0210`, `bcdDevice=0x0702`, `max_speed=super-speed-plus`,
+     bDeviceClass/SubClass/Protocol = `0x00/0x00/0x00`, `os_desc/use=0`。
+   - 启动时 USB `high-speed`, `state=configured`；`usb0 UP 172.16.42.1/16`。
+   - Windows: parent `USB\VID_18D1&PID_D001\POSTMARKETOS` USB Composite Device
+     **OK**；child `USB\VID_18D1&PID_D001&MI_00\7&…` **UsbNcm Host Device OK**；
+     网卡 `以太网 3 / UsbNcm Host Device` **Up**；Windows IP `172.16.42.2/24`；
+     `sshd` 172.16.42.1:22 open；`ssh root@172.16.42.1`（README：临时密码 root）成功。
+3. Nura g1 上的隔离 A/B（均由 setsid 后台脚本在自身 USB SSH 上执行，30s 后自动回滚，
+   防止 unbind 切断 SSH 后无法恢复）：
+
+   | 只改什么 | Windows 结果 |
+   |---|---|
+   | 无（原样：18d1:d001, serial postmarketOS, bcdUSB 0x0210, high-speed） | UsbNcm Host Device OK，网卡 Up，port22 True |
+   | `bcdUSB 0x0210 → 0x0320` | 仍 **UsbNcm Host Device OK**，next boot 速度 **super-speed**，port22 True（不是原因） |
+   | `idVendor/idProduct 18d1:d001 → 1d6b:0103`（serial 仍 postmarketOS） | 仍 **USB Composite Device OK + UsbNcm Host Device #34 OK + port22 True**（不是原因） |
+   | `serialnumber postmarketOS → oneplus,instantnoodlep`（其它不变） | 立刻变 **USB Composite Device**（usbipd 名称）/ 网卡消失 / port22 不通；日志 `wrote serial=oneplus,instantnoodlep`→ `reverted serial=postmarketOS` 后恢复 OK |
+
+   所以唯一能复现 Code10 的变量是 USB **serial string**。含逗号的序列号使 Windows
+   不走 snapshot serial 实例（我们的实例是位置路径
+   `USB\VID_1D6B&PID_0103\6&19A726CE&0&6`），usbccgp 启动失败
+   Problem10/0xC000000E。Nura 的 `postmarketOS`（仅字母）正常，实例为
+   `…\POSTMARKETOS`。
+
+### 修复
+
+- usb-signaller `src/udc.rs` 用 `/sys/firmware/devicetree/base/compatible` 第一串
+  （OnePlus：`oneplus,instantnoodlep`）作为所有 gadget 的 serialnumber。
+- **新增** `build/patches/usb-signaller/0003-sanitize-usb-serial.patch`：
+  仅允许 `[A-Za-z0-9_-]`，否则回退到 A/B 已实测可用的 `postmarketOS`；传给
+  `ConfigFsGadget::create` 改为 `&serialnumber`。
+- `build/fetch-userland-sources.sh` 拷贝本地 `0002`+`0003` 并应用 **3** 个补丁；
+  `components.lock.json`/`userland-sources.lock.json` patch 数 2→3 + local_patches。
+- `0002`（WINNCM OS descriptor）**不是**本问题的修复，保留仅作先前尝试记录；
+  真正必需的是 0003。Nura g1 原厂没有 os_desc（use=0）也正常。
+- 修好后预期：Windows 应显示 parent USB Composite Device OK + child
+  `UsbNcm Host Device` OK，网卡 Up 172.16.42.2，`ssh mobian@172.16.42.1` 可用。
+  （当前手机已刷回 Phosh 初始候选 8GiB + Phosh boot；USB 修复尚未重新打进/装机验证，
+  因初始候选无该 overlay。需 clean candidate 重打包再验。）
+
+### 恢复状态
+
+- 测试后已刷回 `.work/p1/ubuntu-resolute-phosh.sparse.img`（SHA256
+  `77fea55e3c1363ed038a0bf8400567738d0eea341c987b31358e5dc26699df46`）到 sda23，
+  `.work/p1/boot-ubuntu-probe-initrd.img`（`60d58973…`）到 boot_a 并 reboot。
+  Windows 又看到 `USB\VID_1D6B&PID_0103\6&19A726CE&0&6` Code10——即未打 USB 修复的
+  “Phosh 原始候选状态”。原 live 上的所有 later fixes 未保留在这个已刷回初候选里。

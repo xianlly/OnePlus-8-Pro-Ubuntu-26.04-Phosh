@@ -427,3 +427,14 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   来验证 Windows；如仍不行，按 Nura
   README 在设备管理器手动选 Microsoft → UsbNcm Host Device。详见
   [P2-USB-NETWORK.md](P2-USB-NETWORK.md)。
+- **最终根因更新（16:30，Nura A/B 实测）**：不是 bcdUSB/VID/PID/OS descriptor；是
+  usb-signaller 把设备树 compatible `oneplus,instantnoodlep`（含逗号）当 USB
+  serialnumber，Windows usbccgp 启动失败 Code10。Nura boot.img 的 initramfs g1
+  用 serial `postmarketOS` 正常（Windows USB Composite Device OK + MI_00
+  UsbNcm Host Device OK，网卡 Up，ssh root@172.16.42.1 成功）。在 Nura g1 只改
+  serial 为 oneplus,instantnoodlep 立刻复现 USB Composite Device/无网卡/port22
+  失败，改回 postmarketOS 恢复；改 bcdUSB=0x0320、VID=1d6b:0103 都仍 OK。
+  修复：本地 usb-signaller patch 0003 清洗 serial（非法回退 postmarketOS）。
+  手机已刷回 Phosh 初始候选（8GiB，boot 60d58973，sparse 77fea55e），当前是未
+  打 USB 修复的原始 Code10 状态；patch 0003 尚待重新打包/装机验证。详见
+  [P2-USB-NETWORK.md](P2-USB-NETWORK.md) 末尾“最终根因”。
