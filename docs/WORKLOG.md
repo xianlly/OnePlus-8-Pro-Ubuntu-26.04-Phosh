@@ -299,3 +299,25 @@
 - workflow YAML、JSON 文件解析通过；`bash -n` 通过；`tests/check_repo.py` 通过。
   仍**没有 GitHub 远程**，Actions 未实际运行；runner 的 mmdebstrap/clang 版本与
   本地不同，首次运行需看日志。说明在 `docs/CI.md`。
+
+## 2026-12-26 — P2 候选镜像：rootfs ext4 + dtbo
+
+- 在 Ubuntu probe rootfs 中创建 `mobian` 用户（UID 1000、常规硬件/桌面组），
+  临时密码只在本地（未写仓库）；创建 `/etc/greetd/config.toml` 自动登录
+  `phosh-session`；`default.target`→graphical、greetd 为 display-manager；
+  hostname oneplus8pro、fstab（UUID 89d1…）、启用 ssh；清空 machine-id。
+- 清理 /tmp 构建目录、apt cache/lists、cargo registry、usr/src 等（206+295+82+195
+  MB），rootfs 清理后 2.87 GB；`/etc/machine-id` 清空；`/etc/resolv.conf` 设为
+  systemd-resolved stub 链接。
+- 用 `mke2fs -t ext4 -U 89d1… -L oneplus-phosh -d rootfs` 创建 8 GiB 镜像；
+  `e2fsck -fn` clean，UUID=89d1…，62989 inodes，740994/2097152 blocks used；
+  raw sha256 `1f63c40f…186b`；zstd 压缩 792 MB 到
+  `.work/p1/ubuntu-resolute-phosh.img.zst`（sha cdf1f671…a65f）。
+- 按 Nura device 包由 `sm8250-oneplus-instantnoodlep-empty.dts` 用 dtc 生成
+  dtbo.img（272 B），**与 Nura 参考 dtbo 字节完全相同**（78af8503…）。
+- 完整候选集合：`ubuntu-resolute-phosh.img(.zst)` + `boot-ubuntu-probe-initrd.img`
+  (32,862,208 B, a660c676…) + `dtbo.img`。均未刷机、未启动。
+- 候选仍基于 probe rootfs（含 build tools），未安装 Nura firmware/DSP/sensor/
+  audio/modem/fingerprint 集成。详情 `docs/P2-CANDIDATE.md`，锁定
+  `config/p2-candidate.lock.json`。下一关需用户明确同意后做首次真机启动测试；
+  公开资料 super ~14 GiB，刷前要 fastboot getvar 验证。

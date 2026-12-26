@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "candidate-unflashed-unverified",
+  "date": "2026-12-26",
+  "base": "ubuntu-resolute-26.04.1",
+  "rootfs": {
+    "source_rootfs": "probe rootfs (contains build tools; not final image)",
+    "raw_file": ".work/p1/ubuntu-resolute-phosh.img",
+    "raw_size_bytes": 8589934592,
+    "raw_sha256": "1f63c40ff7d4a3d0da5a5f4e26f554af0a074597e2c539952ff3ed719c97186b",
+    "compressed_file": ".work/p1/ubuntu-resolute-phosh.img.zst",
+    "compressed_sha256": "cdf1f6711369945826ad574002307ce235a14ab24b3ffdbfe00ff7b87197a65f",
+    "filesystem": "ext4",
+    "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
+    "label": "oneplus-phosh",
+    "e2fsck": "clean",
+    "used_blocks": 740994,
+    "total_blocks": 2097152,
+    "initrd_in_rootfs": "17,446,047 B (SHA-256 04dd6118...b1ecb)",
+    "user": "mobian (uid 1000)",
+    "temporary_password": "set locally to a throwaway value; not recorded in repository",
+    "greetd_autologin": "phosh-session as mobian"
+  },
+  "boot": {
+    "file": ".work/p1/boot-ubuntu-probe-initrd.img",
+    "sha256": "a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e",
+    "size_bytes": 32862208,
+    "ramdisk_origin": "initramfs-tools-generated from Ubuntu probe rootfs",
+    "root_uuid_in_cmdline": "89d1f32b-514d-465e-94a5-39ca88cde79e"
+  },
+  "dtbo": {
+    "file": ".work/p1/dtbo.img",
+    "sha256": "78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668",
+    "size_bytes": 272,
+    "byte_identical_to_nura_reference": true
+  },
+  "warnings": [
+    "Never flashed; no real-device boot evidence.",
+    "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
+    "Nura firmware/DSP first-boot extraction, sensors, audio/UCM, modem/81voltd/fingerprint integration are not installed/enabled in this candidate."
+  ]
+}

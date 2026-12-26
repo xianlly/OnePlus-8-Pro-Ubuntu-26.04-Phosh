@@ -5,13 +5,13 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **当前状态：P1 完成关键可行性检查，主基线已选定为 Ubuntu 26.04.1 LTS
-> (`resolute`)，Debian 13.8 保留为已验证备选。** 两候选的 upstream Phosh rootfs、
-> libssc + iio-sensor-proxy、libqmi + ModemManager 都已在本地 arm64 chroot 编译通过。
-> **全部 Nura 用户态 fork 与内核 7.2.0 + 232 补丁也已编译成功**（`Image` 45 MB、
-> 614 个模块）。**已生成 Ubuntu 自己的 initramfs，并用它打包了首个 boot.img
-> 原型**；尚未组装最终 rootfs、生成正式 boot.img/dtbo，也还不是可启动镜像。
-> 下文凡是“待验证”的项目都还没宣称成功。
+> **当前状态：P2 候选镜像集合已就绪，但从未刷机/启动。** P1 的主基线为
+> Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选；全部 Nura 用户态
+> fork 与内核 7.2.0 + 232 补丁已编译成功。已生成 **ext4 rootfs（UUID 89d1…）、
+> Ubuntu initramfs 的 boot.img 和 dtbo.img** 候选集合，并配置了 `mobian` 用户和
+> greetd 自动登录 Phosh。它基于 probe rootfs，仍含开发工具，尚未叠加 Nura 的
+> firmware/DSP/传感器/音频/调制解调器/指纹集成。**下一步需要用户明确同意后做
+> 首次真机启动验证。** 下文凡是“待验证”的项目都还没宣称成功。
 
 ## 事实源与边界
 
@@ -74,8 +74,12 @@ probe rootfs 中生成 **initramfs-tools 自己的 `/boot/initrd.img-7.2.0`**
 （17.4 MB、603 条目，/init + busybox + run-init），并用它生成
 `boot-ubuntu-probe-initrd.img`（cmdline `root=UUID=89d1f32b… rootfstype=ext4
 rootwait rw`），见 [`docs/P1-INITRAMFS-BOOT.md`](docs/P1-INITRAMFS-BOOT.md)。
-尚未做：用该 UUID 的最终 ext4 rootfs 镜像、dtbo、内核包、最终 rootfs
-设备集成层、真机启动以及 GitHub Actions 实际运行。
+已用该 UUID 创建 **8 GiB ext4 rootfs 候选镜像**（`e2fsck -fn` clean），
+由 Nura device 包源码生成 `dtbo.img`（与 Nura 参考 dtbo 字节相同），并配置了
+`mobian` 用户、greetd 自动登录、fstab 和 SSH。候选镜像集合见
+[`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)。**从未刷机/启动。** 仍待：
+最终干净 rootfs 的自动化打包与设备集成层（当前是 probe rootfs 候选）、
+正式 boot.img/dtbo 发布、真机启动验证和 GitHub Actions 实际运行。
 
 ## 构建架构
 
