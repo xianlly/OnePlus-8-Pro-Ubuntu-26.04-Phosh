@@ -129,7 +129,8 @@
       "nura_pkgrel": "10",
       "source_url": "https://codeberg.org/DylanVanAssche/usb-signaller",
       "source_tag": "v0.4.3",
-      "patch_files_after_apply": 1,
+      "patch_files_after_apply": 2,
+      "local_patches": ["build/patches/usb-signaller/0002-ncm-microsoft-os-descriptor.patch"],
       "apkbuild_sha256": "f1ab06426bdd1d57bb259fd35a714b60319aa0d9fe781794b9270502fbc75134",
       "distro_action": "rebuild-with-nura-patches",
       "phosh_required": true

@@ -93,7 +93,7 @@
       {"nura": "mobile-config-firefox", "ubuntu": null, "note": "Alpine/postmarketOS config package, no Ubuntu package"},
       {"nura": "postmarketos-tweaks-setting-definitions", "ubuntu": null, "note": "Alpine config package; phosh-mobile-settings 0.58 installed instead"},
       {"nura": "ttyescape", "ubuntu": null, "note": "no Ubuntu apt candidate"},
-      {"nura": "postmarketos-usb-moded", "ubuntu": null, "note": "Alpine service; this build uses its own usb-signaller/gadget setup"},
+      {"nura": "postmarketos-usb-moded", "ubuntu": null, "note": "Alpine meta package; its deps are covered by usb-signaller (built from source) and usb-moded-notify (upstream f97ccef1, vendored in build/device-files, installed as mobian user service) plus umtprd/udev policy. See docs/P2-USB-NETWORK.md."},
       {"nura": "postmarketos-base-ui-qt-tweaks", "ubuntu": null, "note": "APKBUILD subpackage only installs an env script (no package deps); not a software package"},
       {"nura": "postmarketos-base-ui-qt-wayland", "ubuntu": null, "note": "APKBUILD subpackage only installs an env script (no package deps); not a software package"},
       {"nura": "gst-plugins-rs-dav1d", "ubuntu": null, "note": "no gstreamer1.0-plugins-rs package found in Ubuntu resolute apt; other GStreamer plugins already installed"}

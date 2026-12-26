@@ -225,6 +225,31 @@ cat > "$ROOTFS/usr/lib/usb-signaller/usb-signaller.toml" <<'TOML'
 default_mode = "developer_mode"
 TOML
 
+echo "== USB network (NetworkManager must manage usb0) + USB mode selector"
+# Ubuntu's NM default only manages wifi/gsm/cdma; usb-signaller's developer
+# mode uses nmcli on the gadget's usb0 ethernet interface.
+install -Dm644 "$REPO/build/device-files/10-globally-managed-devices.conf" \
+    "$ROOTFS/etc/NetworkManager/conf.d/10-globally-managed-devices.conf"
+# Ubuntu's 85-nm-unmanaged.rules marks all devtype=gadget interfaces
+# NM_UNMANAGED=1. Our same-named overrides excludes usb0 only.
+install -Dm644 "$REPO/build/device-files/85-nm-unmanaged.rules" \
+    "$ROOTFS/etc/udev/rules.d/85-nm-unmanaged.rules"
+# Nura's usb-moded-notify (upstream f97ccef1, GPL-3.0-or-later): listens to
+# usb-signaller's com.meego.usb_moded D-Bus signals and shows Phosh notification
+# with USB mode action buttons (the Android-like mode picker).
+install -Dm755 "$REPO/build/device-files/usb-moded-notify" \
+    "$ROOTFS/usr/bin/usb-moded-notify"
+install -Dm644 "$REPO/build/device-files/usb-moded-notify.service" \
+    "$ROOTFS/usr/lib/systemd/user/usb-moded-notify.service"
+install -d "$ROOTFS/home/mobian/.config/systemd/user/graphical-session.target.wants"
+ln -sfn /usr/lib/systemd/user/usb-moded-notify.service \
+    "$ROOTFS/home/mobian/.config/systemd/user/graphical-session.target.wants/usb-moded-notify.service"
+chown --reference="$ROOTFS/home/mobian" \
+    "$ROOTFS/home/mobian/.config" \
+    "$ROOTFS/home/mobian/.config/systemd" \
+    "$ROOTFS/home/mobian/.config/systemd/user" \
+    "$ROOTFS/home/mobian/.config/systemd/user/graphical-session.target.wants"
+
 echo "== enable symlinks (same set as the manually validated candidate)"
 link_unit() {
     local target=$1 unit=$2 source=$3

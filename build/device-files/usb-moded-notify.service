@@ -1,0 +1,12 @@
+[Unit]
+Description=usb-moded Notification Daemon
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/usb-moded-notify
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

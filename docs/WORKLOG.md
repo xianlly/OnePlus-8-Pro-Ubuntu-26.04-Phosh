@@ -839,3 +839,74 @@
 - 新增 config/nura-phosh-alignment.json, docs/P2-NURA-PHOSH-ALIGNMENT.md；
   更新 config/packages/phosh.list, config/phosh-apps.lock.json nura_alignment,
   p2-candidate warnings, README, WORKLOG。
+
+## 2026-12-26 — USB 网络无法识别 / Nura 的 USB 模式选择器
+
+- 用户反馈插电脑提示无法识别，且 Nura 连接 USB 有小弹窗选模式。查 Nura 依赖：
+  `postmarketos-ui-phosh → postmarketos-usb-moded`，其 depends =
+  `umtprd usb-signaller usb-moded-notify`；**弹窗 app = usb-moded-notify**
+  （上游 gitlab.postmarketos.org/postmarketOS/usb-moded-notify，commit
+  f97ccef1ec2b8ead05d10907b7fd2b216e4cc2bd，Python dbus/gi/Notify，user service
+  After/WantedBy graphical-session.target）。我们以前只有 usb-signaller。
+- 手机现状：usb-signaller active、gadget usb-signaller-developer NCM、default
+  developer_mode；但 usb0 unmanaged（GENERAL.REASON 77）。两层原因：
+  (1) Ubuntu NM /usr/lib/NetworkManager/conf.d/10-globally-managed-devices.conf
+  只放行 wifi/gsm/cdma；(2) Ubuntu /usr/lib/udev/rules.d/85-nm-unmanaged.rules
+  `ENV{DEVTYPE}=="gadget", ENV{NM_UNMANAGED}="1"` 把所有 gadget 网口设 unmanaged。
+  NM 的 Developer mode 连接（manual 172.16.42.1/16）添加成功但激活失败。
+  试了后面 99 规则写 NM_UNMANAGED=0 无效；改用同名 /etc 覆盖：NM 配置加
+  except:type:ethernet；85 udev gadget 规则加 `ENV{INTERFACE}!="usb0"`。
+  udevadm test 无 NM_UNMANAGED；手试 nmcli device set usb0 managed yes +
+  usb-signaller-developer-mode up 成功。unudhcpd@usb0 本来 active。
+- 安装 usb-moded-notify（上游脚本保留 GPL header → build/device-files/
+  usb-moded-notify → /usr/bin；user service 加 Environment=PYTHONUNBUFFERED=1
+  → /usr/lib/systemd/user/；mobian enable symlink 在
+  ~/.config/systemd/user/graphical-session.target.wants）。手机日志：
+  Monitoring USB events... / Available modes: 5 种 / Current mode: developer_mode，
+  Phosh Notify Daemon 0.58.0 可用，无异常；graphical-session.target active。
+  phosh.list 加 unudhcpd, net-tools, python3-dbus, python3-gi, gir1.2-notify-0.7。
+- Windows：PnP USB\VID_1D6B&PID_0103\6&19A726CE&0&6 = USB Composite Device,
+  usbccgp Problem 10, ProblemStatus 0xC000000E，手机 UDC addressed；
+  C:\Windows\INF\usbncm.inf models = USB\MS_COMP_WINNCM 或
+  USB\Class_02&SubClass_0d&Prot_00。原 gadget os_desc use=0、compatible_id 空。
+  早期实验 usbipd bind --force --busid 1-6 残留 **Shared**；非管理员，usbipd
+  unbind / pnputil restart / scan 都 Access denied。OS descriptor 手动设置后
+  慢速 unbind UDC→rebind 仍 Error，最近 30min Kernel-PnP 无新 VID_1D6B 事件，
+  推测需先由管理员清 usbipd 再真正重新枚举。Windows 其余：2026-09 KB5124008
+  的 NCM divisor 校验无碍（f_ncm wNdpIn/OutDivisor=4）。
+- usb-signaller 本地 patch2（build/patches/usb-signaller/
+  0002-ncm-microsoft-os-descriptor.patch）：gadget.rs create 在 ncm.* 时写
+  os_desc use=1,b_vendor_code=0xcd,qw_sign=MSFT100、NCM compatible_id=WINNCM、
+  os_desc/c.1 symlink；delete 初版还 rmdir os_desc → 实测 EPERM，导致第一次
+  重编 73d0b88d… 安装重启后 gadget 残留/usb0 断开。改为 delete 只 unlink
+  os_desc/c.1（父 gadget 删除时自动清），增量重编 10.61s 得
+  2dc3d1e5112030c5f251345542b87b492db5f58e592f768bd56479548d605f79
+  (4,303,848 B) 安装。旧二进制备份 /home/mobian/usb-signaller.0.4.3-orig-nura1.bin。
+- patch 接入：fetch-userland-sources.sh 把本地 patch 拷进 usb-signaller-patches，
+  apply count 1→2；components.lock patches 1→2 + local_patches；
+  userland-sources.lock patches 1→2 + local_patches。patch -p1 --dry-run OK。
+- 手机编译：aarch64 原生不是 QEMU；独立 CARGO_HOME + USTC sparse cargo 镜像，
+  cargo fetch --locked + cargo auditable build --release --frozen。
+- **reboot 验证（15:09 新 boot，重启时 usbipd 未清）**：usb-signaller active、
+  os_desc 自动（use=1/0xcd/MSFT100/WINNCM/c.1，文件 15:09）；usb0 自动
+  Developer mode 172.16.42.1/16、unudhcpd active、无需手动 nmcli；
+  usb-moded-notify journal 15:09:43 启动→15:09:44 `Event: USB connected`→再次
+  列 5 modes；mobile 15:11:15 自动重连。Windows 仍 Error，需管理员
+  `usbipd unbind --busid 1-6` + 物理重插（如仍不行按 Nura README 手选 Microsoft
+  UsbNcm Host Device）。重启后 Wi-Fi DHCP IP 从 .20 变 .84（随机 MAC 00-03-7F-12-60-60）；
+  mDNS oneplus8pro.local 当时不解析；SSH 用 .84。
+- 新文档 docs/P2-USB-NETWORK.md；更新 P2-HARDWARE-VALIDATION、README、
+  p2-candidate.lock（usb_network 字段、3 条 runtime_fixes、USB warning）、WORKLOG。
+  未做：屏幕截图目视、Windows 端最终验证。
+- **模式切换实测补充**：15:13:44 gdbus set_mode(charging_only) 成功：UDC not
+  attached、gadget 目录消失、usb0 消失、无错误 → 证明 patched delete 只删
+  os_desc symlink 可清理成功。15:13:47 set_mode(developer_mode) 约 5s 后
+  Gadget enabled、UDC Developer 回来。随后 15:13:56 usb-moded-notify 日志出现
+  **Action clicked: host_mode → Setting mode: host_mode**（本会话没有 gdbus
+  host_mode，应是用户点击通知按钮）→ usb-signaller 切 Host role，证明通知
+  显示且动作按钮链路工作（无截图）。15:14:12 从 Host 调 set_mode(developer_mode)
+  返回 D-Bus `UDC failed`，role 回 Device 但 gadget 未建、mode_request 变
+  charging_only；15:16 再次 reboot 恢复默认 developer_mode（os_desc/usb0 自动）。
+  所以 Host→Device 即时切换失败（该 usb-signaller 版本/现场限制），但
+  charging_only ↔ developer_mode 切换可用。第二次 reboot 后 DHCP IP .84→.72
+  （随机 MAC）；mobile attempt1 稳定性失败、attempt2 15:18:37 `mobile up and stable`。

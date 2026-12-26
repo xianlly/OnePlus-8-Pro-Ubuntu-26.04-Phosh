@@ -1,0 +1,69 @@
+--- a/src/gadget.rs
++++ b/src/gadget.rs
+@@ -38,6 +38,10 @@
+ const PRODUCT_NODE: &str = "product";
+ const SERIALNUMBER_NODE: &str = "serialnumber";
+ const CONFIGURATION_NODE: &str = "configuration";
++const OS_DESC_PATH: &str = "os_desc";
++const NCM_COMPATIBLE_ID: &str = "WINNCM";
++const OS_DESC_VENDOR_CODE: &str = "0xcd";
++const OS_DESC_QW_SIGN: &str = "MSFT100";
+ const UDC_PATH: &str = "udc";
+ const STATE_NODE: &str = "state";
+ 
+@@ -285,9 +289,40 @@
+             serialnumber,
+         )?;
+ 
++        /* Expose a Microsoft OS descriptor so Windows can auto-bind UsbNcm. */
++        if default_function.starts_with("ncm.") {
++            Self::configure_ncm_os_descriptor(gadget_name, default_function)?;
++        }
++
+         return Self::load(gadget_name);
+     }
+ 
++    fn configure_ncm_os_descriptor(gadget_name: &str, function: &str) -> anyhow::Result<()> {
++        let base = Self::configfs_base_path(gadget_name);
++        let os_desc = base.join(OS_DESC_PATH);
++
++        sysfs_write(os_desc.join("use"), "1")?;
++        sysfs_write(os_desc.join("b_vendor_code"), OS_DESC_VENDOR_CODE)?;
++        sysfs_write(os_desc.join("qw_sign"), OS_DESC_QW_SIGN)?;
++
++        let interface = function.strip_suffix(".usb0").unwrap_or(function);
++        sysfs_write(
++            base.join(FUNCTIONS_PATH)
++                .join(function)
++                .join(OS_DESC_PATH)
++                .join(format!("interface.{interface}"))
++                .join("compatible_id"),
++            NCM_COMPATIBLE_ID,
++        )?;
++
++        sysfs_symlink(
++            base.join(CONFIGS_PATH).join(DEFAULT_CONFIG_PATH),
++            os_desc.join(DEFAULT_CONFIG_PATH),
++        )?;
++
++        Ok(())
++    }
++
+     pub fn load(gadget_name: &str) -> anyhow::Result<Self> {
+         if !Self::configfs_base_path(gadget_name).exists() {
+             return Err(anyhow::anyhow!(
+@@ -332,6 +367,14 @@
+     }
+ 
+     pub fn delete(gadget_name: &str) -> anyhow::Result<()> {
++        /* Drop the OS descriptor link before tearing down the configuration.
++         * Do not rmdir os_desc: configfs returns EPERM. It is removed with the
++         * parent gadget directory at the end of delete(). */
++        let os_desc = Self::configfs_base_path(gadget_name).join(OS_DESC_PATH);
++        let os_desc_config = os_desc.join(DEFAULT_CONFIG_PATH);
++        if os_desc_config.is_symlink() {
++            sysfs_rm(&os_desc_config)?;
++        }
+         /* Remove configuration, linked functions, and configuration strings */
+         for entry in dir_entries(Self::configfs_base_path(gadget_name).join(CONFIGS_PATH)) {
+             /* Configuration strings */

@@ -382,3 +382,48 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   302 到 dl.flathub.org 官方仅 ~90KB/s (180s 超时)；SJTU 同对象 1.77MB/s 且命中，
   经用户确认改用 SJTU。**未实际 `flatpak install` 应用/从 GNOME Software 界面点装**，
   需用户打开 Software 看 Flathub 列表/安装一项。详见 [P2-FLATHUB.md](P2-FLATHUB.md)。
+
+## USB 网络 / USB 模式选择器（2026-12-26，Windows 端仍待管理员验证）
+
+- **Nura 的 USB 弹窗**：`usb-moded-notify`（`postmarketos-ui-phosh` →
+  `postmarketos-usb-moded` → `umtprd` + `usb-signaller` + `usb-moded-notify`）。
+  我们已从上游 f97ccef1 安装 Python daemon 到 `/usr/bin/usb-moded-notify`、
+  user service 到 `/usr/lib/systemd/user/` 并为 mobian enable 到
+  `graphical-session.target.wants`。`systemctl --user` active；journal 显示
+  `Monitoring USB events...`、`Available modes: [...]`、`Current mode: developer_mode`
+  并无异常；15:09 新 boot 的 journal 还显示 `Event: USB connected` 并再次列出 5 种
+  模式（Phosh Notify Daemon 可用；无截图）。15:13:56 的日志更有真实
+  `Action clicked: host_mode` → 说明通知显示且动作按钮到达 set_mode（本会话没发
+  host_mode 的 gdbus 调用）。无截图/未目视。
+- **手机端 USB 网络根因（已修）**：Ubuntu 的
+  `/usr/lib/NetworkManager/conf.d/10-globally-managed-devices.conf` 只放行
+  wifi/gsm/cdma，加上 `/usr/lib/udev/rules.d/85-nm-unmanaged.rules` 对所有
+  devtype=gadget 设 `NM_UNMANAGED=1`，导致 usb0 unmanaged（GENERAL.REASON 77）、
+  usb-signaller developer-mode 的 nmcli connection 激活失败。已用同名 `/etc`
+  文件覆盖（NM 加 `except:type:ethernet`；85 udev gadget 规则加
+  `ENV{INTERFACE}!="usb0"`），`udevadm test` 无 NM_UNMANAGED。**reboot 验证通过**：
+  新 boot（15:09）`nmcli device show usb0` = 已连接 / Developer mode /
+  172.16.42.1/16（无需手动 nmcli），`unudhcpd@usb0` active（172.16.42.1→.42.2 的
+  DHCP）；mobile timer 也在 15:11:15 自动重连。
+- 模式切换实测：15:13:44 `set_mode(charging_only)` 成功（UDC not attached、gadget
+  目录消失、usb0 消失、无错误）→ 15:13:47 `set_mode(developer_mode)` 约 5s 后
+  `Gadget enabled`/UDC Developer 回来。之后用户点击了通知的 Host 按钮（日志
+  `Action clicked: host_mode`）切到 Host role；15:14:12 从 Host 调
+  `set_mode(developer_mode)` 返回 **`UDC failed`**（role 回 Device 但 gadget 未建，
+  mode_request 变 charging_only）；15:16 reboot 才恢复默认 developer_mode
+  （os_desc/usb0/通知器都自动回来，mobile attempt 2 后 `mobile up and stable`）。
+  **Host→Device 即时切换失败**，属于 usb-signaller 该版本/现场限制；充电 ↔
+  developer 的切换可用。
+- **Windows 端仍未解决验证**：PnP `USB\VID_1D6B&PID_0103\...` = USB Composite
+  Device, usbccgp Problem 10, ProblemStatus 0xC000000E；手机 UDC 只到 addressed。
+  Win 还有之前实验遗留的 `usbipd` Shared（`1-6`）；本 session 非管理员无法
+  `usbipd unbind` 或 `pnputil /restart-device`。Windows inbox usbncm 要求
+  `WINNCM` OS descriptor；本地 patch2 已设置 os_desc（WINNCM, use=1,
+  b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1）+ 原生 aarch64 重编
+  （sha256 2dc3d1e5…）并在 reboot 后验证 os_desc 自动存在、usb0 自动
+  Developer mode 172.16.42.1/16、usb-moded-notify 收到 USB connected、mobile
+  自动恢复。第一次 73d0… 构建因 delete 里 rmdir os_desc 报 EPERM 导致 usb0
+  断开，已修正为只删 symlink。需用户管理员 `usbipd unbind --busid 1-6` + 物理重插
+  来验证 Windows；如仍不行，按 Nura
+  README 在设备管理器手动选 Microsoft → UsbNcm Host Device。详见
+  [P2-USB-NETWORK.md](P2-USB-NETWORK.md)。

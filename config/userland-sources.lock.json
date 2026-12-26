@@ -91,7 +91,8 @@
       "file": "usb-signaller-0.4.3.tar.gz",
       "url": "https://codeberg.org/DylanVanAssche/usb-signaller/archive/v0.4.3.tar.gz",
       "sha512": "10be75cccb2fa02bb818c2d02e57067b4bb9405041b0989537e0ecc53b9917e7bdc5ada4666a1cff3fa8e3f3c4593535ecf5470db86c6822b9b049d871f539dd",
-      "patches": 1
+      "patches": 2,
+      "local_patches": ["build/patches/usb-signaller/0002-ncm-microsoft-os-descriptor.patch"]
     },
     {
       "id": "networkmanager",

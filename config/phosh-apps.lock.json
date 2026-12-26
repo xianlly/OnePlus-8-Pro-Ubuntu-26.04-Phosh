@@ -134,7 +134,7 @@
       "mobile-config-firefox": "Alpine-only",
       "postmarketos-tweaks-setting-definitions": "Alpine-only; phosh-mobile-settings provides the UI",
       "ttyescape": "no Ubuntu apt candidate",
-      "postmarketos-usb-moded": "Alpine service; usb-signaller/gadget setup in this build",
+      "postmarketos-usb-moded": "Alpine meta; usb-signaller + usb-moded-notify (upstream f97ccef1, mobian user service) installed; see docs/P2-USB-NETWORK.md",
       "gst-plugins-rs-dav1d": "no gstreamer1.0-plugins-rs package found in resolute",
       "postmarketos-base-ui-qt-tweaks": "env script only (no package dependency)",
       "postmarketos-base-ui-qt-wayland": "env script only (no package dependency)"

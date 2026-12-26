@@ -95,6 +95,15 @@ gst-audio-thumbnailer
 gst-video-thumbnailer
 vvmplayer
 
+# USB developer_mode runtime: usb-signaller (built from source by build-userland.sh)
+# uses nmcli + ifconfig and starts unudhcpd@usb0; usb-moded-notify is a Python
+# daemon using dbus/gi/Notify (installed from build/device-files as a user unit).
+unudhcpd
+net-tools
+python3-dbus
+python3-gi
+gir1.2-notify-0.7
+
 # A/B boot management: mark the Linux slot successful after boot (otherwise the
 # bootloader marks slot a unbootable after its retry count is exhausted and falls
 # back to Android b). Installed as qbootctl 0.2.2-1build1 on the device.

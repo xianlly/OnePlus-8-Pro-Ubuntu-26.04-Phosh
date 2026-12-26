@@ -99,8 +99,9 @@ modemmanager, bluez, xwayland, pipewire/wireplumber 等。
 - **`lpa-gtk`, `ttyescape`, `mobile-config-firefox`,
   `postmarketos-tweaks-setting-definitions`, `postmarketos-usb-moded`**：无 Ubuntu apt
   对应或为 Alpine 专属；`postmarketos-tweaks-setting-definitions` 由已装
-  phosh-mobile-settings 承担同类角色。`postmarketos-usb-moded` 在本构建由
-  usb-signaller/gadget 配置承担。
+  phosh-mobile-settings 承担同类角色。`postmarketos-usb-moded` 的依赖
+  `usb-signaller` 已源码构建、`usb-moded-notify`（USB 模式选择弹窗）也已从上游
+  f97ccef1 安装为 mobian user service（见 P2-USB-NETWORK.md）。
 - **`gst-plugins-rs-dav1d`**：Ubuntu resolute apt 未找到 `gstreamer1.0-plugins-rs`；
   GStreamer libav/bad/good/ugly 已装。Qt 两个子包仅是 env 脚本（不是软件），未装
   `qtwayland` 库（这是 Nura 包本身也不带的额外库）。
