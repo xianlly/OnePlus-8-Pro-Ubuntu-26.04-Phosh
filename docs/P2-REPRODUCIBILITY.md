@@ -1,4 +1,4 @@
-# P2 构建可重复性：已入库的设备 overlay 脚本
+# P2 构建可重复性：已入库的 rootfs overlay、finalize 与用户态构建脚本
 
 日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
 **这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
@@ -48,14 +48,41 @@ greetd 自动登录 `phosh-session`、fstab 的 root UUID、hostname、hosts、s
 systemd-timesyncd 等。测试凭据只能通过环境变量 `MOBIAN_PASSWORD` / `ROOT_PASSWORD`
 传入，不写进仓库。默认值冻结为 `ROOT_UUID=89d1f32b-…`、`USER_NAME=mobian`。
 
+### `build/build-userland.sh`
+
+在 rootfs chroot 内以 root 运行，按顺序构建 11 个用户态组件（可传组件子集）：
+
+```sh
+build/build-userland.sh --list
+build/build-userland.sh                 # 全部，按下面顺序
+build/build-userland.sh libssc modemmanager
+```
+
+顺序：libssc → iio-sensor-proxy（1 个 Nura 补丁）→ libqmi main → ModemManager →
+libcamera 0.8.0（19 补丁 + 15 个 tuning YAML）→ hexagonrpc（含
+sscregistrygen）→ libfprint goodixoplus → 81voltd → qsee-supplicant →
+usb-signaller（cargo auditable）→ NetworkManager 1.58.0。`install_deps` 汇总了
+探针里实际用过的 apt 构建依赖与 runtime 包（fprintd、libpam-fprintd、
+erofs-utils、net-tools）。
+
+它期望 `SRC_DIR`（默认 `/root/probe-src`）中已有 P1/P2 用过的**已下载并打补丁**的
+源码树（`libssc-0.4.4`、`iio-3.9-src`、`libqmi-master`、`modemmanager-src`、
+`libcamera-0.8.0`、`hexagonrpc-0.5.0-src`、`libfprint-src`、`81voltd-src`、
+`qsee-supplicant-src`、`usb-signaller-src`、`networkmanager-src` 及
+`libcamera-patches/`、`networkmanager-patches/`）。**来源获取和补丁应用还没有
+入库脚本**。脚本在 `SKIP_DEPS=1` 下已用 libssc 实测重建成功（输出
+`USERLAND_BUILD_DONE components=libssc`；其余组件命令来自此前成功的探针日志，
+未重新整套编译）。该测试重新写入了 probe rootfs 的 libssc；候选 ext4 仍是
+第十轮锁定的镜像，没有重算。
+
 ## 仍未脚本化的部分（诚实边界）
 
-- 10 个 Nura 用户态 fork + libssc/libqmi 的 .deb/安装打包：目前 probe rootfs 里是
-  手工 meson install 的产物；干净 rootfs 构建还未重建它们。`docs/P1-COMPILE-PROBE.md`
-  等记录了命令与版本，但还不是流水线。
-- 额外 apt 包（如 erofs-utils、fprintd、libpam-fprintd、net-tools）与
-  `pil-squasher`/`sscregistrygen`/`unudhcpd` 的安装/编译还没有按顺序写成一个
-  clean-rootfs job。
+- 用户态源码的下载、校验、解压、补丁应用与 lock 校验尚未成为脚本
+  （`build-userland.sh` 从已准备源码树开始）；组件也没有生成 .deb，只是
+  meson install 到 rootfs。`pil-squasher`、`unudhcpd` 的 fetch/build 也还在
+  `.work` 之外没有入库。
+- 还没有一个 clean-rootfs job 把 base rootfs → kernel/modules/initramfs →
+  finalize → overlay → 8 GiB ext4 全流程自动串起来。
 - 内核/模块/initramfs 入 rootfs、ext4 打包、dtbo、rootfs image 压缩的流水线尚未
   成为单个可复跑 CI job；目前本地 `.work` 脚本只是验证记录。
 - GitHub Actions 仍只会构建 base rootfs 和 kernel：没有调用新 overlay 的

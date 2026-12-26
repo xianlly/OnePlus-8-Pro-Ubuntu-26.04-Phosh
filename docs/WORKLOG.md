@@ -399,3 +399,14 @@
 - 新增 `docs/P2-REPRODUCIBILITY.md` 说明已脚本化与仍未脚本化（apt 依赖、编译
   组件打包、干净 rootfs 全流程、CI full-image）的边界。
 - 本轮未重建/重算候选 ext4，仍用第十轮镜像；未真机验证。
+
+## 2026-12-26 — 用户态构建脚本 build-userland.sh
+
+- 新增 `build/build-userland.sh`：从已下载并打补丁的源码树（SRC_DIR）按顺序
+  meson/make/cargo 构建 11 个用户态组件；包含探针实际用过的 apt 依赖列表、
+  libcamera tuning 安装、sscregistrygen 与 hexagonrpcd unit 路径修正等。
+- 在 Ubuntu chroot 中 `SKIP_DEPS=1` 实测重建 libssc 0.4.4 成功：
+  `USERLAND_BUILD_DONE components=libssc`；其余组件命令来自先前成功探针日志，
+  未整套重编。该测试重写了 probe rootfs 的 libssc；候选 ext4 仍是第十轮镜像哈希。
+- 更新 `docs/P2-REPRODUCIBILITY.md`：明确来源 fetch/patch 与 clean-rootfs
+  全流程仍未脚本化；build-userland 的依赖/职责边界。
