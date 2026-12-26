@@ -3,6 +3,15 @@
 日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
 **这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
 
+> **2026-12-26 18:08 更新**：之后已经把这套步骤再向前推进到一次**已刷机、两次冷启动
+> 验证的 clean rebuilt candidate**（raw `706066b8…`、sparse `774b76d5…`）；新增并实测
+> `build/install-phosh-runtime-packages.sh`、`build/configure-mobian-input-sources.sh`、
+> `build/inject-local-proprietary-data.sh`、`build/assemble-p2-rootfs-image.sh`，并修了
+> `build/p1-rootfs.sh`（跳过自定义非 apt 包 unudhcpd）和 `build/build-userland.sh`
+> （usb-signaller 先 `cargo fetch --locked` 再 `--frozen` 编译）。最新结果/限制见
+> [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**仍然不是从空 base tarball 到
+> image 的单命令 CI job**：它从 P1 已编好的 prepared probe rootfs 树出发。
+
 ## 已入库
 
 ### `build/apply-nura-device-overlay.sh`
@@ -117,6 +126,11 @@ libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
 已验证 tar 恢复并改用直连 nura 镜像。）
 
 ## 仍未脚本化的部分（诚实边界）
+
+以下条目写于更早一轮；clean candidate 更新后仍有部分成立，最新状态以
+[P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 lock 的 `clean_candidate_rebuild`
+为准。已经完成的：runtime packages/UIM 升级、gsettings、本地 TA/voicecal 注入、
+rootfs cleanup → 8GiB ext4 raw/zstd/sparse 的脚本化。
 
 - 组件没有生成 .deb，只是 meson install 到 rootfs。
 - 还没有一个 clean-rootfs job 把 base rootfs → kernel/modules/initramfs →

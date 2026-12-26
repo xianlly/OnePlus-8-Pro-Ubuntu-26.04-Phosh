@@ -53,6 +53,9 @@ install -Dm755 "$NURA/modem/sdx55-callaudiod.py" "$ROOTFS/usr/local/bin/sdx55-ca
 rm -rf "$ROOTFS/usr/local/share/nura/modem"
 mkdir -p "$ROOTFS/usr/local/share/nura/modem"
 cp -a "$NURA/modem/." "$ROOTFS/usr/local/share/nura/modem/"
+# The reference tree is mounted from Windows in the local build and has
+# over-broad 0777 modes there; normalize modes in the image.
+chmod -R u=rwX,go=rX "$ROOTFS/usr/local/share/nura"
 
 echo "== device drop-ins / udev / modprobe"
 install -Dm644 "$PMAPORTS/temp/hexagonrpcd/10-fastrpc.rules" "$ROOTFS/usr/lib/udev/rules.d/10-fastrpc.rules"
@@ -257,7 +260,11 @@ link_unit() {
     ln -sfn "$source" "$ROOTFS/etc/systemd/system/$target.wants/$unit"
 }
 link_unit sysinit.target dsp-firmware.service /usr/lib/systemd/system/dsp-firmware.service
-link_unit multi-user.target oneplus-ota-fetch.service /usr/lib/systemd/system/oneplus-ota-fetch.service
+# The fetcher is installed but deliberately not enabled: on the local test
+# network Google's OTA endpoint is unreachable, so it retried indefinitely.
+# The live device used the user's own backup for the (non-redistributable)
+# TA/sensor/voice files and disabled this unit; keep that state on clean boot.
+rm -f "$ROOTFS/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service"
 link_unit multi-user.target slpi-guard.service /usr/lib/systemd/system/slpi-guard.service
 link_unit multi-user.target hexagonrpcd-sdsp.service /usr/lib/systemd/system/hexagonrpcd-sdsp.service
 link_unit multi-user.target hexagonrpcd-adsp-rootpd.service /usr/lib/systemd/system/hexagonrpcd-adsp-rootpd.service

@@ -88,3 +88,25 @@ flatpakrepo 再用 `remote-modify --url=https://mirrors.ustc.edu.cn/flathub`**�
 - 候选 raw/sparse 还没有重打包；重建后的 rootfs 必须运行这个 overlay 才会带 remote。
 - 下载 app 可能依赖大量 runtime（例如 GNOME Platform ~数百 MB）；根分区现在是 80GiB
   已 grow，有 73G 可用（见 P2-ROOTFS-GROW.md）。
+
+## clean candidate 复测（2026-12-26 18:08）：remote 成功，AppStream 未完成
+
+新候选（sparse `774b76d5…`）上：
+
+- `oneplus-flathub-sjtu.service` 开机成功执行，日志
+  `system: Modified remote flathub to https://mirror.sjtu.edu.cn/flathub`；
+  `flatpak remotes --system` 确认 `flathub https://mirror.sjtu.edu.cn/flathub`。
+- 但 09:57:39 的 `oneplus-flathub-appstream.service`（timer OnBootSec=60s）在移动数据
+  稳定（09:59:04）之前运行，立即失败：
+  `Error updating appstream2: No such ref 'appstream2/aarch64' in remote flathub;
+   Error updating appstream: No such ref 'appstream/aarch64' in remote flathub`。
+  service 未设为失败（ExecStart 前有 `-`），timer active。
+- 等 mobile up 后手动 `flatpak update --appstream -y`：打印 Updating，但 120s 超时；
+  `flatpak search org.gnome.Calculator` 返回 `No matches found`。
+- 从 Windows 查镜像：`https://mirror.sjtu.edu.cn/flathub/summary` 现在 302 →
+  `https://ftp.sjtu.edu.cn/flathub/summary` 再 301 → `https://dl.flathub.org/repo/summary`
+  （200，13,060,665 B）。所以问题包含外部镜像不再直接缓存 AppStream 的现状，不只是
+  timer 顺序。当前没有实际 Flathub app 被安装。
+- 待续：给 appstream 刷新加真实联网/成功后重试；评估其他镜像或官方源；实际装/启动
+  一个 Flathub 应用并在 GNOME Software 目视。此前 live 在 WiFi 下的成功记录仍保留，
+  但不能算作 clean candidate 的 AppStream 验收。

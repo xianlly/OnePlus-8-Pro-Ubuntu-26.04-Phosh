@@ -278,9 +278,9 @@ Get-NetAdapter
 
 - [x] usb-signaller 原生重编 → 安装 2dc3… → reboot 验证 os_desc（WINNCM, 1, 0xcd, MSFT100, c.1）自动设置
 - [x] reboot 验证：udev/NM 自动 managed usb0（Developer mode 172.16.42.1）；usb-moded-notify 随 graphical-session 启动并收到 USB connected；mobile 自动恢复
-- [ ] 用户管理员 `usbipd unbind` + 物理重插 → Windows 是否 OK；必要时手动选 UsbNcm 驱动
+- [x] ~~用户管理员 `usbipd unbind` + 物理重插~~ → 不再需要；根因是 serialnumber，patch 0003 + clean candidate 已在 Windows 原生复验（见文末）
 - [x] 通知动作日志：15:13:56 有真实 `Action clicked: host_mode`；charging_only→developer_mode 的 D-Bus 切换成功（Host→Device 即时切回失败，reboot 恢复）
-- [ ] 用户截图/目视确认通知 UI（日志已证明显示并被点击）
+- [x] 用户目视确认通知 UI（clean candidate 第二次冷启动，见文末；日志 + 用户确认，无截图）
 
 ## 最终根因（16:30 实测）：USB serialnumber 含逗号
 
@@ -334,8 +334,8 @@ Get-NetAdapter
   真正必需的是 0003。Nura g1 原厂没有 os_desc（use=0）也正常。
 - 修好后预期：Windows 应显示 parent USB Composite Device OK + child
   `UsbNcm Host Device` OK，网卡 Up 172.16.42.2，`ssh mobian@172.16.42.1` 可用。
-  （当前手机已刷回 Phosh 初始候选 8GiB + Phosh boot；USB 修复尚未重新打进/装机验证，
-  因初始候选无该 overlay。需 clean candidate 重打包再验。）
+  （写这段时的手机是刷回的初始候选；后来 clean candidate 已重打包、装机并两次
+  冷启动复验，见下一节。）
 
 ### 恢复状态
 
@@ -344,3 +344,29 @@ Get-NetAdapter
   `.work/p1/boot-ubuntu-probe-initrd.img`（`60d58973…`）到 boot_a 并 reboot。
   Windows 又看到 `USB\VID_1D6B&PID_0103\6&19A726CE&0&6` Code10——即未打 USB 修复的
   “Phosh 原始候选状态”。原 live 上的所有 later fixes 未保留在这个已刷回初候选里。
+
+## clean candidate 最终验证（2026-12-26 18:08）
+
+**旧的“恢复状态”已被后续 clean rebuild 取代。** 手机现在是新候选：
+
+- patch 0003 编进新 usb-signaller，二进制 SHA-256
+  `2b30d95f36da76cdd1f91cb03d9414bcde7bd532ecf038dd0bfa670fbc579871`
+  （4,307,736 B；从新 ext4 提取 hash 相同，含 `postmarketOS`）；
+- 新 sparse `774b76d5…f60117a` 已用 `fastboot -S 256M flash debian` 刷入 sda23，
+  17/17 段 OKAY；boot_a/dtbo 未换；
+- **第一次启动**：Windows PnP 从 Code10 变成
+  `USB\VID_1D6B&PID_0103\POSTMARKETOS` USB Composite Device **OK / CM_PROB_NONE**；
+  `UsbNcm Host Device #34` OK；网卡“以太网 35” Up、172.16.42.2/24；SSH
+  `mobian@172.16.42.1` 可用；手机 usb0 172.16.42.1/16，NM Developer mode，
+  unudhcpd@usb0 active；systemd running、0 failed；mobile attempt2 stable；qbootctl
+  `SLOT _a: Marked boot successful`；在线 resize2fs 到 80GiB。
+- **第二次冷启动**（USB SSH `systemctl reboot`）：没有回 fastboot 或 Android b；
+  Windows 自动重新枚举同一 `...\POSTMARKETOS` OK + `UsbNcm Host Device #34` OK；
+  `qbootctl` 报 already marked successful 后又 Marked boot successful；
+  usb-moded-notify 用户 unit active，日志 `Event: USB connected` → 五种模式枚举 →
+  `Current mode: developer_mode`；**用户目视确认看到通知**；mobile 再次 attempt2
+  `mobile up and stable`，之后 qmapmux0.1 ping 223.5.5.5 2/2、HTTPS 200。
+
+结论：Windows USB Code10 的根因修复在真正刷入的 clean candidate 上连续两次冷启动
+通过，不只是 Nura g1 A/B 推断。完整复验/未测边界见
+[P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。

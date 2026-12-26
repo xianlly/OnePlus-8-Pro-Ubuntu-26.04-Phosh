@@ -2,6 +2,7 @@
   "schema": 1,
   "date": "2026-12-26",
   "device": "OnePlus 8 Pro IN2020, aarch64 Ubuntu 26.04 resolute",
+  "clean_candidate_status": "Now scripted in build/install-phosh-runtime-packages.sh and included in the clean rebuilt candidate (1625 installed packages, Phosh/Stevia 0.58, UIM). The fields below remain the historical live-device install record; see config/p2-candidate.lock.json clean_candidate_rebuild for rebuilt-candidate counts and validation.",
   "apt_source": "http://mirrors.ustc.edu.cn/ubuntu-ports resolute (main, universe, restricted, multiverse)",
   "command": "DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-confold install phosh-full phosh-phone gnome-terminal nautilus gnome-text-editor gnome-calculator gnome-weather gnome-maps gnome-software loupe papers showtime gnome-music gnome-system-monitor gnome-disk-utility gnome-logs gnome-characters file-roller wl-clipboard",
   "apt_install_rc": 0,

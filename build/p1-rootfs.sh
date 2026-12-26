@@ -74,7 +74,10 @@ run_mm() {
 
     local includes=
     if [[ "$PROFILE" == phosh ]]; then
-        includes=$(awk 'NF && $1 !~ /^#/ {printf "%s%s", sep, $1; sep=","}' "$REPO/config/packages/phosh.list")
+        # unudhcpd is not an Ubuntu package: build/build-runtime-tools.sh builds
+        # and installs it from source. Keep it in the human package manifest for
+        # visibility but do not ask apt/mmdebstrap for it here.
+        includes=$(awk 'NF && $1 !~ /^#/ && $1 != "unudhcpd" {printf "%s%s", sep, $1; sep=","}' "$REPO/config/packages/phosh.list")
         opts+=(--aptopt='Apt::Install-Recommends "true"')
     fi
     if [[ "$CANDIDATE" == ubuntu-resolute ]]; then

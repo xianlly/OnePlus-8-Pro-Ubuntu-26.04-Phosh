@@ -103,3 +103,15 @@ autoconnect=false
 - `build/device-files/oneplus-modem-resume-recover{,.service}`
 - `build/apply-nura-device-overlay.sh`
 - `config/p2-candidate.lock.json` hardware_validation.modem / warnings
+
+## clean candidate 复验（2026-12-26 18:08）
+
+- 上述“尚未重打包”已被 clean rebuild 取代：新候选 sparse `774b76d5…` 已刷入 sda23。
+- 第一次启动：attempt1 激活后 20s 检查不稳定，attempt2 激活后
+  `mobile up and stable`（phone clock 18:35:20）。
+- 用 USB SSH `systemctl reboot` 第二次冷启动：qbootctl 保 a 槽；attempt1 active 后
+  不稳定，attempt2 于 09:58:44 激活、09:59:04 `mobile up and stable`。
+- 第二次启动后 `nmcli` mobile `activated`；`ip route get 223.5.5.5` → `dev qmapmux0.1`；
+  `ping -I qmapmux0.1 -c2 223.5.5.5` 2/2 收包、0% loss、avg 51.7ms；`curl -4
+  https://www.baidu.com` HTTP 200；`mmcli` connected/5gNR/44%。clean candidate
+  两轮冷启动都成功，见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。

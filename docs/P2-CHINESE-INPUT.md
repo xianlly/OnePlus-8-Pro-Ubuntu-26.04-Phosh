@@ -80,3 +80,15 @@ gsettings set org.gnome.desktop.input-sources current 1
 - 只验证了中文 Pinyin 与英文切换；日文 uim-anthy 随依赖安装但未测。
 - 升级后基本服务仍 active（greetd/qbootctl/iio/hexagonrpcd/MHI retry/bluetooth/
   qsee loader），0 failed；仍需继续验收其余硬件。
+
+## clean candidate 中的状态（2026-12-26 18:08）
+
+- **已脚本化**：`build/install-phosh-runtime-packages.sh` 临时启用 stonking 并安装
+  Stevia 0.58 + `phosh-osk-stevia-uim` + uim/uim-pinyin 后删除该 source；
+  `build/configure-mobian-input-sources.sh` 写 mobian 的 dconf
+  `[('xkb','us'),('ibus','uim:cn')]` 并把 current 设为 1。
+- 新候选 ext4 中确认 `phosh-osk-stevia` / `phosh-osk-stevia-uim` 0.58.0-1、
+  `uim-pinyin` 1:1.9.6-1build7；Phosh 用户会话里 `phosh-osk-stevia --allow-replacement`
+  在运行；第一次及第二次冷启动后 gsettings sources/mru 仍为上述值。
+- 用户此前在 live 上确认的“打开 layout menu → Pinyin → nihao 候选上屏”证据仍有效；
+  clean candidate 上没有让用户重新打字验证中文候选，因此这一项不冒称新候选已复测。

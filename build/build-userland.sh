@@ -144,6 +144,10 @@ build_qsee() {
 }
 build_usb_signaller() {
     cd "$SRC_DIR/usb-signaller-src"
+    # A clean rootfs has no cargo registry cache yet. Fetch exactly the locked
+    # dependency set first; the auditable release build below stays offline
+    # (--frozen) and uses Cargo.lock for repeatability.
+    cargo fetch --locked
     cargo auditable build --release --frozen -j"$JOBS"
     install -Dm755 target/release/usb-signaller /usr/bin/usb-signaller
     for f in *.service distro/systemd/*.service; do

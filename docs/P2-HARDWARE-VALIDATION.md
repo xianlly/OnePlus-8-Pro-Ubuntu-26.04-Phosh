@@ -4,6 +4,13 @@
 Android b 槽仍可启动。`super`、`boot_b`、`dtbo_b` 未改。前序首启记录见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。本文是之后通过 Wi‑Fi SSH 的实测。
 
+> **2026-12-26 18:08 更新**：手机现在运行的是 clean rebuilt candidate（sparse
+> `774b76d5…`），**下面大部分硬件实测来自此前的 live rootfs**，不全是当前镜像复测。
+> 当前候选已复验：两次冷启动到 Phosh、USB Code10 修复/SSH/通知、移动数据自动重连、
+> qbootctl、80GiB grow；Wi-Fi/传感器等未全复测，其中 sensor 因未注入本地
+> vendor/odm config+DSP 而当前不可用。新证据见
+> [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
+
 ## 网络发现与访问
 
 Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 DHCP 地址会变

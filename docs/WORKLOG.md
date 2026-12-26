@@ -953,3 +953,60 @@
   原 live Phosh 上后续 fixes 未在初始候选镜像内（clean candidate 重打包仍待做）。
 - 文档更新 P2-USB-NETWORK 顶部+末尾最终根因/证据；README；lock usb_network；
   WORKLOG。修复 patch 已入仓但未重新打包/装机验证。
+
+## 2026-12-26 17:09–18:08 — clean candidate 重建、刷机、两次冷启动验证
+
+- 从 WSL native 的 P1 prepared Ubuntu resolute rootfs 复制出
+  `/home/xiany/oneplus-debian-phosh-work/p2-clean/rootfs`（1092 包）。新增
+  `build/install-phosh-runtime-packages.sh`：按 `phosh.list` 装 resolute 511 新包
+  （0 升级/0 删除，331MB/+1023MB）；临时 USTC stonking 源升级到 Phosh/Stevia
+  0.58.0-1 + `phosh-osk-stevia-uim` + uim-pinyin 1:1.9.6-1build7（22 升级/23 新装/
+  1 删除），移除 stonking 源；最终 1625 installed。gdm3 disable+mask、display-manager
+  → greetd、enable qbootctl。安装脚本同时调用 `configure-mobian-input-sources.sh`
+  写入 dconf `('xkb','us'),('ibus','uim:cn')`，两次冷启动后 gsettings 仍保持。
+- 重放 tracked overlay（applied pmaports 5dd73921…）→ `NURA_DEVICE_OVERLAY_DONE`；
+  重放 `finalize-ubuntu-rootfs.sh` 恢复 greetd env
+  `XDG_CURRENT_DESKTOP=Phosh:GNOME XDG_SESSION_DESKTOP=phosh DESKTOP_SESSION=phosh`。
+  overlay 改为**不 enable oneplus-ota-fetch**（安装但禁用；原来初始候选的 wants 会删），
+  并 chmod Nura modem 树去掉 drvfs 的 0777。
+- 修 `build/build-userland.sh usb-signaller`：全新 rootfs 无 cargo cache，`--frozen`
+  会缺 futures-lite；改为先 `cargo fetch --locked` 再 `cargo auditable build
+  --release --frozen -j4`。chroot 中 release 编译 23m52s；新 `/usr/bin/usb-signaller`
+  SHA-256 `2b30d95f36da76cdd1f91cb03d9414bcde7bd532ecf038dd0bfa670fbc579871`，
+  4,307,736 B；从 ext4 提取 hash 相同、strings 有 postmarketOS。patch 0003 真正编入。
+- 用 `build/inject-local-proprietary-data.sh` 从用户自己的 odm ACDB 生成 13 个
+  voicecal 文件 + 从 phone-firmware.tar 拼出 gfp9608.mbn（7,033,563 B，sha256
+  5467fdbe…4bc838b），**不提交 Git**。Sensor vendor/odm config + DSP sdsp/registry
+  未注入；iio-sensor-proxy inactive、/dev/iio* 不存在，是当前候选已知回归。
+- 新 `build/assemble-p2-rootfs-image.sh`：清理 apt/cargo/tmp/usr/src，mke2fs 8GiB
+  fixed UUID，e2fsck clean（99363/524288 files, 1081985/2097152 blocks）；输出
+  raw sha256 `706066b8…54b80ce`、zstd `52e44050…2e9da4`（1,490,408,223 B）、
+  sparse `774b76d5…f60117a`（4,216,615,812 B）。raw 留 WSL native；zstd/sparse
+  复制到 `.work/p2-clean/`。另修 `build/p1-rootfs.sh` 跳过自定义非 apt unudhcpd。
+- 用户手动进 fastboot；`fastboot getvar`：serial c392981e, product kona, current-slot a,
+  partition-size:debian 0x1400000000。`fastboot -S 256M flash debian
+  .work/p2-clean/ubuntu-resolute-phosh.sparse.img`：17/17 段 OKAY，73.322s。
+  boot_a/dtbo 未动；不碰 super/GPT/persist/Android b。
+- 第一次启动（用户确认进 Phosh）：Windows PnP `USB\VID_1D6B&PID_0103\POSTMARKETOS`
+  Composite Device OK/CM_PROB_NONE；UsbNcm Host Device #34 OK；网卡“以太网 35” Up，
+  172.16.42.2/24；`ssh mobian@172.16.42.1` 成功；usb0 172.16.42.1/16 NM Developer；
+  unudhcpd@usb0 active；phoc/phosh/Stevia/usb-moded-notify 运行；systemd 最终 running,
+  0 failed；qbootctl `SLOT _a: Marked boot successful`；mobile attempt1 不稳定、
+  attempt2 `mobile up and stable`。USB SSH 下 `resize2fs /dev/sda23` 在线 2097152→
+  20971520 blocks，df 79G/4.1G used/75G avail/6%。
+- USB SSH `systemctl reboot` 第二次冷启动（09:56:34Z）：约 12s Windows 自动枚举同一
+  POSTMARKETOS/USB NCM OK（无 fastboot/Android b）；09:57:16 uptime 0；qbootctl
+  `already marked successful` + `Marked boot successful`；systemd 后来 running/0 failed。
+  usb-moded-notify user unit active；日志 `Event: USB connected` → 5 种 modes →
+  `Current mode: developer_mode`；**用户目视确认看到 USB mode: Developer 通知**。
+  mobile 09:59:04 attempt2 `mobile up and stable`；qmapmux0.1 ping 223.5.5.5 2/2
+  (avg 51.7ms)，HTTPS baidu HTTP 200，MM connected/5gNR/44%；gsettings 仍正确。
+- Flathub 未完全过：oneplus-flathub-sjtu.service 成功设 remote 为 SJTU；appstream timer
+  09:57:39 在 mobile stable 前报 No such ref `appstream2/aarch64`；之后手动
+  `flatpak update --appstream -y` 120s 超时；Windows curl 见 SJTU summary 现 302→
+  ftp.sjtu.edu.cn→dl.flathub.org/repo（200, 13,060,665B）。flatpak search 无匹配，
+  未实际安装 app。需后续改重试/镜像并复验。
+- 文档新增 `docs/P2-CLEAN-CANDIDATE.md`，重写 `P2-STATUS-SUMMARY.md`；更新
+  `P2-CANDIDATE.md`、`P2-REPRODUCIBILITY.md`、`P2-USB-NETWORK.md`、`P2-FLATHUB.md`、
+  `P2-CHINESE-INPUT.md`、`FEATURE-MATRIX.md`、README 与 p2-candidate.lock。锁的
+  rootfs/current_device_state 换新候选，旧候选/旧 warnings 留作 previous/historical。

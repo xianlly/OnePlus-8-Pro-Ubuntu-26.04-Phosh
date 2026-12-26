@@ -1,12 +1,17 @@
-# P2 候选镜像（已首次启动到 Phosh，部分硬件验收通过）
+# P2 候选镜像（首版 → clean rebuilt candidate）
 
 日期：2026-12-26。**2026-12-26 真机首启已到达 Phosh 图形界面**（用户目视确认）；
 过程中修复了缺失 firmware 与 boot cmdline 槽位参数。详见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。之后通过 Wi‑Fi SSH 的实测、
 蓝牙 bootmac、SDX55 MHI retry、指纹 TA、传感器与语音校准见
-[P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。**下面表格 hashes 是第一次
-成功到 Phosh 的镜像，早于上述实机后加修复，尚未重打包。** 硬件功能验收仍部分未完成。
-下文第 7–10 轮记录保留为首次启动前的准备历史。
+[P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。
+
+> **最新（2026-12-26 18:08）**：**clean rebuilt candidate 已重打包、刷机并两次冷启动
+> 验证**，新 raw SHA-256 `706066b8…54b80ce`、sparse `774b76d5…f60117a`；Windows USB
+> Code10 修复、通知、移动数据自动重连、qbootctl、80GiB grow 均已在新候选复验。完整
+> 结果与限制见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**下面表格是历史首版
+> 第一次成功到 Phosh 的镜像**（早于后来实机修复），保留用于回退/对比；当前设备不是它。
+> 下文第 7–10 轮记录保留为首次启动前的准备历史。
 
 ## 候选文件（本地 `.work/p1/`，不入 Git）
 

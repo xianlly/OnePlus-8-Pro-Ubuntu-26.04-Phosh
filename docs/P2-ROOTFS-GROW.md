@@ -44,3 +44,13 @@ old_desc_blocks = 1, new_desc_blocks = 10
   first-boot 步骤中保留这步（未把自动 grow 服务写进 rootfs）。
 - 现有 rootfs 镜像 hashes 不因本次 resize 改变（只改 sda23 上的在线文件系统元数据）。
 - 之后安装 Flatpak/Flathub 等下载空间充足：`df` 73G avail。
+
+## clean candidate 再次扩容（2026-12-26 18:08）
+
+- 新候选 sparse `774b76d5…f60117a` 经 `fastboot -S 256M flash debian` 写入后，ext4
+  再次只有 8GiB（2097152 blocks，df `/dev/sda23 7.8G 4.1G used 3.7G avail`）。
+- 通过新候选的 USB NCM SSH 执行在线 `sudo resize2fs /dev/sda23`：输出
+  `old_desc_blocks=1, new_desc_blocks=10`，文件系统变为 **20971520 (4k) blocks**；
+  UUID 仍 `89d1f32b-514d-465e-94a5-39ca88cde79e`、state clean。
+- 之后 `df -h /`: `/dev/sda23 79G 4.1G 75G 6% /`。仍然**没有改 GPT**、没有改 boot/super。
+- 8GiB raw/zstd/sparse 镜像本身 hash 不受在线 resize 影响。

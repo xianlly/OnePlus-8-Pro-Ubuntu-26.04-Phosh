@@ -3,10 +3,13 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态（2026-12-26 16:44 更新）**：本表是目标与验收判据。“当前”列记录的是
-**先前 live rootfs 上的实机验证结果**；但手机随后为做 Nura USB 对比，已刷回
-**初始 Phosh 8GiB 候选**（未带后续 fixes）。因此“通过”是证据/工程记录，**不是
-当前候选镜像已经包含这些修复**。clean candidate 重打包、patch 0003 USB 复验仍待做。
+**状态（2026-12-26 18:08 更新）**：本表是目标与验收判据。“当前”列记录的是
+**先前 live rootfs 上的实机验证结果**，并已把 clean rebuilt candidate 的复测结果
+写在相关行。clean candidate 已刷机（sparse `774b76d5…`），两次冷启动通过：
+Windows USB Code10 修复、USB 通知、移动数据自动重连、qbootctl、80GiB grow 均在新候选
+复验。未在新候选复测的旧 live 项目不要当作当前镜像已复测；sensor 当前缺本地
+proprietary config/DSP 而回归。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
+[P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 Nura README 的总体状态是：除明确列出的限制外，显示、触摸、GPU、声音、Wi-Fi、
 蓝牙、USB 网络、通话（VoLTE/2G）、SMS、移动数据、GPS、NFC 读取、五摄、传感器、
@@ -17,39 +20,39 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | ID | 能力 | Nura 参考状态 | 我们要做的验收 | 当前 |
 |---|---|---|---|---|
 | B01 | 启动、1440×3168 显示、触摸、GPU 加速 | README 状态表：工作；GPU 由 msm/dpu + freedreno | 真机启动到图形界面；触摸可操作；`glxinfo`/渲染无软件回退证据 | 通过（基础）：A 槽启动到 Phosh、触摸/显示可用、a650 GPU firmware 加载；GPU 渲染/视频硬解性能未测 |
-| B02 | Phosh 桌面会话 | README：`postmarketos-ui-phosh` 经测试 | greetd 启动 Phosh；锁屏、解锁、旋转、键盘可用 | 通过（基础）：greetd 自动登录 Phosh；锁屏/解锁、中文键盘可用；自动旋转未测 |
-| B03 | USB 网络 | README：工作；`172.16.42.1` 为参考文档中的手机地址 | USB 插入后宿主机出现 NCM，SSH 可登录 | 部分：手机侧 usb0/unudhcpd/usb-moded-notify 已通；Windows Code10 根因是 serial 含逗号，patch 0003 已入仓但**未重打包/复验** |
+| B02 | Phosh 桌面会话 | README：`postmarketos-ui-phosh` 经测试 | greetd 启动 Phosh；锁屏、解锁、旋转、键盘可用 | **clean candidate 通过（基础）**：两次冷启动用户确认进 Phosh，greetd/phoc/phosh 自动登录；旧 live 锁屏/解锁、中文键盘可用；自动旋转未测 |
+| B03 | USB 网络 | README：工作；`172.16.42.1` 为参考文档中的手机地址 | USB 插入后宿主机出现 NCM，SSH 可登录 | **通过（clean candidate，两次冷启动）**：Windows `USB\VID_1D6B&PID_0103\POSTMARKETOS` Composite OK + UsbNcm Host #34 OK；172.16.42.2/24；ssh 172.16.42.1；通知服务 Event+用户目视确认；serial patch 0003 生效 |
 | B04 | 音量键及其他按键 | Nura 使用 postmarketOS 的 key/udev 配置 | 音量键、电源键行为与 Nura 一致 | 未测 |
 
 ## B. 连接、音频
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 部分通过：连接、DHCP、SSH、重启后重连；WPA3/休眠保持等未单测 |
+| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 旧 live 部分通过：连接、DHCP、SSH、重启后重连；clean candidate 不存凭据，wlp1s0 disconnected，未复测 |
 | N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 通过：发现 20 台；配对并连接一加 13 成功（Paired/Connected yes） |
 | N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 部分通过：magic 已启用、systemctl suspend/RTC 唤醒通过；未实际发 magic packet |
-| A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 部分通过：扬声器 440Hz 用户确认；麦克风 VA_DEC 74 用户确认清晰；耳机/路由切换未单测 |
-| A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 部分通过：出站通话经 sdx55-callaudio/hs-lte-wb；回声/3 麦/来电未验证 |
+| A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 旧 live 部分通过：扬声器 440Hz 用户确认；麦克风 VA_DEC 74 用户确认清晰；clean candidate 已装 overlay 但未复测；耳机/路由切换未单测 |
+| A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 旧 live 部分通过：出站通话经 sdx55-callaudio/hs-lte-wb；clean candidate 已注入 13 voicecal 文件，未复测；回声/3 麦/来电未验证 |
 | A03 | USB-C/DisplayPort 音频 | README：DisplayPort 音频可用，但睡眠后存在已知问题 | 插外接显示时音频与扬声器切换符合 Nura | 未测 |
 
 ## C. 传感器、指纹
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 部分：ssccli 加速度/陀螺仪有连续值；monitor-sensor 在 SSH 会话被 polkit 拒，GUI 方向未验 |
-| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 部分：ssccli light=57.8 lux；遮蔽变化未验 |
-| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 部分：ssccli proximity 初值 FAR；近距变化未验 |
-| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 部分：magnetometer/compass 有连续读数；heading 行为未验 |
+| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 旧 live 部分通过（注入本地 sensor config/DSP/registry 后 ssccli 有值）；**clean candidate 未注入这些数据，/dev/iio* 不存在，iio-sensor-proxy inactive** |
+| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 旧 live partial：light 57.8 lux；clean candidate sensor 未恢复，未测 |
+| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 旧 live partial：proximity FAR；clean candidate sensor 未恢复，未测 |
+| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 旧 live partial：magnetometer/compass 有读数；clean candidate sensor 未恢复，未测 |
 | S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未测 |
-| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 通过：Settings 登记 left-thumb，`fprintd-verify` verify-match；Phosh 锁屏无指纹入口（不支持解锁） |
+| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 旧 live 通过：left-thumb verify-match；Phosh 锁屏无指纹入口。clean candidate 已注入 TA，`qsee-app-loader@gfp9608` active，但 enrolled print 不在镜像，未重新登记/verify |
 
 ## D. 移动通信、定位
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | 通过（2026-12-26）：autoconnect=false + oneplus-mobile-connect.timer 等待注册并做 20s 稳定性验证重试；IPv4+IPv6 ping；resume 共用 helper |
+| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | **clean candidate 通过（两次冷启动）**：attempt1 不稳定→attempt2 `mobile up and stable`；qmapmux0.1 ping 2/2、HTTPS 200；旧 live 的 IPv4+IPv6/resume 证据仍在 |
 | C02 | SMS | README：工作，含 IMS SMS | 发送 SMS 成功并收到 | 通过（2026-12-26，Chatty 用户确认） |
-| C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 出站通话通过（2026-12-26；sdx55-callaudio 加载 hs-lte-wb.bin；呼入/免提未单独验证） |
+| C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 旧 live 出站通话通过（sdx55-callaudio 加载 hs-lte-wb.bin）；clean candidate 已注入 voicecal，未复测；呼入/免提未单独验证 |
 | C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 部分通过：20s NMEA 162 行、12 卫星；无 fix（室内），gpsd 未测；已修普通用户读取权限 |
 
 ## E. 相机、视频
