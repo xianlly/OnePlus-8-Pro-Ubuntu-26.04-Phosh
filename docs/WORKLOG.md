@@ -573,3 +573,16 @@
 - 为测 ping/curl 安装 iputils-ping 3:20250605-1ubuntu1、curl 8.18.0-1ubuntu2（实机）。
   手工 bearer 已清理；NM 会自动重建 ctnet bearer。重启后自动重连待下一轮确认。
   已更新 docs/P2-HARDWARE-VALIDATION.md、README、p2-candidate.lock。
+
+## 2026-12-26 — mobile 重启自动重连竞态（待修）
+
+- 重启后 mDNS 得 192.168.7.246；MHI retry→modem 约 1min connected。NM mobile 自动
+  activating→activated，qmapmux0.1 IPv6，curl -6 baidu 200；但约 20 秒后 NM 报
+  ifindex 6 No such device（qmapmux0.0 被重建），modem-no-carrier → 失败 → 连续自动
+  重试被 pdn-ipv4-call-throttled / pdn-ipv6-call-throttled 限流，最终 disconnected。
+- 等系统稳定后手工 `nmcli con up mobile` 成功：qrtr3:connected:mobile，qmapmux0.1
+  双栈 IPv4 10.2.160.200/28 gw 10.2.160.201 + IPv6 240e:47e:34d3:c9ef:c06d:478d:352:8609/64；
+  routes: wlan default metric 600 仍优先，mobile default metric 700；curl -4 和 -6 200。
+- 结论：数据通路正常，**fresh-boot 自动重连有启动竞态**；下一轮可做功延迟/重试 service
+  或 81voltd/ModemManager/NM 时序调整。文档/lock/README 已如实记录，不能宣称
+  “重启后自动持久”。继续验收（camera/audio/calls/SMS/fingerprint/suspend）仍待做。

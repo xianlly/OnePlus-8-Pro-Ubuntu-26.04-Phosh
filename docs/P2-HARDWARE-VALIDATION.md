@@ -161,6 +161,17 @@ chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock �
 3. 为了测 ping 装了 `iputils-ping`，为了 `curl` 装了 `curl`（两个小包，已同样只存在于
    实机 rootfs 和文档，不在旧镜像）。
 
-当前状态：**移动数据普通上网已验证（NetworkManager 的 IPv6-only 连接生效）**；
-`mmcli` 手工 ipv4v6 bearer 甚至验证了 IPv4+IPv6。重启后 NetworkManager 是否自动
-重连（Nura 文档说会）仍待下一轮确认。电话/SMS/通话音频/休眠仍未验证。
+当前状态：**移动数据普通上网已验证**。NetworkManager 连接激活后 `qmapmux0.1`
+拿到 IPv6 地址/默认路由，`curl -6` HTTP 200；随后一次手工 `nmcli con up mobile`
+在系统稳定后还拿到双栈（IPv4 `10.2.160.200/28` gw `10.2.160.201` + IPv6），
+`curl -4` 也 200。手工 ctnet ipv4v6 bearer 同样 IPv4+IPv6。
+
+**重启自动重连有启动竞态（未完全解决）**：一次完整重启后，NetworkManager 的 `mobile`
+曾自动 activating → activated，IPv6 curl 200；约 20 秒后 `qmapmux0.0` 接口被重建，
+旧 ifindex 6 消失，NM l3cfg 报 `No such device` → `modem-no-carrier` 失败；NM 立即
+反复重连，被 ModemManager/carrier 以 `pdn-ipv4-call-throttled`/`pdn-ipv6-call-throttled`
+限流，最终 disconnected。等系统稳定后 `nmcli con up mobile` 立刻恢复（且双栈）。
+这说明数据通路没问题，但**开机自启 NetworkManager 连接与 modem/81voltd 启用时序冲突**；
+Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并重试）。
+下一轮可研究延迟重试 service/网络配置或检查 81voltd/ModemManager 启动时序。
+电话/SMS/通话音频/休眠仍未验证。
