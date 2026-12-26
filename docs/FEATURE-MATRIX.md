@@ -12,6 +12,11 @@
 （17s / 11s，GPG summary+commit）；v4 将 timer 刷新加上限，避免 300s 超时 degraded。
 USB Code10、通知、移动数据重连、qbootctl、80GiB grow、WiFi 第二次 boot 自动连接
 均通过。实际 Flathub 安装/启动与 GNOME Software UI 未测。
+**Android 系统切换工具**：适配并重建了 Switch to Phosh 2.0 APK（`org.oneplus8pro.switchtolinux`，
+ColorOS b → v4 Phosh a）；Magisk root 授权后 PREFLIGHT_OK，真机点按钮切换成功回到 slot a，
+相机/sensor/Flathub 均仍正常。该工具只做 Android→Phosh 单向；Linux→Android 仍走外部
+fastboot `set_active b`，未启用有 GPT/XBL 风险的 `qbootctl -s`。详见
+[P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md)。
 未在新候选复测的旧 live 项目（完整音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等）
 不要当作当前镜像已复测。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
@@ -33,7 +38,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 旧 live 部分通过；**v2 已连接 Xiaomi Pad 5、第二次 cold boot 自动连接**（profile 本地恢复，不入镜像）；WPA3/休眠保持等未单测 |
+| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 旧 live 部分通过；**v2/v3/v4 已连接 Xiaomi Pad 5、第二次 cold boot 自动连接**（v4 为 192.168.7.100；profile 本地恢复，不入镜像）；WPA3/休眠保持等未单测 |
 | N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 通过：发现 20 台；配对并连接一加 13 成功（Paired/Connected yes） |
 | N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 部分通过：magic 已启用、systemctl suspend/RTC 唤醒通过；未实际发 magic packet |
 | A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 旧 live 部分通过：扬声器 440Hz 用户确认；麦克风 VA_DEC 74 用户确认清晰；clean candidate 已装 overlay 但未复测；耳机/路由切换未单测 |
@@ -44,10 +49,10 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | **v2 通过（有值）**：hexagonrpcd-sdsp/iio active，两次 boot 后 ssccli 加速度 ~0.84/0.54/9.80 m/s²；自动旋转/方向变化未验 |
-| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | **v2 有值**：light 51.8 → 159.1 lux（两次 boot 不同读数）；主动遮挡变化未测 |
-| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | **v2 有值**：proximity FAR，fac_cal 注入；遮挡动态 near 变化未测 |
-| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | **v2 有值**：mag ~193/72/-37 μT, compass ~291°；heading 随移动变化未测 |
+| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | **v2/v3/v4 有值**：hexagonrpcd-sdsp/iio active，v4 第二次 boot ssccli 0.980/0.292/9.792 m/s²（v4 六类齐全）；自动旋转/方向变化未验 |
+| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | **v2/v3/v4 有值**：v4 第二次 boot 82.6 lux（v2 曾 51.8→159.1）；主动遮挡变化未测 |
+| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | **v2/v3/v4 有值**：v4 proximity FAR，fac_cal 注入；遮挡动态 near 变化未测 |
+| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | **v2/v3/v4 有值**：v4 第二次 boot mag 179.53/30.85/-33.30 μT、compass 280.04°；heading 随移动变化未测 |
 | S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未测 |
 | S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 旧 live 通过：left-thumb verify-match；v2 已注入 TA，`qsee-app-loader@gfp9608` active，但 enrolled print 不在镜像，未重新登记/verify |
 
@@ -55,7 +60,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | **clean candidate 通过（两次冷启动）**：attempt1 不稳定→attempt2 `mobile up and stable`；qmapmux0.1 ping 2/2、HTTPS 200；旧 live 的 IPv4+IPv6/resume 证据仍在 |
+| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | **clean candidate 通过**：v2 两次冷启动 attempt1 不稳→attempt2 stable；v4 第二 boot wait 脚本 mobile stable=1；旧 v1 qmapmux0.1 ping 2/2、HTTPS 200；旧 live 的 IPv4+IPv6/resume 证据仍在 |
 | C02 | SMS | README：工作，含 IMS SMS | 发送 SMS 成功并收到 | 通过（2026-12-26，Chatty 用户确认） |
 | C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 旧 live 出站通话通过（sdx55-callaudio 加载 hs-lte-wb.bin）；clean candidate 已注入 voicecal，未复测；呼入/免提未单独验证 |
 | C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 部分通过：20s NMEA 162 行、12 卫星；无 fix（室内），gpsd 未测；已修普通用户读取权限 |
@@ -64,8 +69,8 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 部分：Front + Main Snapshot 实拍；5 个 cs 都枚举和 tuning 加载；其余 3 摄实拍未验 |
-| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 部分：libcamera 0.8 tuning 生效、用户重拍确认颜色正常；AF/OIS 未单测 |
+| M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 部分：Front + Main Snapshot 实拍；v4 5 个 camera 都枚举、libcamera v0.8.0 + 五个 tuning YAML 在两次 boot 日志中加载（v3 uncalibrated 回归已修）；其余 3 摄实拍未验 |
+| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 部分：v4 重编 camera-spa 链接 libcamera 0.8，用户热更新后重拍确认**颜色正常**，v4 两次启动日志确认 same plugin/tuning；AF/OIS/夜景动态范围未单测 |
 | M03 | 硬件视频编解码 | README：H.264/HEVC/VP8/VP9 等；V4L2 接口 | `v4l2-ctl --list-devices` 看到 venus/iris；ffmpeg/GStreamer 实际编解码 | 未测 |
 
 ## F. 电源、指示灯、外接显示
@@ -77,6 +82,13 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | O01 | 震动、手电筒 | README：工作 | 开关手电筒；触发震动；`white:flash` 能被 Phosh 发现（若 Phosh 暴露） | 未测 |
 | O02 | NFC 读取 | README：读取标签工作；写入/卡模拟未测 | `neard` 可初始化 NFC，读标签；写入/卡模拟不要求 | 未测 |
 | O03 | USB-C 外接显示 | README：视频、音频、USB hub、充电可同时工作；睡眠后音频已知问题 | 外接屏显示；DP 音频；USB 外设 | 未测 |
+
+## F2. 双系统切换（本仓库新增）
+
+| ID | 能力 | 参考/实现 | 验收 | 当前 |
+|---|---|---|---|---|
+| X01 | Android ColorOS b 槽 → Ubuntu Phosh a 槽 | `tools/switch-to-linux-android/` 的 Switch to Phosh 2.0 APK；只调用 ColorOS 厂商 `update_engine_client --oplus_switch_slot`，随后重启 | preflight 全 [OK]；点确认后回到 v4 Phosh；保留 fastboot 恢复 | **v4 真机通过**：从 Android b 启动，Magisk 授权后显示 PREFLIGHT_OK，点击切换 → 回 v4 slot a/running/mobile stable/qbootctl 成功；相机、sensor、Flathub 仍正常。APK debug 签名，当前 v4 boot_a hash 已适配 |
+| X02 | Linux → Android 与机内双向切换 | 外部 fastboot `set_active b` 已验证；`qbootctl -s` 因旧审计的 GPT/XBL/Type GUID 风险禁用 | 能安全回到 Android b 并恢复 | **外部 fastboot 路径通过**（本轮用它进 Android）；**未做**机内一键 Linux→Android，未启用 qbootctl -s，不声称双向 app。详见 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) |
 
 ## G. Nura 明确的限制（不要求超过）
 
