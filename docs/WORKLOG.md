@@ -509,3 +509,24 @@
 - **注意**：上述实机 runtime 修复/专有数据（TA, vendor sensor config, ACDB, registry）
   尚未镜像回 `.work/p1` 的 raw/zst/sparse；lock 顶部 hash 仍是首启 Phosh 的镜像。
   下次需在 chroot 应用新 overlay 并重新打包/算 hash；设备专属数据需从本机备份导入。
+
+## 2026-12-26 — 安装 Phosh 常用应用（实机 rootfs）
+
+- 用户要求“装上 Phosh 常用应用，同步仓库，然后继续验收”。Wi-Fi mDNS 偶尔不回答；
+  用旧 IP 192.168.7.218 SSH 成功（22 开放）。apt 源是
+  mirrors.ustc.edu.cn/ubuntu-ports resolute，apt-get update 18.2MB 成功。
+- 安装：`phosh-full phosh-phone` + gnome-terminal gnome-console nautilus gnome-text-editor
+  gnome-calculator gnome-weather gnome-maps gnome-software loupe papers showtime gnome-music
+  gnome-system-monitor gnome-disk-utility gnome-logs gnome-characters file-roller wl-clipboard。
+  结果 rc=0，465 新包，0 升级/0 删除，321MB 下载，970MB 磁盘；desktop 项 20→103；
+  phosh/phoc 仍 0.54.0-1，元包 52。记录见 docs/P2-PHOSH-APPS.md，
+  config/phosh-apps.lock.json（包版本+注意事项）。
+- 副作用修复：apt 装 gdm3/gnome-shell/ubuntu-session 并将 display-manager 指到 gdm3；
+  `systemctl disable gdm3`，`systemctl enable greetd`（Alias=display-manager.service），
+  再 `ln -sfn /usr/lib/systemd/system/greetd.service /etc/systemd/system/display-manager.service`，
+  mask gdm3；验证 readlink 回 greetd、greetd enabled，当前 greetd active。
+- apt trigger 运行 update-initramfs -u -k 7.2.0：`/boot/initrd.img-7.2.0` 被 gzip 重写
+  24,421,053B（日志 No zstd, using gzip）。当前 boot.img 内嵌旧 initrd 未变；新 initrd
+  未启动验证，后续重打 boot 时注意。
+- 如旧 warning 所示，旧 raw/sparse image hashes 仍不含本次 465 包、app suite、后加
+  runtime fixes；需要重打包。

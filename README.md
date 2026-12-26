@@ -26,6 +26,11 @@
 > symlink、MHI retry 已补进 build overlay，但**候选 raw/sparse 尚未重打包**，lock
 > 顶部 hashes 仍是第一次成功到 Phosh 的镜像。**普通移动数据（ctnet bearer/接口 IP）、
 > 相机拍摄、音频播放/通话音频、电话/SMS、指纹登记、休眠等仍未验证。**
+> 之后又在实机安装了 `phosh-full`/`phosh-phone` 与常用 GNOME 应用（终端、文件、
+> 编辑器、计算器、地图/天气、软件商店、图片/PDF/视频/音乐等）：**103 个 desktop
+> 项**、465 个新包、磁盘仍余 3.1G；详见
+> [`docs/P2-PHOSH-APPS.md`](docs/P2-PHOSH-APPS.md) 与 `config/phosh-apps.lock.json`。
+> apt 曾把 display-manager 改成 gdm3，已恢复为 greetd 并 disable/mask gdm3；重启后待验证。
 
 ## 事实源与边界
 
