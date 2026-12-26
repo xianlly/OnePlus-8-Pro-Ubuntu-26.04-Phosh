@@ -121,9 +121,11 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | 每个 push/PR 的静态校验 |
 | [`build/p1-rootfs.sh`](build/p1-rootfs.sh) | 两候选 arm64 minbase / Phosh rootfs 构建 |
 | [`build/build-kernel.sh`](build/build-kernel.sh) | 锁定源 → 100 pmaports 补丁 → 232 内核补丁 → 编译 → staging |
+| [`build/apply-nura-device-overlay.sh`](build/apply-nura-device-overlay.sh)、[`build/finalize-ubuntu-rootfs.sh`](build/finalize-ubuntu-rootfs.sh) | 已入库的设备集成 overlay 与 rootfs 收尾（在现有 probe rootfs 上重放验证） |
 | [`.github/workflows/build-rootfs.yml`](.github/workflows/build-rootfs.yml)、[`build-kernel.yml`](.github/workflows/build-kernel.yml) | workflow_dispatch 的 arm64 构建（尚未远程运行） |
 | [`docs/CI.md`](docs/CI.md) | GitHub Actions 使用方式、runner 要求与未完成项 |
 | [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |
+| [`docs/P2-REPRODUCIBILITY.md`](docs/P2-REPRODUCIBILITY.md) | 已脚本化的设备 overlay 与仍未脚本化的构建边界 |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检

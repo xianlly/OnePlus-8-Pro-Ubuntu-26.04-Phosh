@@ -1,0 +1,70 @@
+# P2 构建可重复性：已入库的设备 overlay 脚本
+
+日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
+**这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
+
+## 已入库
+
+### `build/apply-nura-device-overlay.sh`
+
+用法（Linux/arm64 root，对已解包的 Ubuntu rootfs 目录）：
+
+```sh
+bash build/apply-nura-device-overlay.sh ROOTFS_DIR PMAPORTS_APPLIED_DIR
+```
+
+`PMAPORTS_APPLIED_DIR` 是 pmaports `435205da…` 应用 Nura 100 个 pmaports 补丁后的
+树（`build/build-kernel.sh` 的工作目录里就有，例如 `$WORK_DIR/pmaports`）。
+
+脚本安装并启用：
+
+- Nura firmware/sensor/voice helpers：`dsp-firmware`、`oneplus-ota-fetch`(+JSON)、
+  `setup-sensors`、`slpi-guard`、`oneplus-voicecal`、全部 SDX55 python helpers
+  （无扩展名正确命名）以及完整 `/usr/local/share/nura/modem/`；
+- device drop-ins：libssc udev 规则、hexagonrpcd writable-registry drop-in 与
+  tmpfiles、iio-sensor-proxy restart drop-in、OIS helper/unit、modprobe 配置；
+- ALSA UCM（来自已应用 pmaports 的 alsa-ucm-conf-oneplus-instantnoodlep）与两条
+  WirePlumber monitor 规则（相机名称、16-bit 扬声器）；
+- SDX55 units、ModemManager drop-in、79-sdx55-efssave udev、CallAudio DBus
+  服务、`/var/lib/sdx55-rfs/efs`、`oneplus-modem-bootstrap.service`；
+- fingerprint：`fingerprint-ta-install`、fprintd goodixoplus drop-in、qsee-app-loader
+  TA-present drop-in、PAM include 文件；
+- USB developer_mode 的 `usb-signaller.toml`；
+- 所有 enabled 软链（sysinit/multi-user/sleep/usb-gadget targets）：dsp-firmware、
+  oneplus-ota-fetch、slpi-guard、hexagonrpcd-*、iio-sensor-proxy、qsee-supplicant、
+  ois-gyro、sdx55-*、81voltd、oneplus-modem-bootstrap、usb-signaller。
+
+脚本末尾检查编译出的 runtime（pil-squasher、sscregistrygen、dump.erofs、ssccli、
+unudhcpd、fprintd 等）是否已在 rootfs 中；不存在则失败，提示先完成组件构建。
+它**不安装**这些二进制/库，也不改用户、greetd 或 fstab。
+
+已在当前 probe rootfs 上重放验证，输出 `NURA_DEVICE_OVERLAY_DONE`。该重放幂等，
+**本轮没有重新生成/重新计算候选 ext4 的哈希**（仍沿用第十轮镜像）。
+
+### `build/finalize-ubuntu-rootfs.sh`
+
+在 rootfs chroot 内以 root 运行：创建 `mobian` 用户、桌面硬件组、配置
+greetd 自动登录 `phosh-session`、fstab 的 root UUID、hostname、hosts、ssh /
+systemd-timesyncd 等。测试凭据只能通过环境变量 `MOBIAN_PASSWORD` / `ROOT_PASSWORD`
+传入，不写进仓库。默认值冻结为 `ROOT_UUID=89d1f32b-…`、`USER_NAME=mobian`。
+
+## 仍未脚本化的部分（诚实边界）
+
+- 10 个 Nura 用户态 fork + libssc/libqmi 的 .deb/安装打包：目前 probe rootfs 里是
+  手工 meson install 的产物；干净 rootfs 构建还未重建它们。`docs/P1-COMPILE-PROBE.md`
+  等记录了命令与版本，但还不是流水线。
+- 额外 apt 包（如 erofs-utils、fprintd、libpam-fprintd、net-tools）与
+  `pil-squasher`/`sscregistrygen`/`unudhcpd` 的安装/编译还没有按顺序写成一个
+  clean-rootfs job。
+- 内核/模块/initramfs 入 rootfs、ext4 打包、dtbo、rootfs image 压缩的流水线尚未
+  成为单个可复跑 CI job；目前本地 `.work` 脚本只是验证记录。
+- GitHub Actions 仍只会构建 base rootfs 和 kernel：没有调用新 overlay 的
+  full-image workflow，也没有远程仓库运行。
+- 所有服务/硬件均未真机验证。当前候选从 probe rootfs 产生（含编译工具）。
+
+## 下一步
+
+把这些脚本接到一个干净 Ubuntu 基线的 `p2-rootfs-build.sh`：apt 依赖 → 组件构建
+→ kernel/module 入 rootfs → `finalize-ubuntu-rootfs.sh` → `apply-nura-device-overlay.sh`
+→ initramfs → 8 GiB ext4（UUID 89d1…）→ boot.img；再由 GitHub Actions 在
+ubuntu-24.04-arm 上跑。

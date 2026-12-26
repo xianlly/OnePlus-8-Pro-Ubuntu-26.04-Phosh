@@ -386,3 +386,16 @@
 - 重建 ext4（63199 inodes，741675/2097152 blocks，clean）：raw sha256
   92f52bba…de33；压缩 830,759,876 B sha256 e4a38cce…1f4。debugfs 确认 usb、unudhcpd、
   fprintd、PAM 等在镜像内。仍无真机验证。
+
+## 2026-12-26 — 设备 overlay 与 finalize 脚本入仓
+
+- 新增 `build/apply-nura-device-overlay.sh`：合并 rounds 7–10 的静态设备集成
+  （firmware/sensor/voice helpers、device drop-in、UCM、WirePlumber、OIS、
+  SDX55 units/bootstrap、fingerprint drop-in/PAM、USB developer_mode 配置与所有
+  enable 软链），输入 rootfs + 已应用补丁的 pmaports 树；末尾检查编译 runtime 是否
+  存在。在当前 probe rootfs 上重放通过（NURA_DEVICE_OVERLAY_DONE）。
+- 新增 tracked `build/finalize-ubuntu-rootfs.sh`：mobian 用户/greetd 自动登录/
+  fstab UUID/hostname/ssh 等收尾；密码通过环境变量临时传。
+- 新增 `docs/P2-REPRODUCIBILITY.md` 说明已脚本化与仍未脚本化（apt 依赖、编译
+  组件打包、干净 rootfs 全流程、CI full-image）的边界。
+- 本轮未重建/重算候选 ext4，仍用第十轮镜像；未真机验证。
