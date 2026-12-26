@@ -423,3 +423,15 @@
   `…b110a112a`（base.lock、transitive lock、P1-COMPILE-PROBE）。
 - 更新 `docs/P2-REPRODUCIBILITY.md`：来源获取/补丁已脚本化；仍未脚本化的是
   .deb 打包、pil-squasher/unudhcpd 取源、clean-rootfs 全流程与 CI full-image。
+
+## 2026-12-26 — runtime tools: pil-squasher / unudhcpd 脚本
+
+- 新增 `build/fetch-runtime-tools.sh`、`build/build-runtime-tools.sh`、
+  `config/runtime-tools.lock.json`：pil-squasher commit 3c9f8b87…（SHA-512
+  bfa517d2…），unudhcpd 0.5.0 commit 456d6cf0…（tar SHA-512 f7ee846f…）。
+- 首次 fetch 因 gitlab.postmarketos.org 重定向连接超时被中断；用本地 git-archive
+  tar 恢复 unudhcpd 源码，并把 fetch 改为“校验本地 tar 优先，缺失时直连
+  gitlab.nura.eco 并 timeout 180/校验 commit”。
+- 修改后 fetch 成功（FETCH_RUNTIME_TOOLS_DONE）；chroot SKIP_DEPS=1 构建成功
+  （RUNTIME_TOOLS_BUILD_DONE），pil-squasher/pil-splitter 与 unudhcpd/unit 安装。
+- 候选 ext4 未重算；未真机验证。

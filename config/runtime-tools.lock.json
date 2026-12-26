@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "scripts": [
+    "build/fetch-runtime-tools.sh",
+    "build/build-runtime-tools.sh"
+  ],
+  "tools": [
+    {
+      "id": "pil-squasher",
+      "version": "git master at 2024-06-11",
+      "commit": "3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4",
+      "url": "https://codeload.github.com/linux-msm/pil-squasher/tar.gz/3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4",
+      "archive_file": "pil-squasher.tar.gz",
+      "archive_sha512": "bfa517d2e35346bfd1b3743f42e9efe6b83edd63e9f068e89f870d24c3fa7bcb6a40a1a4e3e837c6a8d66fd6390e9c946a6037dda4dc5a1ac3b13a661c86cb53",
+      "license": "BSD-3-Clause",
+      "build": "make CC=gcc; make prefix=/usr install",
+      "installed": ["/usr/bin/pil-squasher", "/usr/bin/pil-splitter"]
+    },
+    {
+      "id": "unudhcpd",
+      "version": "0.5.0 (meson --version output still prints 0.1)",
+      "commit": "456d6cf02e7b1b5946c3be137251c48e21e6f26e",
+      "git_url": "https://gitlab.nura.eco/postmarketOS/unudhcpd.git",
+      "archive_file": "unudhcpd-0.5.0.tar.gz",
+      "archive_sha512": "f7ee846f0e2bfb24832ecf45a0bfc7bae1de459596e1dd5899290c8245c78012b5e4e3eb3207dd46a42664652403b5105281cded9e09f13107052e86c1546467",
+      "license": "GPL-3.0-or-later",
+      "build": "meson setup --prefix=/usr --buildtype=release; meson compile; meson install",
+      "installed": ["/usr/bin/unudhcpd", "/usr/lib/systemd/system/unudhcpd@.service"]
+    }
+  ],
+  "verified_local_result": "fetch-runtime-tools.sh and build-runtime-tools.sh passed; RUNTIME_TOOLS_BUILD_DONE in Ubuntu arm64 chroot"
+}

@@ -98,10 +98,27 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 锁定值同步在 `config/userland-sources.lock.json`。本轮也修正了 3 个文件里
 libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
 
+### `build/fetch-runtime-tools.sh` + `build/build-runtime-tools.sh`
+
+补齐 overlay 需要的两个小工具（锁在 `config/runtime-tools.lock.json`）：
+
+- `pil-squasher`：commit `3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4`，codeload
+  归档 SHA-512 `bfa517d2…cb53`；`make CC=gcc && make prefix=/usr install` 安装
+  `/usr/bin/pil-squasher` 与 `pil-splitter`。
+- `unudhcpd` tag 0.5.0：commit `456d6cf02e7b1b5946c3be137251c48e21e6f26e`；
+  meson 构建安装 `/usr/bin/unudhcpd` 与 `unudhcpd@.service`。优先校验并使用
+  SHA-512 `f7ee846f…6467` 的本地 git-archive tar；无缓存时用
+  `timeout 180 git fetch` 直连 `https://gitlab.nura.eco/postmarketOS/unudhcpd.git`
+  并校验 commit。
+
+**已实测**：fetch 通过（`FETCH_RUNTIME_TOOLS_DONE`），chroot 中
+`SKIP_DEPS=1 build-runtime-tools.sh` 编译安装通过（`RUNTIME_TOOLS_BUILD_DONE`）。
+（本轮 fetch 一度被 `gitlab.postmarketos.org` 重定向连接超时打断，随后从本地
+已验证 tar 恢复并改用直连 nura 镜像。）
+
 ## 仍未脚本化的部分（诚实边界）
 
-- 组件没有生成 .deb，只是 meson install 到 rootfs；`pil-squasher`、`unudhcpd`
-  的 fetch/build 也还没有入库（当前只有 `.work` 记录）。
+- 组件没有生成 .deb，只是 meson install 到 rootfs。
 - 还没有一个 clean-rootfs job 把 base rootfs → kernel/modules/initramfs →
   finalize → overlay → 8 GiB ext4 全流程自动串起来。
 - 内核/模块/initramfs 入 rootfs、ext4 打包、dtbo、rootfs image 压缩的流水线尚未
