@@ -8,14 +8,14 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `3f329113e3ee1180066e31ca7556c4c87878cd8a8a0ede355af9c56140b5d9a1` |
-| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,448,892 B（约 792 MiB） | `8fb1fd3096483539b641df48970a1d84ab12c7d41704834ee5a0826dac8d210e` |
+| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `92f52bbafb649b6d7ccb163d2a96f1d49d9f3a213325d9d9958c3b18d82dde33` |
+| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,759,876 B（约 792 MiB） | `e4a38cce146f075810a98f9cd1913dd417db19c895aa7a1938473f961db4f1f4` |
 | `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e` |
 | `dtbo.img` | 272 B | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - rootfs 是 **ext4 8 GiB**，卷标 `oneplus-phosh`，文件系统 UUID
-  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63091 inodes，
-  741232/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
+  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63199 inodes，
+  741675/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
   的 `root=UUID=` 同样指它。
 - **dtbo.img 与 Nura 参考 dtbo 逐字节相同**；由 Nura device 包的
   `sm8250-oneplus-instantnoodlep-empty.dts` 经 `dtc` 生成。
@@ -106,13 +106,37 @@
   `/etc/init.d/81voltd`（OpenRC 脚本）干扰；已移除该 OpenRC 文件后正常 enable。
 - debugfs 确认上述 unit/软链/helper/state 目录都在 ext4 中。
 
+## 第十轮新增：USB developer_mode 与 fingerprint 栈
+
+- `usb-signaller`：创建 `/usr/lib/usb-signaller/usb-signaller.toml`
+  （`default_mode = "developer_mode"`，与 Nura README 的首启 USB 网络
+  `172.16.42.1` 对应），enable `usb-signaller.service`（→ usb-gadget.target）；
+  `/usr/lib/udev/rules.d/99-systemd.rules` 的 udc 规则会硬件触发 target。
+  同时安装了 developer-mode helper 所需的 `unudhcpd`：从上游 tag 0.5.0
+  commit `456d6cf0…`（源 tar SHA-256 `fb54fd48…1b42`）用 meson 交叉编译安装
+  `/usr/bin/unudhcpd` + `/usr/lib/systemd/system/unudhcpd@.service`；apt 安装
+  Ubuntu `net-tools 2.10`（`ifconfig`）。nmcli 已有。
+- fingerprint：apt 安装 Ubuntu `fprintd 1.94.5` 和 `libpam-fprintd`。
+  **apt 确实覆盖了我们编的 goodixoplus libfprint**，随后从备份恢复了 fork 库，
+  校验镜像内 `/usr/lib/aarch64-linux-gnu/libfprint-2.so.2.0.0` SHA-256 =
+  `722f14cf74178e18df6db1a8c302dec2fdef1d8f3c29e79c2baf255e8cfd97d7`，并含
+  `goodixoplus` 字符串。fprintd.service 是 Type=dbus（D-Bus net.reactivated.Fprint
+  激活），不需要 enable。
+- 安装 Nura `fingerprint-ta-install`、fprintd goodixoplus drop-in（DeviceAllow +
+  StateDirectory=goodix-oplus）、qsee-app-loader@.service 的 TA-present drop-in
+  （`ConditionPathExists=/lib/firmware/%i.mbn`）、PAM include 文件
+  `/etc/pam.d/{fingerprint-auth,postlogin}`。指纹 TA 仍由 oneplus-ota-fetch
+  在真机联网后下载；**未真机验证**。
+- debugfs 确认上述文件、软链、unudhcpd/ifconfig、fprintd/PAM 均在 ext4 内。
+
 **候选的局限**：它基于多次源码编译后的 **probe rootfs**，因此含大量开发工具/
 调试文件；firmware/DSP/传感器/OTA fetch 的 runtime 与 helper 虽已安装，但**还没
 在真机运行**；UCM/WirePlumber/OIS 配置与 SDX55/81voltd 服务已安装但没有真机
-测试；首启 modem bootstrap 是否成功也未验证。这次只能验证：
+测试；USB developer_mode、fprintd/指纹、unudhcpd 也都没有真机运行；首启 modem
+bootstrap 是否成功也未验证。这次只能验证：
 它是否能过 initramfs、挂载 rootfs、systemd 启动并以 mobian 自动进入 Phosh 的
 初始画面；不能据此期望 Wi-Fi/移动网络/相机/音频完全工作。最终干净 rootfs 需要
-重做同样的收尾并叠加设备集成。
+重做同样的收尾并自动打包。
 
 ## 刷机前需要用户确认
 

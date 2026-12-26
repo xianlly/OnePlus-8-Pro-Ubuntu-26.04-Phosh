@@ -369,3 +369,20 @@
 - 重建 ext4（63091 inodes，741232/2097152 blocks，clean）：raw sha256 3f329113…d9a1；
   压缩 830,448,892 B sha256 8fb1fd30…210e。debugfs 确认全部 unit/软链/helper 在镜像中。
   仍未真机验证；完整 modem 服务运行/网络验证等后续。
+
+## 2026-12-26 — USB developer_mode、unudhcpd 与 fingerprint 栈
+
+- usb-signaller：写 /usr/lib/usb-signaller/usb-signaller.toml default_mode=
+  developer_mode（对应 Nura README 首启 172.16.42.1 USB 网络），enable
+  usb-signaller.service 于 usb-gadget.target（udc udev 规则硬件触发）。
+- 依赖补齐：从上游 unudhcpd 0.5.0（commit 456d6cf0，源 tar sha256 fb54fd48…）meson
+  编译 /usr/bin/unudhcpd + unudhcpd@.service；apt 安装 net-tools（ifconfig）；
+  nmcli 已有。
+- 指纹：apt 安装 fprintd 1.94.5、libpam-fprintd。apt 安装确实覆盖了 goodixoplus
+  libfprint，已备份并恢复，sha256 722f14cf…97d7，含 goodixoplus 字符串。
+  fprintd 为 D-Bus 激活无需 enable。安装 Nura fingerprint-ta-install、fprintd
+  goodixoplus drop-in、qsee-app-loader@.service TA-present drop-in、
+  /etc/pam.d/{fingerprint-auth,postlogin}。
+- 重建 ext4（63199 inodes，741675/2097152 blocks，clean）：raw sha256
+  92f52bba…de33；压缩 830,759,876 B sha256 e4a38cce…1f4。debugfs 确认 usb、unudhcpd、
+  fprintd、PAM 等在镜像内。仍无真机验证。

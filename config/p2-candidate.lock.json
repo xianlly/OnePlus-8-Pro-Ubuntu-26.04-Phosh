@@ -7,15 +7,15 @@
     "source_rootfs": "probe rootfs (contains build tools; not final image)",
     "raw_file": ".work/p1/ubuntu-resolute-phosh.img",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "3f329113e3ee1180066e31ca7556c4c87878cd8a8a0ede355af9c56140b5d9a1",
+    "raw_sha256": "92f52bbafb649b6d7ccb163d2a96f1d49d9f3a213325d9d9958c3b18d82dde33",
     "compressed_file": ".work/p1/ubuntu-resolute-phosh.img.zst",
-    "compressed_sha256": "8fb1fd3096483539b641df48970a1d84ab12c7d41704834ee5a0826dac8d210e",
-    "compressed_size_bytes": 830448892,
+    "compressed_sha256": "e4a38cce146f075810a98f9cd1913dd417db19c895aa7a1938473f961db4f1f4",
+    "compressed_size_bytes": 830759876,
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
     "e2fsck": "clean",
-    "used_blocks": 741232,
+    "used_blocks": 741675,
     "total_blocks": 2097152,
     "initrd_in_rootfs": "17,446,047 B (SHA-256 04dd6118...b1ecb)",
     "user": "mobian (uid 1000)",
@@ -60,7 +60,8 @@
       "sdx55-callaudio.service",
       "sdx55-gnss-sleep.service",
       "81voltd.service",
-      "oneplus-modem-bootstrap.service"
+      "oneplus-modem-bootstrap.service",
+      "usb-signaller.service (usb-gadget.target)"
     ],
     "not_yet_wired": [
       "real-device modem bootstrap and service execution",
@@ -70,11 +71,17 @@
       "UCM /usr/share/alsa/ucm2/OnePlus8Pro and conf.d/sm8250/OnePlus 8 Pro.conf",
       "WirePlumber camera and speaker-s16 rules",
       "ois-gyro.service enabled (ssccli present)"
+    ],
+    "usb_fingerprint_overlay": [
+      "usb-signaller developer_mode TOML; usb-signaller.service enabled via usb-gadget.target",
+      "unudhcpd 0.5.0 + template unit and net-tools ifconfig",
+      "fprintd 1.94.5 + libpam-fprintd + restored goodixoplus libfprint fork",
+      "fingerprint-ta-install, fprintd/qsee drop-ins, PAM include files"
     ]
   },
   "warnings": [
     "Never flashed; no real-device boot evidence.",
     "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
-    "Firmware/DSP extraction and OTA fetch helpers are installed/enabled but have not run on a phone; audio/UCM, camera and full modem wiring are still pending."
+    "Firmware/OTA helpers, audio/UCM, camera, modem, USB and fingerprint configuration are installed but have never run on a phone."
   ]
 }
