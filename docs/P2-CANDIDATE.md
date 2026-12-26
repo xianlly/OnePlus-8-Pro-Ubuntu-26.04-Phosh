@@ -8,14 +8,14 @@
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `1f63c40ff7d4a3d0da5a5f4e26f554af0a074597e2c539952ff3ed719c97186b` |
-| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 792 MB | `cdf1f6711369945826ad574002307ce235a14ab24b3ffdbfe00ff7b87197a65f` |
+| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `c1089351d6cfc6ce4bdc393c114848aa847ba5e9a1a3805e01f8cb65d9c969f5` |
+| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,498,789 B（约 792 MiB） | `c2e18e99a805f291b67bd83edbf64bc5c2a576ae6861e5360a21012fb24a6ce2` |
 | `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e` |
 | `dtbo.img` | 272 B | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - rootfs 是 **ext4 8 GiB**，卷标 `oneplus-phosh`，文件系统 UUID
-  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（62989 inodes，
-  740994/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
+  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63043 inodes，
+  741185/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
   的 `root=UUID=` 同样指它。
 - **dtbo.img 与 Nura 参考 dtbo 逐字节相同**；由 Nura device 包的
   `sm8250-oneplus-instantnoodlep-empty.dts` 经 `dtc` 生成。
@@ -44,11 +44,35 @@
 - 删除 /tmp 构建目录、apt cache/lists、cargo registry、resolv.conf 重置为
   systemd-resolved stub 链接（首启由网络服务填充）；rootfs 约 2.87 GB 实际内容。
 
+## 第七轮新增：Nura firmware/sensor/voice runtime 与 overlay
+
+- 安装 Ubuntu `erofs-utils 1.9.1`（`/usr/bin/dump.erofs`，供 oneplus-ota-fetch
+  读 OTA 内的 EROFS 分区）。
+- 从 `github.com/linux-msm/pil-squasher` master 构建 arm64 的 `pil-squasher`、
+  `pil-splitter`（源 tar SHA-256 `57a9f7e0…86a4`；`/usr/bin/`）。
+- 重编 hexagonrpc 0.5.0 并安装 `/usr/bin/sscregistrygen`；创建 system user
+  `fastrpc`；把 hexagonrpcd 的 sdsp/adsp-rootpd/adsp-sensorspd 三个 unit 放到
+  `/usr/lib/systemd/system/`，并装入 device 的 `writable-registry.conf`、
+  `hexagonrpcd-oneplus-instantnoodlep.conf` tmpfiles、libssc udev 规则、
+  iio-sensor-proxy restart drop-in。
+- 安装 Nura `dsp-firmware`、`oneplus-ota-fetch`、`setup-sensors`、`slpi-guard`、
+  `oneplus-voicecal`（以及 SDX55 的 python helpers、modprobe/udev 配置）到 rootfs；
+  OTA JSON 放 `/usr/local/share/oneplus-ota-fetch/`。
+- 已 enable：`dsp-firmware`（sysinit）、`oneplus-ota-fetch`、`slpi-guard`、
+  `hexagonrpcd-sdsp`、`iio-sensor-proxy`（手建 wants 软链，unit 无 [Install]）、
+  `qsee-supplicant`、两个条件性 `hexagonrpcd-adsp-*`（有 /dev/fastrpc-sdsp 时跳过）。
+  `qsee-app-loader@gfp9608` 由 oneplus-ota-fetch 在固件就绪后启动。
+- 这些服务的最终运行仍需真机：`dsp-firmware` 将从手机 modem_/dsp_/persist 分区提取
+  SLPI/Venus/CDSP 与 proximity 校准；oneplus-ota-fetch 从 OnePlus 官方 OTA
+  下载传感器配置、指纹 TA、语音校准（需要手机联网）。当前**没有运行验证**。
+- 依旧未完成：audio/UCM 与相机配置、完整 modem install（rfsd/gnss/sim/callaudio
+  unit）、81voltd 服务集成等；它们随后续轮次处理。
+
 **候选的局限**：它基于多次源码编译后的 **probe rootfs**，因此含大量开发工具/
-调试文件，且 Nura 的 firmware/DSP 首启提取、传感器 setup、音频/相机 UCM、
-ModemManager/81voltd/指纹服务等设备集成**尚未安装启用**。这次只能验证：
+调试文件；firmware/DSP/传感器/OTA fetch 的 runtime 与 helper 虽已安装，但**还没
+在真机运行**，音频/相机 UCM、完整 modem/81voltd 集成仍缺。这次只能验证：
 它是否能过 initramfs、挂载 rootfs、systemd 启动并以 mobian 自动进入 Phosh 的
-初始画面；不能据此期望 Wi-Fi/移动网络/相机/传感器工作。最终干净 rootfs 需要
+初始画面；不能据此期望 Wi-Fi/移动网络/相机/音频完全工作。最终干净 rootfs 需要
 重做同样的收尾并叠加设备集成。
 
 ## 刷机前需要用户确认

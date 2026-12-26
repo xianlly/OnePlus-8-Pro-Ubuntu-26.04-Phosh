@@ -321,3 +321,22 @@
   audio/modem/fingerprint 集成。详情 `docs/P2-CANDIDATE.md`，锁定
   `config/p2-candidate.lock.json`。下一关需用户明确同意后做首次真机启动测试；
   公开资料 super ~14 GiB，刷前要 fastboot getvar 验证。
+
+## 2026-12-26 — Nura 固件/传感器/语音 runtime 与 device overlay
+
+- 在 probe rootfs 安装 erofs-utils 1.9.1（dump.erofs）；由 linux-msm/pil-squasher
+  master 源（tar SHA-256 57a9f7e0…86a4）构建 arm64 pil-squasher/pil-splitter；
+  重编 hexagonrpc 得 /usr/bin/sscregistrygen；创建 fastrpc user；复制
+  hexagonrpcd 三个 unit 到标准 /usr/lib/systemd/system。
+- 安装 Nura dsp-firmware、oneplus-ota-fetch(+json)、setup-sensors、slpi-guard、
+  oneplus-voicecal 与 SDX55 helpers、modprobe/udev 配置；安装 device 的
+  writable-registry drop-in、hexagonrpcd tmpfiles、libssc udev rule、
+  iio-sensor-proxy restart drop-in。
+- enable：dsp-firmware(sysinit)、oneplus-ota-fetch、slpi-guard、hexagonrpcd-sdsp、
+  iio-sensor-proxy（手工 wants 软链）、qsee-supplicant、条件性
+  hexagonrpcd-adsp-rootpd/sensorspd。
+- 重建候选 ext4（清理后 2,872,612 KiB）：e2fsck clean，63043 inodes，
+  741185/2097152 blocks used；raw sha256 c1089351…69f5；压缩 830,498,789 B
+  sha256 c2e18e99…a6ce2。debugfs 确认 helper/unit/软链均在镜像内。
+- 仍无真机验证；audio/UCM、相机、完整 modem/81voltd 服务集成未做。
+  更新了 docs/P2-CANDIDATE.md 与 config/p2-candidate.lock.json。

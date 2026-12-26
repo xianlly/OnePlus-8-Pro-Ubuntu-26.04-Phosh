@@ -7,14 +7,15 @@
     "source_rootfs": "probe rootfs (contains build tools; not final image)",
     "raw_file": ".work/p1/ubuntu-resolute-phosh.img",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "1f63c40ff7d4a3d0da5a5f4e26f554af0a074597e2c539952ff3ed719c97186b",
+    "raw_sha256": "c1089351d6cfc6ce4bdc393c114848aa847ba5e9a1a3805e01f8cb65d9c969f5",
     "compressed_file": ".work/p1/ubuntu-resolute-phosh.img.zst",
-    "compressed_sha256": "cdf1f6711369945826ad574002307ce235a14ab24b3ffdbfe00ff7b87197a65f",
+    "compressed_sha256": "c2e18e99a805f291b67bd83edbf64bc5c2a576ae6861e5360a21012fb24a6ce2",
+    "compressed_size_bytes": 830498789,
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
     "e2fsck": "clean",
-    "used_blocks": 740994,
+    "used_blocks": 741185,
     "total_blocks": 2097152,
     "initrd_in_rootfs": "17,446,047 B (SHA-256 04dd6118...b1ecb)",
     "user": "mobian (uid 1000)",
@@ -34,9 +35,34 @@
     "size_bytes": 272,
     "byte_identical_to_nura_reference": true
   },
+  "device_integration": {
+    "installed_helpers": [
+      "usr/local/bin/dsp-firmware",
+      "usr/local/bin/oneplus-ota-fetch",
+      "usr/local/bin/setup-sensors",
+      "usr/local/bin/slpi-guard",
+      "usr/local/bin/oneplus-voicecal",
+      "usr/bin/pil-squasher",
+      "usr/bin/sscregistrygen",
+      "usr/bin/dump.erofs"
+    ],
+    "enabled": [
+      "dsp-firmware.service",
+      "oneplus-ota-fetch.service",
+      "slpi-guard.service",
+      "hexagonrpcd-sdsp.service",
+      "iio-sensor-proxy.service",
+      "qsee-supplicant.service"
+    ],
+    "not_yet_wired": [
+      "audio/UCM and camera config",
+      "full modem install (rfsd/gnss/sim/callaudio units)",
+      "oneplus-ota-fetch network fetch unverified on device"
+    ]
+  },
   "warnings": [
     "Never flashed; no real-device boot evidence.",
     "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
-    "Nura firmware/DSP first-boot extraction, sensors, audio/UCM, modem/81voltd/fingerprint integration are not installed/enabled in this candidate."
+    "Firmware/DSP extraction and OTA fetch helpers are installed/enabled but have not run on a phone; audio/UCM, camera and full modem wiring are still pending."
   ]
 }
