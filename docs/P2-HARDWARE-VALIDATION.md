@@ -133,3 +133,34 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
 顶部的 hashes 仍是第一次成功启动到 Phosh 的镜像（不含这些后加文件）。下一步需在
 chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock 与 SHA；然后才可声称
 “新候选包含全部修复”。实机当前 rootfs 已含修复并已重启验证。
+
+## 移动数据后续（2026-12-26，已通过）
+
+上文 modem 小节说“普通数据未证实”是当时状态。后续在应用安装/重启后进一步实测：
+
+1. **手工 ctnet bearer 成功**：`mmcli -m 0 --create-bearer="apn=ctnet,ip-type=ipv4v6"` → Bearer/1；`mmcli -m 0 --bearer=1 --connect` → connected，得到 IPv4
+   `10.24.33.241/30`、gw `10.24.33.242`、IPv4 DNS `202.96.128.86/202.96.134.133` 和 IPv6 地址。接口 `qmapmux0.1` 起初仍 DOWN、无地址（MM 没自动应用）；`ip link set qmapmux0.1 up` + `ip addr replace <address>/<prefix> dev qmapmux0.1` 后：
+   - `ping -I qmapmux0.1 223.5.5.5`：成功，50.8 ms
+   - `ping -6 -I qmapmux0.1 2400:3200::1`：成功
+   - `curl --interface qmapmux0.1 https://www.baidu.com`：**HTTP 200** (0.25s)
+   - 没有把 WiFi 默认路由改掉；当时只加了临时主机路由测试。
+2. **切换到 Nura 推荐的 NetworkManager 方式并持久**：清理手工 bearer/路由后，按 Nura
+   `README.md`“Mobile data and SMS”：
+   `nmcli con add type gsm ifname '*' con-name mobile apn ctnet gsm.pin-flags 4`，然后
+   `nmcli con up mobile` → 成功 activated；NM 日志有 `modem IP method unsupported`，
+   IPv4 没有配置，但 IPv6 成功：
+   - `qrtr3:gsm:connected:mobile`
+   - `qmapmux0.1` IPv6 `240e:47e:34d3:5081:fc7a:85a1:ef03:63d6/64`，IPv6 default via
+     `240e:47e:34d3:5081:6c72:7a40:5587:eb9b`
+   - `curl -6 https://www.baidu.com` → **HTTP 200**；`curl -6 https://ipv6.baidu.com` → 200
+   - Nura 文档本来也写 mobile data（IPv6 only，tests congstar），与我们 NM 行为一致。
+   - NM connection 文件：`/etc/NetworkManager/system-connections/mobile.nmconnection`
+     (`id=mobile, type=gsm, apn=ctnet, pin-flags=4, ipv4/ipv6 method=auto`)
+     已持久；仓库 `build/device-files/mobile.nmconnection` 有同样内容，overlay 安装到相同路径
+     (mode 600)。
+3. 为了测 ping 装了 `iputils-ping`，为了 `curl` 装了 `curl`（两个小包，已同样只存在于
+   实机 rootfs 和文档，不在旧镜像）。
+
+当前状态：**移动数据普通上网已验证（NetworkManager 的 IPv6-only 连接生效）**；
+`mmcli` 手工 ipv4v6 bearer 甚至验证了 IPv4+IPv6。重启后 NetworkManager 是否自动
+重连（Nura 文档说会）仍待下一轮确认。电话/SMS/通话音频/休眠仍未验证。

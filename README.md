@@ -19,18 +19,20 @@
 > rootfs 的 483 文件/272 MB firmware）与 boot cmdline 缺 `androidboot.slot_suffix=_a`
 > 的问题，详见 [`docs/P2-FIRST-BOOT-DEBUG.md`](docs/P2-FIRST-BOOT-DEBUG.md)。
 > 之后通过 Wi‑Fi SSH 做了**部分硬件验收**：Wi‑Fi 连通/SSH、加速度/光线/接近等传感器
-> 实测有值、bootmac 启用后蓝牙控制器 UP、ModemManager 注册并 connected、指纹 TA
+> 实测有值、bootmac 启用后蓝牙控制器 UP、ModemManager 注册并 connected、移动数据
+> NetworkManager `mobile`(ctnet) IPv6 已 `curl -6` HTTP 200、指纹 TA
 > 加载且 fprintd 能识别、语音校准 13 文件已生成；详见
 > [`docs/P2-HARDWARE-VALIDATION.md`](docs/P2-HARDWARE-VALIDATION.md)。
 > 这些是在实机 rootfs 上后加的修复与设备专属数据；fastrpc udev、bootmac、sdx55m
 > symlink、MHI retry 已补进 build overlay，但**候选 raw/sparse 尚未重打包**，lock
-> 顶部 hashes 仍是第一次成功到 Phosh 的镜像。**普通移动数据（ctnet bearer/接口 IP）、
-> 相机拍摄、音频播放/通话音频、电话/SMS、指纹登记、休眠等仍未验证。**
+> 顶部 hashes 仍是第一次成功到 Phosh 的镜像。**相机拍摄、音频播放/通话音频、
+> 电话/SMS、指纹登记、休眠等仍未验证。**
 > 之后又在实机安装了 `phosh-full`/`phosh-phone` 与常用 GNOME 应用（终端、文件、
 > 编辑器、计算器、地图/天气、软件商店、图片/PDF/视频/音乐等）：**103 个 desktop
 > 项**、465 个新包、磁盘仍余 3.1G；详见
 > [`docs/P2-PHOSH-APPS.md`](docs/P2-PHOSH-APPS.md) 与 `config/phosh-apps.lock.json`。
-> apt 曾把 display-manager 改成 gdm3，已恢复为 greetd 并 disable/mask gdm3；重启后待验证。
+> apt 曾把 display-manager 改成 gdm3、phosh-core 的 phrog drop-in 又一度接管 greetd；
+> 已恢复 greetd 自动 Phosh（同名 `/etc/.../greetd.service.d/phrog.conf` 覆盖），并重启验证。
 
 ## 事实源与边界
 

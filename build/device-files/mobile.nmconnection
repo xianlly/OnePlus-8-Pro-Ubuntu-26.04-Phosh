@@ -1,0 +1,17 @@
+[connection]
+id=mobile
+uuid=090c616c-d0a3-485b-8619-2a94b6222edf
+type=gsm
+
+[gsm]
+apn=ctnet
+pin-flags=4
+
+[ipv4]
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=auto
+
+[proxy]

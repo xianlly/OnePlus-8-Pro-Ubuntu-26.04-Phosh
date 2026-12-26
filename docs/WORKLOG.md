@@ -554,3 +554,22 @@
 - 已把同名 override 文件入仓库 `build/device-files/greetd-phrog.conf`，overlay 安装到
   `/etc/systemd/system/greetd.service.d/phrog.conf`。app 逐个启动/拍照/音频/指纹登记/
   移动数据待继续验收。
+
+## 2026-12-26 — 移动数据 ctnet 验证（IPv6 via NetworkManager）
+
+- 重启后 ModemManager 约 1 分钟从 enabling→registered→connected。输出
+  `mmcli -m0 --create-bearer="apn=ctnet,ip-type=ipv4v6"` + `--bearer=1 --connect`
+  成功；Bearer/1 有 IPv4 10.24.33.241/30 gw .242 DNS 202.96.128.86/134.133 和 IPv6。
+  qmapmux0.1 初始 DOWN 无地址；sudo ip link up + ip addr replace 地址后：
+  ping IPv4 223.5.5.5 成功 50.8ms，ping IPv6 2400:3200::1 成功，curl --interface
+  qmapmux0.1 https://www.baidu.com 200 (0.25s)。只加了临时主机路由，默认 WiFi 未改。
+- 依 Nura README 改为 NetworkManager：nmcli con add type gsm ifname '*' con-name
+  mobile apn ctnet gsm.pin-flags 4；nmcli con up mobile → activated，qrtr3:gsm:connected:mobile。
+  NM 日志 modem IP method unsupported（IPv4 未配），IPv6 成功：
+  qmapmux0.1 240e:47e:34d3:5081:fc7a:85a1:ef03:63d6/64 + IPv6 default，curl -6
+  https://www.baidu.com 200，ipv6.baidu.com 200。Nura README 也写 mobile data IPv6 only。
+  /etc/NetworkManager/system-connections/mobile.nmconnection 已持久；
+  仓库 build/device-files/mobile.nmconnection + overlay 安装（chmod 600）。
+- 为测 ping/curl 安装 iputils-ping 3:20250605-1ubuntu1、curl 8.18.0-1ubuntu2（实机）。
+  手工 bearer 已清理；NM 会自动重建 ctnet bearer。重启后自动重连待下一轮确认。
+  已更新 docs/P2-HARDWARE-VALIDATION.md、README、p2-candidate.lock。

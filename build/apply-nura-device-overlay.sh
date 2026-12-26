@@ -56,6 +56,7 @@ cp -a "$NURA/modem/." "$ROOTFS/usr/local/share/nura/modem/"
 
 echo "== device drop-ins / udev / modprobe"
 install -Dm644 "$PMAPORTS/temp/hexagonrpcd/10-fastrpc.rules" "$ROOTFS/usr/lib/udev/rules.d/10-fastrpc.rules"
+install -Dm600 "$REPO/build/device-files/mobile.nmconnection" "$ROOTFS/etc/NetworkManager/system-connections/mobile.nmconnection"
 install -Dm644 "$DEV/81-libssc-oneplus-instantnoodlep.rules" "$ROOTFS/usr/lib/udev/rules.d/81-libssc-oneplus-instantnoodlep.rules"
 install -Dm644 "$DEV/hexagonrpcd-sdsp.conf" "$ROOTFS/usr/lib/systemd/system/hexagonrpcd-sdsp.service.d/writable-registry.conf"
 install -Dm644 "$DEV/hexagonrpcd.tmpfiles" "$ROOTFS/usr/lib/tmpfiles.d/hexagonrpcd-oneplus-instantnoodlep.conf"

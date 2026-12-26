@@ -11,6 +11,11 @@
   "additional_disk_space": "970 MB",
   "disk_after": "/dev/sda23 7.8G total, 4.7G used, 3.1G avail (61%)",
   "desktop_entries_after": 103,
+  "additional_tools_for_testing": {
+    "iputils-ping": "3:20250605-1ubuntu1",
+    "curl": "8.18.0-1ubuntu2",
+    "purpose": "mobile data ping/curl verification"
+  },
   "packages": {
     "phosh": "0.54.0-1",
     "phoc": "0.54.0-1",
