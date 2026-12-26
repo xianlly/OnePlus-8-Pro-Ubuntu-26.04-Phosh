@@ -1,9 +1,12 @@
-# P2 候选镜像（已首次启动到 Phosh，硬件验收未完成）
+# P2 候选镜像（已首次启动到 Phosh，部分硬件验收通过）
 
 日期：2026-12-26。**2026-12-26 真机首启已到达 Phosh 图形界面**（用户目视确认）；
 过程中修复了缺失 firmware 与 boot cmdline 槽位参数。详见
-[P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。硬件功能验收与最终干净
-rootfs 自动化仍未完成。下文第 7–10 轮记录保留为首次启动前的准备历史。
+[P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。之后通过 Wi‑Fi SSH 的实测、
+蓝牙 bootmac、SDX55 MHI retry、指纹 TA、传感器与语音校准见
+[P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。**下面表格 hashes 是第一次
+成功到 Phosh 的镜像，早于上述实机后加修复，尚未重打包。** 硬件功能验收仍部分未完成。
+下文第 7–10 轮记录保留为首次启动前的准备历史。
 
 ## 候选文件（本地 `.work/p1/`，不入 Git）
 

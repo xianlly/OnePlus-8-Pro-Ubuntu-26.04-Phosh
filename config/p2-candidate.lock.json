@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "first-boot-to-phosh-confirmed-hardware-validation-incomplete",
+  "status": "first-boot-to-phosh-confirmed-partial-hardware-validation-runtime-fixes-not-repackaged",
   "date": "2026-12-26",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
@@ -95,11 +95,39 @@
     "first_boot": "reached text console but greetd/phoc failed. journal: msm_dpu failed to load qcom/a650_sqe.fw; remoteproc failed postmarketos/{adsp,slpi,cdsp,venus}; dsp-firmware failed to determine Android firmware slot; greetd: greeter exited without creating a session",
     "fix": "installed Nura reference /usr/lib/firmware overlay + rebuilt 8GiB ext4 (raw 572fb907...); added androidboot.slot_suffix=_a to boot cmdline and rebuilt boot.img (60d58973...)",
     "second_boot": "user-confirmed Phosh welcome/login/graphical screen appeared; hardware features not yet tested",
-    "journal_copy": ".work/debug-boot1-journal/system.journal (first failed boot, pulled via Android root after remount)"
+    "journal_copy": ".work/debug-boot1-journal/system.journal (first failed boot, pulled via Android root after remount)",
+    "ssh_validation": {
+      "discovery": "mDNS oneplus8pro.local; DHCP IP changes each boot (seen .240/.132/.52/.226/.218); never hardcode",
+      "access": "WSL sshpass ssh mobian@<current-IP>; systemctl is-system-running = running; 0 failed units",
+      "hardware_validation_doc": "docs/P2-HARDWARE-VALIDATION.md"
+    },
+    "hardware_validation": {
+      "graphics": "Phosh UI on DRM card1/renderD128; a650 GPU firmware loaded",
+      "wifi": "wlp1s0 connected to Xiaomi Pad 5; DHCP on 192.168.7.0/24; SSH works. Google OTA endpoint stays SYN-SENT; OTA fetch disabled on live rootfs",
+      "bluetooth": "after bootmac 0.7.1: hci0 UP RUNNING, BD 02:00:F9:D2:68:95, ACL MTU 1024:7, BlueZ default controller, bootmac@bluetooth.service active, persistent across reboot; pairing untested",
+      "sensors": "after Android vendor/odm config + persist registry + backup proximity calibration: hexagonrpcd-sdsp/iio-sensor-proxy active, ssccli accelerometer ~0.94/0.39/9.81 m/s2, light 57.8 lux, proximity FAR, gyroscope/magnetometer/compass values; auto after reboot",
+      "fingerprint": "gfp9608 TA from CN backup via fingerprint-ta-install; qsee-app-loader@gfp9608 active and enabled; fprintd lists Goodix Oplus QSEE TA; no fingers enrolled; enrollment untested",
+      "voice_audio": "oneplus-voicecal wrote 13 files from Android odm acdbdata; PipeWire built-in speaker sink and stereo microphone source present; playback/capture/call audio untested",
+      "camera": "PipeWire lists five libcamera sensors (imx689/imx471/s5k3m5/gc5035/imx586); capture untested",
+      "modem": "after symlink + oneplus-mhi-retry: ModemManager active and state connected; signal 42-46; operator 46011 (China Telecom), home; bearer0 is APN IMS ipv6-only, qmapmux0.0 DOWN/unmanaged, no regular data IP. Calls/SMS/mobile data untested"
+    },
+    "runtime_fixes_installed_on_live_rootfs_after_flash": [
+      "10-fastrpc.rules -> /usr/lib/udev/rules.d (FastRPC nodes chown fastrpc)",
+      "qsee-app-loader@gfp9608.service enabled; TA /lib/firmware/gfp9608.mbn installed from backup",
+      "backup Android persist sensor registry, vendor/odm sensor config, proximity calibration installed; setup-sensors + systemd-tmpfiles run",
+      "oneplus-voicecal 13 files in /lib/firmware/oneplus-instantnoodlep/voice",
+      "vendor/bootmac-0.7.1 installed: /usr/bin/bootmac, bootmac@.service, 90-bootmac-bluetooth.rules",
+      "/lib/firmware/qcom/sdx55m -> /lib/firmware/postmarketos/qcom/sdx55m",
+      "oneplus-mhi-retry script/service installed and enabled (unbind/bind mhi-pci-generic after bootstrap)",
+      "oneplus-ota-fetch.service disabled (Google unreachable; local backup used)"
+    ],
+    "live_rootfs_modified_after_flash": true
   },
   "warnings": [
-    "First boot reached Phosh GUI on real device; only display/graphical-session reachability is confirmed. Wi-Fi/modem/audio/camera/sensors/fingerprint/sleep remain untested.",
+    "The hashes in this lock are the first-Phosh image flashed on 2026-12-26. The live rootfs was modified afterwards (fastrpc rule, bootmac, sdx55m symlink/MHI retry, fingerprint TA, sensor/voice data); the raw/zst/sparse images have NOT been regenerated and do not contain these later fixes.",
+    "Hardware validation is partial: graphics, Wi-Fi SSH, sensors, Bluetooth controller and modem registration/connected state verified. Regular mobile data (ctnet bearer/IP on qmapmux0.0), camera capture, audio playback/call audio, calls/SMS, fingerprint enrollment and suspend remain untested.",
     "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
-    "Windows NCM gadget driver failed to start (usbipd attach error state); USB networking/SSH was not available for console verification. Android b slot still boots."
+    "Device-specific proprietary inputs (fingerprint TA, Android vendor/odm sensor config, ACDB, persist calibration) came from the user's own backup and live Android b vendor/odm; they are applied on the phone, not committed to the image.",
+    "Google OTA is unreachable from the local network; oneplus-ota-fetch was disabled on the live system and the backup was used instead. Windows NCM still fails (Code 10), so validation used Wi-Fi SSH. Android b still boots."
   ]
 }

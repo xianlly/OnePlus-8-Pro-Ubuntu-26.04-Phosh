@@ -55,6 +55,7 @@ mkdir -p "$ROOTFS/usr/local/share/nura/modem"
 cp -a "$NURA/modem/." "$ROOTFS/usr/local/share/nura/modem/"
 
 echo "== device drop-ins / udev / modprobe"
+install -Dm644 "$PMAPORTS/temp/hexagonrpcd/10-fastrpc.rules" "$ROOTFS/usr/lib/udev/rules.d/10-fastrpc.rules"
 install -Dm644 "$DEV/81-libssc-oneplus-instantnoodlep.rules" "$ROOTFS/usr/lib/udev/rules.d/81-libssc-oneplus-instantnoodlep.rules"
 install -Dm644 "$DEV/hexagonrpcd-sdsp.conf" "$ROOTFS/usr/lib/systemd/system/hexagonrpcd-sdsp.service.d/writable-registry.conf"
 install -Dm644 "$DEV/hexagonrpcd.tmpfiles" "$ROOTFS/usr/lib/tmpfiles.d/hexagonrpcd-oneplus-instantnoodlep.conf"
@@ -65,6 +66,22 @@ install -Dm644 "$NURA/system/ak7375.conf" "$ROOTFS/etc/modprobe.d/ak7375.conf"
 install -Dm644 "$NURA/system/qcom-camss-pdaf.conf" "$ROOTFS/etc/modprobe.d/qcom-camss-pdaf.conf"
 install -Dm644 "$NURA/modem/sdx55-mhi-net.conf" "$ROOTFS/etc/modprobe.d/sdx55-mhi-net.conf"
 install -Dm644 "$NURA/modem/78-mm-sdx55-qrtr.rules" "$ROOTFS/etc/udev/rules.d/78-mm-sdx55-qrtr.rules"
+
+# mhi_pci_generic asks for qcom/sdx55m/* while Nura's modem bootstrap copies
+# the files to /lib/firmware/postmarketos/qcom/sdx55m. The kernel also loads
+# mhi-pci-generic from initramfs before the real rootfs is visible, so the
+# first request for sbl1.mbn fails with -2; oneplus-mhi-retry rebinds the PCI
+# device after the bootstrap has populated the files.
+install -d -m755 "$ROOTFS/usr/lib/firmware/qcom"
+ln -sfn /lib/firmware/postmarketos/qcom/sdx55m "$ROOTFS/usr/lib/firmware/qcom/sdx55m"
+install -Dm755 "$REPO/build/device-files/oneplus-mhi-retry" "$ROOTFS/usr/local/sbin/oneplus-mhi-retry"
+install -Dm644 "$REPO/build/device-files/oneplus-mhi-retry.service" "$ROOTFS/etc/systemd/system/oneplus-mhi-retry.service"
+
+echo "== bootmac (Bluetooth controller gets no MAC from the chip)"
+BOOTMAC="$REPO/vendor/bootmac-0.7.1"
+install -Dm755 "$BOOTMAC/bootmac" "$ROOTFS/usr/bin/bootmac"
+install -Dm644 "$BOOTMAC/systemd/bootmac@.service" "$ROOTFS/usr/lib/systemd/system/bootmac@.service"
+install -Dm644 "$BOOTMAC/bootmac-bluetooth.rules" "$ROOTFS/usr/lib/udev/rules.d/90-bootmac-bluetooth.rules"
 
 echo "== ALSA UCM + WirePlumber monitor rules"
 install -Dm644 "$UCM/OnePlus8Pro.conf" "$ROOTFS/usr/share/alsa/ucm2/conf.d/sm8250/OnePlus 8 Pro.conf"
@@ -186,6 +203,8 @@ link_unit multi-user.target sdx55-callaudio.service /etc/systemd/system/sdx55-ca
 link_unit sleep.target sdx55-gnss-sleep.service /etc/systemd/system/sdx55-gnss-sleep.service
 link_unit multi-user.target 81voltd.service /usr/lib/systemd/system/81voltd.service
 link_unit multi-user.target oneplus-modem-bootstrap.service /etc/systemd/system/oneplus-modem-bootstrap.service
+link_unit multi-user.target oneplus-mhi-retry.service /etc/systemd/system/oneplus-mhi-retry.service
+link_unit multi-user.target 'qsee-app-loader@gfp9608.service' /usr/lib/systemd/system/qsee-app-loader@.service
 link_unit usb-gadget.target usb-signaller.service /usr/lib/systemd/system/usb-signaller.service
 
 echo "== check compiled/runtime prerequisites (not provided by this overlay)"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Retry SDX55 MHI firmware load from root filesystem
+After=oneplus-modem-bootstrap.service local-fs.target
+Wants=oneplus-modem-bootstrap.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/oneplus-mhi-retry
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

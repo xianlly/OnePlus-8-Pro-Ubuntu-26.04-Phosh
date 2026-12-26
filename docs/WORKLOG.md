@@ -462,3 +462,50 @@
 - **第二次 boot：用户确认屏幕出现 Phosh 欢迎/登录/图形界面。** 首次真机到达 Phosh。
 - 尚未验证硬件功能；Windows NCM 驱动仍失败，无 USB SSH；新 boot journal 尚未拉取。
   详见 docs/P2-FIRST-BOOT-DEBUG.md；锁文件已更新。
+
+## 2026-12-26 后续 — Wi‑Fi SSH 与硬件验收（部分通过）
+
+- Windows 扫描 192.168.7.0/24 无 22 开放；mDNS `oneplus8pro.local` 解析到 IPv4 后
+  SSH `mobian@<IP>` 成功。手机每次重启 DHCP 会换地址（见 .240/.132/.52/.226/.218），
+  不要写死；`systemctl is-system-running`=running、0 failed units。
+- 用户告知 Google OTA 国内不可达，并指定本地备份
+  `C:\Users\xiany\Desktop\oneplus8pro-debian\backup-phone-20261210\op8p-backup`
+  （`phone-firmware.tar`、modem/persist 等）。实机 disable/stop oneplus-ota-fetch。
+- 用备份 tar 的 `odm/vendor/firmware/gfp9608.*` → fingerprint-ta-install →
+  /lib/firmware/gfp9608.mbn（7,033,563 B，sha 5467fdbe…838b；CN 本机备份，与 Nura
+  国际 OTA hash 不同）；qsee-app-loader@gfp9608 active 并 enable，重启后仍 active；
+  fprintd-list 找得到 Goodix Oplus QSEE TA，但无已登记手指。
+- 从备份 tar 解出 Android persist sensor registry（737 文件 2.9MB，含
+  stk2232_0_platform.ps.fac_cal）→ `$F/sensors/persist` + tmpfiles；发现缺
+  `10-fastrpc.rules`，安装后 /dev/fastrpc-* owner fastrpc；hexagonrpcd-sdsp 启动。
+- 切 Android b（adb 只在启动稳定后在线）以 root tar 并 pull `/vendor/etc/sensors`,
+  `/odm/etc/sensor`, `/vendor/etc/acdbdata`, `/odm/etc/acdbdata`；切回 a 后把
+  `sensors/`→`vendor/`、`sensor/`→`odm/` 布局运行 setup-sensors，生成 config
+  (100 JSON)、sns_reg.conf、socinfo、registry (801 files)。setup-sensors 最后因
+  实际 persist 缺 proximity calibration 退出 1；从备份 tar 取出 cal 406B 补入
+  `$F/sensors/persist/registry/`，执行 tmpfiles 重建 /var/lib/hexagonrpcd/sensors-registry，
+  重启 hex/iio。oneplus-voicecal 用 odm acdbdata 写出 13 文件到
+  /lib/firmware/oneplus-instantnoodlep/voice/。重启后 hexagonrpcd-sdsp、iio-sensor-proxy active。
+- ssccli 实测 accelerometer（~0.94/0.39/9.81 m/s²）、light 57.8 lux、proximity FAR、
+  gyroscope、magnetometer、compass 均有值。monitor-sensor 在 SSH 无 seat D-Bus
+  被 polkit 拒，不是驱动问题。
+- SDX55：bootstrap 从 modem_a 复制固件到 /lib/firmware/postmarketos/qcom/sdx55m，但
+  initramfs 早加载 mhi-pci-generic 时请求 qcom/sdx55m（且真实 rootfs 未可见）→ -2。
+  加 `/lib/firmware/qcom/sdx55m -> /lib/firmware/postmarketos/qcom/sdx55m`；加
+  `oneplus-mhi-retry.service`（After oneplus-modem-bootstrap，unbind/bind mhi-pci-generic）。
+  重启后自动 Sahara 成功 → Mission Mode → sdx55-sim load mhi_net:0 →
+  /run/sdx55-net-ready → ModemManager active；mmcli state connected、signal 42–46、
+  operator 46011 (China Telecom)/home。**bearer0 目前 APN IMS、ipv6-only，
+  qmapmux0.0 DOWN/unmanaged，普通移动数据/通话/SMS 未验证。**
+- 蓝牙：hci0 原为 DOWN RAW、BD 仅 00:00:00:00:5A:AD、ACL MTU 0:0、BlueZ 无 controller。
+  安装 vendor/bootmac-0.7.1（上游 v0.7.1，归档 SHA-256 679779ef…f27；SOURCE.md）
+  的 bootmac、bootmac@.service、90-bootmac-bluetooth.rules 后：hci0 UP RUNNING、
+  BD 02:00:F9:D2:68:95、ACL MTU 1024:7、btmgmt 1 controller、bluetoothctl default；
+  重启后 bootmac@bluetooth active、hci0 自动 UP。配对/扫描未验证。
+- **仓库改动（本轮）**：apply-nura-device-overlay.sh 增 10-fastrpc.rules、bootmac
+  (vendor/bootmac-0.7.1)、sdx55m symlink、oneplus-mhi-retry (build/device-files)
+  及 qsee-app-loader@gfp9608 enable；新增 docs/P2-HARDWARE-VALIDATION.md；README/
+  P2-CANDIDATE/lock/WORKLOG 更新为部分硬件验收通过。
+- **注意**：上述实机 runtime 修复/专有数据（TA, vendor sensor config, ACDB, registry）
+  尚未镜像回 `.work/p1` 的 raw/zst/sparse；lock 顶部 hash 仍是首启 Phosh 的镜像。
+  下次需在 chroot 应用新 overlay 并重新打包/算 hash；设备专属数据需从本机备份导入。

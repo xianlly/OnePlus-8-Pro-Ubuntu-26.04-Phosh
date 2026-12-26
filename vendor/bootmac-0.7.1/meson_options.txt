@@ -1,0 +1,2 @@
+option('systemd_units', type: 'boolean', value: 'false',
+    description: 'Install systemd units even if systemd is not found')

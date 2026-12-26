@@ -18,8 +18,14 @@
 > fprintd/指纹栈。首次真机启动中发现并修复了**缺失 firmware**（补入 Nura 参考
 > rootfs 的 483 文件/272 MB firmware）与 boot cmdline 缺 `androidboot.slot_suffix=_a`
 > 的问题，详见 [`docs/P2-FIRST-BOOT-DEBUG.md`](docs/P2-FIRST-BOOT-DEBUG.md)。
-> **GUI 可达已确认；Wi-Fi/蓝牙/移动网络/通话/GNSS/传感器/相机/音频/指纹/休眠等
-> 硬件功能验收未完成。** 下文凡是“待验证”的项目都还没宣称成功。
+> 之后通过 Wi‑Fi SSH 做了**部分硬件验收**：Wi‑Fi 连通/SSH、加速度/光线/接近等传感器
+> 实测有值、bootmac 启用后蓝牙控制器 UP、ModemManager 注册并 connected、指纹 TA
+> 加载且 fprintd 能识别、语音校准 13 文件已生成；详见
+> [`docs/P2-HARDWARE-VALIDATION.md`](docs/P2-HARDWARE-VALIDATION.md)。
+> 这些是在实机 rootfs 上后加的修复与设备专属数据；fastrpc udev、bootmac、sdx55m
+> symlink、MHI retry 已补进 build overlay，但**候选 raw/sparse 尚未重打包**，lock
+> 顶部 hashes 仍是第一次成功到 Phosh 的镜像。**普通移动数据（ctnet bearer/接口 IP）、
+> 相机拍摄、音频播放/通话音频、电话/SMS、指纹登记、休眠等仍未验证。**
 
 ## 事实源与边界
 

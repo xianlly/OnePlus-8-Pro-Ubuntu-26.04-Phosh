@@ -1,0 +1,13 @@
+#!/bin/sh
+# Retry SDX55 MHI firmware loading after the rootfs and bootstrap are ready.
+# The initramfs loads mhi-pci-generic before the SDX55 firmware copied from
+# modem_a is visible; the first probe fails with -2. Rebind the PCI device once
+# oneplus-modem-bootstrap has put the firmware under /lib/firmware.
+set -u
+DEV=0002:01:00.0
+DRV=/sys/bus/pci/drivers/mhi-pci-generic
+[ -e "$DRV/$DEV" ] || exit 0
+echo "$DEV" > "$DRV/unbind" 2>/dev/null || true
+sleep 1
+echo "$DEV" > "$DRV/bind" || exit 1
+exit 0
