@@ -656,3 +656,27 @@
   增 `camera-spa`（在 libcamera 后），新 build_camera_spa 只 configure/ninja/install
   单个插件并断言 ldd→libcamera.so.0.8。docs/P2-CAMERA-TUNING.md、验收文档、
   README、p2-candidate.lock camera 字段更新。仍待 clean rootfs 重打包。
+
+## 2026-12-26 — 音频：扬声器通过 + 麦克风削波增益修复（74）
+
+- PipeWire/WirePlumber/pipewire-pulse active；sink Speaker playback vol .61，source
+  Stereo Microphones vol 1.0，ALSA card OnePlus 8 Pro，UCM HiFi/DisplayPort present。
+  `pw-play` 440Hz 2s 通过默认 sink → 用户确认听到。
+- `pw-record --rate=48000` 录静默：RMS 15544/16900（双声道），峰值 32768，60.5%
+  能量 100–500Hz、16/42Hz。用户听回放：“全是高频噪音，只能分辨说话顿挫” → 削波。
+  wpctl source 0.5 令 RMS→1490 但峰值仍 4096（ADC 已削波），不足以修复。
+- 用 amixer numid 5/6 逐级调 VA_DEC0/1 Volume：108(24dB)→96(12dB) 仍破音
+  →84(0dB) 清楚很多仍破音→78(-6dB) 好很多仍 13 个满幅样本→74(-10dB)
+  用户回放确认清楚无明显破音可接受（录音 RMS ~4130@78→1366@74，静音~300）。
+  最终 74。
+- 手机 `/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf` 108→74（两行）；仓库
+  build/apply-nura-device-overlay.sh 安装 UCM 后加同 sed 持久化。
+  随后 reboot：DHCP 新 IP 192.168.7.140（mDNS 解析到）；up 3 min 后重新打开 capture
+  触发 UCM，amixer cget numid 5/6 精确 values=74、source volume 1.0、sink .61，
+  UCM 文件仍 74；/proc/cmdline androidboot.slot_suffix=_a，greetd/qbootctl active。
+- 研究 Nura 通话校准：sdx55-callaudio 在通话时开 CS-Voice hostless PCM、注册
+  q6cvp 0x1000bff1/2 topologies、发 voice/{hs,spk}-{gsm,wcdma,lte}-{wb,nb}.bin
+  校准（13 files from ACDB）；普通录音 hw:0,2 走 VA_CODEC_DMA_TX_0/MultiMedia3，
+  不经过 q6cvp，不能直接套用。通话音频 (VoLTE/EC) 还未测试。
+- 新增 docs/P2-AUDIO-MIC-GAIN.md；README、p2-candidate.lock voice_audio/warning、
+  验收文档已更新。旧 candidate 镜像尚未重打包。

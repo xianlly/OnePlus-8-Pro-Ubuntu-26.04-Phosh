@@ -245,3 +245,27 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
 - 修复与源码已入仓库：`config/userland-sources.lock.json` 增 PipeWire 1.6.12
   source archive，`build/fetch-userland-sources.sh` 与 `build/build-userland.sh
   (camera-spa)` 已有步骤；旧候选镜像尚未重打包。
+
+## 音频验收：扬声器通过、麦克风增益修复（2026-12-26）
+
+- **扬声器输出通过**：`pw-play` 默认 Speaker playback 播 2 秒 440Hz，用户确认听到。
+  PipeWire/WirePlumber/pipewire-pulse active，UCM Speaker 与 16-bit 规则生效。
+- **麦克风录音**最初在 Nura UCM 默认 `VA_DEC0/1 Volume = 108 (24dB)` 时严重削波：
+  静默 RMS ~15544–16900、峰值 32768，用户听回放称“人声全是高频噪音，只剩说话顿挫”。
+  软件输入音量降到 0.5 只能压 RMS（~1490），ADC 已削波救不回。
+- 逐级下调硬件 `VA_DEC0/1 Volume`（amixer numid 5/6），每步录音回放给用户听：
+  96 (12dB) 仍破音 → 84 (0dB) 清楚很多但仍破音 → 78 (-6dB) 好很多但 13 个满幅样本
+  → **74 (-10dB) 用户确认“人声清楚，没有明显破音，可以接受”**。
+  静音段 RMS ~300，录音 RMS ~1366，仅 2 个满幅样本（首尾瞬态）。
+- 最终：`VA_DEC0/1 Volume = 74`，在手机
+  `/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf` 已改，并由
+  `build/apply-nura-device-overlay.sh` 的 sed 持久化；其他 UCM 路由/音量不变。
+  PipeWire source volume 保持 1.0。
+- Nura 通话校准的 13 个文件（`/lib/firmware/oneplus-instantnoodlep/voice/`）属于
+  `CS-Voice` + q6cvp 的 ADSP vocproc 链路，由 `sdx55-callaudio` 在通话时使用；
+  普通录音 `hw:0,2` 不经过 q6cvp，**不能**直接用这些校准解决普通录音噪声。
+  正常录音的解决方法是上面的硬件增益/避免 ADC 削波。通话音频仍待测。
+- **重启后已验证**（新 DHCP IP 192.168.7.140）：重新打开 capture 触发 UCM 后
+  `amixer cget numid=5/6` 为 `values=74`，UCM 文件仍 74；`/proc/cmdline` 的
+  `androidboot.slot_suffix=_a` 确认仍在 Linux slot a，greetd/qbootctl active。
+- 详见 [P2-AUDIO-MIC-GAIN.md](P2-AUDIO-MIC-GAIN.md)。

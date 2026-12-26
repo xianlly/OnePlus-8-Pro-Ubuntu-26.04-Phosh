@@ -94,6 +94,13 @@ echo "== ALSA UCM + WirePlumber monitor rules"
 install -Dm644 "$UCM/OnePlus8Pro.conf" "$ROOTFS/usr/share/alsa/ucm2/conf.d/sm8250/OnePlus 8 Pro.conf"
 install -Dm644 "$UCM/HiFi.conf" "$ROOTFS/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf"
 install -Dm644 "$UCM/DisplayPort.conf" "$ROOTFS/usr/share/alsa/ucm2/OnePlus8Pro/DisplayPort.conf"
+# On the IN2020 test unit the Nura default VA_DEC0/1 Volume 108 (24 dB) clipped
+# ordinary microphone capture into broadband noise on speech. User listening at
+# 96, 84, 78 and 74 chose 74 (-10 dB) as clear with no audible distortion.
+# Keep the rest of the UCM routes/gains from Nura unchanged.
+sed -i -e "s/VA_DEC0 Volume' 108/VA_DEC0 Volume' 74/" \
+       -e "s/VA_DEC1 Volume' 108/VA_DEC1 Volume' 74/" \
+       "$ROOTFS/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf"
 install -Dm644 "$NURA/system/60-oneplus-instantnoodlep-cameras.conf" "$ROOTFS/etc/wireplumber/wireplumber.conf.d/60-oneplus-instantnoodlep-cameras.conf"
 install -Dm644 "$NURA/system/61-oneplus-instantnoodlep-speaker-s16.conf" "$ROOTFS/etc/wireplumber/wireplumber.conf.d/61-oneplus-instantnoodlep-speaker-s16.conf"
 

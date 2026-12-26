@@ -28,8 +28,10 @@
 > symlink、MHI retry 已补进 build overlay，但**候选 raw/sparse 尚未重打包**，lock
 > 顶部 hashes 仍是第一次成功到 Phosh 的镜像。**相机已实拍通过，并修复了
 > Ubuntu PipeWire 插件链接旧 libcamera 0.7 导致 Nura 0.8 tuning 不生效的问题**
-> （见 [`docs/P2-CAMERA-TUNING.md`](docs/P2-CAMERA-TUNING.md)）；
-> **音频播放/通话音频、电话/SMS、指纹登记、休眠等仍未验证。**
+> （见 [`docs/P2-CAMERA-TUNING.md`](docs/P2-CAMERA-TUNING.md)）。**扬声器输出已通过
+> 440Hz 音测试；普通录音出现削波，UCM 的 VA_DEC0/1 增益由 Nura 默认 108 改为 74
+> 后用户听回放确认清晰无破音**（见 [`docs/P2-AUDIO-MIC-GAIN.md`](docs/P2-AUDIO-MIC-GAIN.md)）。
+> **通话音频、电话/SMS、指纹登记、休眠等仍未验证。**
 > 之后又在实机安装了 `phosh-full`/`phosh-phone` 与常用 GNOME 应用（终端、文件、
 > 编辑器、计算器、地图/天气、软件商店、图片/PDF/视频/音乐等）：**103 个 desktop
 > 项**、465 个新包、磁盘仍余 3.1G；详见
