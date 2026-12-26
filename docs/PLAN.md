@@ -3,7 +3,9 @@
 状态：**P0 已完成（本地检查通过）；P1 的基线可行性对比已完成并选定主基线
 Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选。**
 详细结果见 [P1-RESULTS.md](P1-RESULTS.md)、[P1-COMPILE-PROBE.md](P1-COMPILE-PROBE.md)
-和 [BASE-DECISION.md](BASE-DECISION.md)；尚无内核或可启动镜像。
+和 [BASE-DECISION.md](BASE-DECISION.md)。全部 Nura 用户态 fork 与内核 7.2.0 +
+232 补丁已编译成功（[P1-KERNEL-BUILD.md](P1-KERNEL-BUILD.md)）；尚无 boot 镜像或
+可启动镜像。
 所有阶段以可核对的产物和检查为准，不以“写好了脚本”算通过。
 
 ## 原则
@@ -54,8 +56,11 @@ Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选。**
 **实际结果**：两边 rootfs、libssc 0.4.4 + iio 3.9、libqmi 1.39.1 + ModemManager
 1.25.95 都编过；两边 stock libqmi 都不够。基于 Phosh 0.54 等基础包更新、更接近
 Nura 源码年代，选定 **Ubuntu resolute 为主基线**，Debian 保留为备选。原始证据和
-适配点（python3-dev、udev.pc 别名、udevdir、xsltproc、libqmi）均已记录。libcamera
-0.8.0、libfprint fork、hexagonrpcd、81voltd 和内核工具链仍待 P1 的后续验证。
+适配点（python3-dev、udev.pc 别名、udevdir、xsltproc、libqmi）均已记录。
+libcamera 0.8.0、libfprint fork、hexagonrpcd、81voltd、qsee-supplicant、
+usb-signaller、NetworkManager 等全部用户态 fork 已编过；内核 7.2.0 + 232 补丁也
+已交叉编译成功（614 个模块）。仍待：modules_install/内核包、boot.img/dtbo、
+完整 rootfs 组装、真机启动。
 
 ## P2 — 最小可启动镜像
 

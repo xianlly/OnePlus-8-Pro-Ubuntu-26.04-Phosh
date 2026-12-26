@@ -8,8 +8,9 @@
 > **当前状态：P1 完成关键可行性检查，主基线已选定为 Ubuntu 26.04.1 LTS
 > (`resolute`)，Debian 13.8 保留为已验证备选。** 两候选的 upstream Phosh rootfs、
 > libssc + iio-sensor-proxy、libqmi + ModemManager 都已在本地 arm64 chroot 编译通过。
-> **尚未构建内核或 boot 镜像，还不是可启动镜像。** 下文凡是“待验证”的项目
-> 都还没宣称成功。
+> **全部 Nura 用户态 fork 与内核 7.2.0 + 232 补丁也已编译成功**（`Image` 45 MB、
+> 614 个模块）。**尚未组装最终 rootfs、生成 boot.img/dtbo，也还不是可启动镜像。**
+> 下文凡是“待验证”的项目都还没宣称成功。
 
 ## 事实源与边界
 
@@ -62,7 +63,11 @@ chroot 编译/安装成功，见 [`docs/P1-COMPILE-PROBE.md`](docs/P1-COMPILE-PR
 以及 **NetworkManager 1.58.0 + 3 补丁**（910/910 targets，WWAN/Wi-Fi 休眠
 连接保持），见 [`docs/P1-EXTRA-PROBES.md`](docs/P1-EXTRA-PROBES.md)。
 至此 Nura 的全部用户态 fork 都已在 Ubuntu 主基线上编译通过。这些仍只是源码
-构建，不是硬件验证；内核、镜像组装、启动测试与 GitHub Actions 实际运行未完成。
+构建，不是硬件验证。**内核 7.2.0 + 232 Nura 补丁也已在 WSL x86_64 上以
+clang 19/lld 交叉编译成功**（`Image` 45 MB、`vmlinuz.efi` 15 MB、目标 DTB、
+614 个 `.ko`；见 [`docs/P1-KERNEL-BUILD.md`](docs/P1-KERNEL-BUILD.md)）。
+尚未做 modules_install/内核包、boot.img/dtbo、最终 rootfs 组装、真机启动，
+以及 GitHub Actions 实际运行。
 
 ## 构建架构
 

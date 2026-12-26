@@ -225,3 +225,25 @@
   **910/910**；meson install 成功。NetworkManager 4.63 MB、nmcli/libnm 已安装。
 - 未启动服务/未测真实网络与休眠行为。**Ubuntu 主基线所有 Nura 用户态 fork 已有
   一次成功的源码编译记录**；下一步是内核 7.2.0 + 232 补丁、boot 镜像和最终组装。
+
+## 2026-12-26 — P1 内核构建：7.2.0_git20261010 + 232 补丁
+
+- 验证 `linux-sm8250-7.2.0_git20261010.tar.gz` 和 Nura config 的 SHA-512 都与
+  APKBUILD 一致。按 APKBUILD source 顺序把 232 个内核补丁应用到 WSL ext4 源码树：
+  **232/232 clean**；patch 顺序清单 SHA-256 `73219cce…d8fb6`。
+- 主机：WSL Debian 13 x86_64、clang 19.1.7、ld.lld、llvm-*、aarch64-linux-gnu-gcc、
+  pahole 1.30 等；apt 用清华源。源码/config 在
+  `/home/xiany/oneplus-debian-phosh-work/kernel/`（不入 Git）。
+- Nura 用 Alpine clang 23.1.3；本机 clang 19 不同，所以跑了
+  `make ARCH=arm64 LLVM=1 olddefconfig`。按解析后的 config 比较：13 个 OnePlus
+  关键驱动符号（regulator、IMX471/586/689、GC5035、LC898128/217XC、AMS678UW01
+  panel、QSEECOM、Q6VOICE、MHI_BUS_SATELLITE、GOODIX_FP_SPI）全部保留；只真正
+  丢失编译器能力/Rust 可用性符号及 ARM64_LSUI（clang 19 不支持）。最终 config
+  SHA-256 `e96d210c…ebe86`，kernelrelease 7.2.0。
+- **交叉编译成功**：`make ARCH=arm64 LLVM=1 -j8 KBUILD_BUILD_VERSION=114-postmarketos-qcom-sm8250
+  KBUILD_BUILD_USER=pmos KBUILD_BUILD_HOST=postmarketos`，00:09:08Z→00:38:02Z，
+  **28m54s**。`BUILD_OK` 标记在日志；`Image` 45 MB、`vmlinuz.efi` 15 MB、
+  `vmlinuz` 15 MB、目标 DTB 146 KB、**614 个 `.ko`**。
+- 脚本尾声一次 exit 1 是 `find | head` 的 SIGPIPE，不是编译失败。boot.img/dtbo、
+  modules_install、内核 deb、rootfs 组装和真机测试都还没做。证据：
+  `docs/P1-KERNEL-BUILD.md`。
