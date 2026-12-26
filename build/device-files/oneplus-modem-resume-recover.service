@@ -8,6 +8,7 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/bin/true
 ExecStop=/usr/local/bin/oneplus-modem-resume-recover
+TimeoutStopSec=600
 
 [Install]
 WantedBy=sleep.target

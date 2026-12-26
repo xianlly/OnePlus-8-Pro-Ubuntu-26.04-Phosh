@@ -1,0 +1,9 @@
+[Unit]
+Description=Wait for modem registration then bring up the mobile data connection
+After=NetworkManager.service ModemManager.service
+Wants=NetworkManager.service ModemManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/oneplus-mobile-connect
+TimeoutStartSec=600

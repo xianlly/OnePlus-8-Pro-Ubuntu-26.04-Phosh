@@ -574,7 +574,7 @@
   手工 bearer 已清理；NM 会自动重建 ctnet bearer。重启后自动重连待下一轮确认。
   已更新 docs/P2-HARDWARE-VALIDATION.md、README、p2-candidate.lock。
 
-## 2026-12-26 — mobile 重启自动重连竞态（待修）
+## 2026-12-26 — mobile 重启自动重连竞态（当时待修；后续已修，见本日志末尾）
 
 - 重启后 mDNS 得 192.168.7.246；MHI retry→modem 约 1min connected。NM mobile 自动
   activating→activated，qmapmux0.1 IPv6，curl -6 baidu 200；但约 20 秒后 NM 报
@@ -586,6 +586,7 @@
 - 结论：数据通路正常，**fresh-boot 自动重连有启动竞态**；下一轮可做功延迟/重试 service
   或 81voltd/ModemManager/NM 时序调整。文档/lock/README 已如实记录，不能宣称
   “重启后自动持久”。继续验收（camera/audio/calls/SMS/fingerprint/suspend）仍待做。
+- 后续（2026-12-26）修复完成，见文末 “移动数据开机自动重连竞态修复” 记录。
 
 ## 2026-12-26 — 设置图标缺失（XDG_CURRENT_DESKTOP）与 a 槽回退（qbootctl）
 
@@ -746,3 +747,31 @@
   蓝牙音频等未测。
 - 新增 docs/P2-SLEEP-GNSS-BT.md；更新 lock suspend_resume/gnss/bluetooth/warning、
   README、P2-HARDWARE-VALIDATION、FEATURE-MATRIX N02/N03/C04/P01、WORKLOG。
+
+## 2026-12-26 — 移动数据开机自动重连竞态修复（autoconnect=false + timer/helper）
+
+- 复查 13:24 开机日志：NM 在 13:25:49（modem enabling）自动开始 mobile；13:26:00
+  成功；13:26:26 `mmgdsi-card-event` 掉线；随后快速重试被 pdn-throttled；
+  13:31:28 NM 才自动成功 → 开机约有 6 分钟无数据，不是永久坏。
+- 修复：`mobile.nmconnection` 加 `autoconnect=false`（手机 nmcli modify 并读回 no）；
+  新增 `oneplus-mobile-connect{,.service,.timer}`：OnBootSec=30s，service
+  TimeoutStartSec=600；helper 等 mmcli state registered|connected 最多 240s、等 5s、
+  若 mobile inactive 则 `nmcli connection up mobile`；之后观察 20s 仍 active 才算
+  stable，掉线则重新等 registered 再试，最多 12 次（每轮 sleep5）。overlay 安装并
+  link 到 timers.target。
+- resume：`oneplus-modem-resume-recover` 改成重启 MM 后等最多 60s 确认 modem
+  （超时也继续），再调 `oneplus-mobile-connect`；service 加 TimeoutStopSec=600。
+- 开机测试：14:03:26 timer 起 service → 14:04:39 attempt1 激活 → 14:05:00 helper
+  判 connection not stable (attempt1) → 14:05:10 attempt2 → 14:05:11 active →
+  14:05:31 mobile up and stable。qmapmux0.1 10.24.52.64/25 + IPv6，IPv4/IPv6 ping OK。
+  从 timer 起到稳定约2.5min（之前约6min）。
+- 第一次 resume 测试（14:06）：旧 hook 重启 MM 后只等 15s，14:06:36 报 missing 退出，
+  但 14:06:42 mmcli 已是 registered → 没拉起 mobile。修 wait60+always call helper。
+- 第二次 resume：14:07:35 suspend →14:07:42 no modem→restart MM→14:07:48 recreated→
+  14:07:53 mobile-connect attempt1→14:07:54 active→14:08:14 mobile up and stable；
+  qmapmux0.1 10.7.186.111/27 + IPv6，ping OK。
+- 新增 docs/P2-MOBILE-AUTOCONNECT.md；更新 lock `modem`、新增
+  `mobile_autoconnect`、warnings/runtime_fixes；README、FEATURE-MATRIX C01、
+  P2-HARDWARE-VALIDATION、P2-SLEEP-GNSS-BT、P2-CALL-SMS 引用、WORKLOG 更新。
+  限制：workaround 非根因修复；首次连接可能掉线靠 retry；12 次失败会无数据；
+  未做多次冷启动统计。

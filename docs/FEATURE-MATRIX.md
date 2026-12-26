@@ -45,7 +45,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | 部分通过：手工 `nmcli con up mobile` 可 IPv4+IPv6 curl；重启自动重连竞态未修复 |
+| C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | 通过（2026-12-26）：autoconnect=false + oneplus-mobile-connect.timer 等待注册并做 20s 稳定性验证重试；IPv4+IPv6 ping；resume 共用 helper |
 | C02 | SMS | README：工作，含 IMS SMS | 发送 SMS 成功并收到 | 通过（2026-12-26，Chatty 用户确认） |
 | C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 出站通话通过（2026-12-26；sdx55-callaudio 加载 hs-lte-wb.bin；呼入/免提未单独验证） |
 | C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 部分通过：20s NMEA 162 行、12 卫星；无 fix（室内），gpsd 未测；已修普通用户读取权限 |

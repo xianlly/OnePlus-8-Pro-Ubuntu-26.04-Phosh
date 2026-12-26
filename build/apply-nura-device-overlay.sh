@@ -57,6 +57,12 @@ cp -a "$NURA/modem/." "$ROOTFS/usr/local/share/nura/modem/"
 echo "== device drop-ins / udev / modprobe"
 install -Dm644 "$PMAPORTS/temp/hexagonrpcd/10-fastrpc.rules" "$ROOTFS/usr/lib/udev/rules.d/10-fastrpc.rules"
 install -Dm600 "$REPO/build/device-files/mobile.nmconnection" "$ROOTFS/etc/NetworkManager/system-connections/mobile.nmconnection"
+install -Dm755 "$REPO/build/device-files/oneplus-mobile-connect" \
+    "$ROOTFS/usr/local/bin/oneplus-mobile-connect"
+install -Dm644 "$REPO/build/device-files/oneplus-mobile-connect.service" \
+    "$ROOTFS/etc/systemd/system/oneplus-mobile-connect.service"
+install -Dm644 "$REPO/build/device-files/oneplus-mobile-connect.timer" \
+    "$ROOTFS/etc/systemd/system/oneplus-mobile-connect.timer"
 install -Dm644 "$DEV/81-libssc-oneplus-instantnoodlep.rules" "$ROOTFS/usr/lib/udev/rules.d/81-libssc-oneplus-instantnoodlep.rules"
 install -Dm644 "$DEV/hexagonrpcd-sdsp.conf" "$ROOTFS/usr/lib/systemd/system/hexagonrpcd-sdsp.service.d/writable-registry.conf"
 install -Dm644 "$DEV/hexagonrpcd.tmpfiles" "$ROOTFS/usr/lib/tmpfiles.d/hexagonrpcd-oneplus-instantnoodlep.conf"
@@ -229,6 +235,7 @@ link_unit multi-user.target sdx55-sim.service /etc/systemd/system/sdx55-sim.serv
 link_unit multi-user.target sdx55-callaudio.service /etc/systemd/system/sdx55-callaudio.service
 link_unit sleep.target sdx55-gnss-sleep.service /etc/systemd/system/sdx55-gnss-sleep.service
 link_unit sleep.target oneplus-modem-resume-recover.service /etc/systemd/system/oneplus-modem-resume-recover.service
+link_unit timers.target oneplus-mobile-connect.timer /etc/systemd/system/oneplus-mobile-connect.timer
 link_unit multi-user.target 81voltd.service /usr/lib/systemd/system/81voltd.service
 link_unit multi-user.target oneplus-modem-bootstrap.service /etc/systemd/system/oneplus-modem-bootstrap.service
 link_unit multi-user.target oneplus-mhi-retry.service /etc/systemd/system/oneplus-mhi-retry.service

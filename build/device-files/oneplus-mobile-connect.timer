@@ -1,0 +1,11 @@
+[Unit]
+Description=Bring up mobile data once after boot (modem registration wait)
+After=NetworkManager.service ModemManager.service
+
+[Timer]
+OnBootSec=30s
+AccuracySec=2s
+Unit=oneplus-mobile-connect.service
+
+[Install]
+WantedBy=timers.target

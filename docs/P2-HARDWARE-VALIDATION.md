@@ -117,7 +117,8 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
   仍 wlan）。所以“ModemManager 已 connected/已注册”成立，“普通移动数据上网可用”**未成立/未验证**；
   当时 `SMS`、电话、VoLTE/通话音频也未测试；后续这些已实测通过，见文末
   “电话 / SMS 验收”。需要正确 APN（如 `ctnet`）的 bearer 和 NetworkManager/qmapmux
-  接口接管的问题后来也已单独验证（但开机自动连接竞态仍在）。
+接口接管的问题后来也已单独验证。开机自动连接竞态随后在 2026-12-26 修复
+（`autoconnect=false` + timer/helper，见 [P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)）。
 
 ## 目前已写入仓库的自动化修复
 
@@ -171,14 +172,16 @@ chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock �
 在系统稳定后还拿到双栈（IPv4 `10.2.160.200/28` gw `10.2.160.201` + IPv6），
 `curl -4` 也 200。手工 ctnet ipv4v6 bearer 同样 IPv4+IPv6。
 
-**重启自动重连有启动竞态（未完全解决）**：一次完整重启后，NetworkManager 的 `mobile`
+**重启自动重连有启动竞态（2026-12-26 后续已修复，见
+[P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)；下面为原现象）**：一次完整重启后，NetworkManager 的 `mobile`
 曾自动 activating → activated，IPv6 curl 200；约 20 秒后 `qmapmux0.0` 接口被重建，
 旧 ifindex 6 消失，NM l3cfg 报 `No such device` → `modem-no-carrier` 失败；NM 立即
 反复重连，被 ModemManager/carrier 以 `pdn-ipv4-call-throttled`/`pdn-ipv6-call-throttled`
 限流，最终 disconnected。等系统稳定后 `nmcli con up mobile` 立刻恢复（且双栈）。
 这说明数据通路没问题，但**开机自启 NetworkManager 连接与 modem/81voltd 启用时序冲突**；
 Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并重试）。
-下一轮可研究延迟重试 service/网络配置或检查 81voltd/ModemManager 启动时序。
+后来已实现：`autoconnect=false` + `oneplus-mobile-connect.timer` 等 modem
+registered 后 `nmcli con up mobile`，做 20s 稳定性验证并重试（见下节）。
 后续电话/SMS/通话音频均已实测通过；休眠已通过（resume 后 ModemManager 丢失 modem
 已由 `oneplus-modem-resume-recover.service` workaround 自动重启恢复，见
 [P2-SLEEP-GNSS-BT.md](P2-SLEEP-GNSS-BT.md) 与 [P2-CALL-SMS.md](P2-CALL-SMS.md)）。
@@ -335,3 +338,27 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   (`74:E1:47:AB:57:6C`) 配对成功（Paired/Trusted yes），
   `bluetoothctl connect` → Connection successful、Connected yes。蓝牙音频等未测。
 - 完整记录见 [P2-SLEEP-GNSS-BT.md](P2-SLEEP-GNSS-BT.md)。
+
+## 移动数据开机自动重连竞态（2026-12-26 已修复）
+
+- 原现象：`mobile` 的 NM autoconnect 在 modem enabling 阶段抢跑，13:26:00 成功后
+  13:26:26 `mmgdsi-card-event` 掉线，并快速重试触发 `pdn-ipv4/ipv6-call-throttled`；
+  直到约 13:31:28（boot 后约 6 分钟）NM 才自动重连成功。数据通路本身正常。
+- 修复：`build/device-files/mobile.nmconnection` 加 `autoconnect=false`；
+  `oneplus-mobile-connect.timer` 在 `OnBootSec=30s` 调一次性
+  `oneplus-mobile-connect.service`（TimeoutStartSec=600）。helper 等 mmcli
+  `state: registered|connected`（最多 240s），等 5s，若 mobile 未 active 则
+  `nmcli connection up mobile`，**再观察 20s 仍 active 才成功**；掉线则重新等
+  registered 后重试，最多 12 次。resume 时 `oneplus-modem-resume-recover` 重启 MM 后
+  等最多 60s 确认 modem，并始终调用同一 helper；resume service TimeoutStopSec=600。
+- 开机实测：14:03:26 timer 启动 service → 14:04:39 attempt1 成功 → 14:05:00 检测到
+  `connection not stable (attempt 1)` → 14:05:10 attempt2 → 14:05:11 激活 →
+  **14:05:31 `mobile up and stable`**。qmapmux0.1 10.24.52.64/25 + IPv6，IPv4/IPv6
+  ping 通。由 timer 开始到稳定约 2.5 分钟（原 ~6 分钟）。
+- resume 实测：14:07:35 suspend → 14:07:42 no modem → 重启 MM → 14:07:48 modem
+  recreated → 14:07:53 mobile-connect 尝试 → 14:07:54 激活 →
+  **14:08:14 `mobile up and stable`**（qmapmux0.1 10.7.186.111/27 + IPv6，ping 通）。
+- 限制：这是等待/重试 + 关闭 autoconnect 的 workaround（非 QMI/NM 根因修复）；
+  首次尝试后掉线仍会发生，靠 20s 验证+重试收敛；12 次都失败时无移动数据；
+  只做了一轮开机+resume 验证，尚未统计多次冷启动成功率。详见
+  [P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)。

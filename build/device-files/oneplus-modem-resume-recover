@@ -6,21 +6,28 @@
 
 log() { echo "oneplus-modem-resume-recover: $*"; }
 sleep 5
-if mmcli -L 2>/dev/null | grep -q '/Modem/'; then
-    log "modem present after resume"
-    exit 0
-fi
-log "no modem after resume; restarting ModemManager"
-systemctl restart ModemManager.service || log "restart request failed"
+if ! mmcli -L 2>/dev/null | grep -q '/Modem/'; then
+    log "no modem after resume; restarting ModemManager"
+    systemctl restart ModemManager.service || log "restart request failed"
 
-i=0
-while [ "$i" -lt 15 ]; do
-    sleep 1
-    if mmcli -L 2>/dev/null | grep -q '/Modem/'; then
-        log "modem recreated after ModemManager restart"
-        exit 0
+    i=0
+    while [ "$i" -lt 60 ]; do
+        sleep 1
+        if mmcli -L 2>/dev/null | grep -q '/Modem/'; then
+            log "modem recreated after ModemManager restart"
+            break
+        fi
+        i=$((i + 1))
+    done
+    if [ "$i" -ge 60 ]; then
+        log "modem not listed yet 60s after restart; mobile-connect will wait for registration"
     fi
-    i=$((i + 1))
-done
-log "modem still missing after ModemManager restart"
-exit 0
+fi
+
+# mobile.nmconnection has autoconnect=false (to avoid the boot-time race), so
+# bring it up explicitly. This is a no-op if the connection is already active.
+if /usr/local/bin/oneplus-mobile-connect; then
+    log "mobile data ensured active after resume"
+else
+    log "mobile connect helper failed after resume"
+fi

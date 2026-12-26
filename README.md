@@ -20,8 +20,9 @@
 > 的问题，详见 [`docs/P2-FIRST-BOOT-DEBUG.md`](docs/P2-FIRST-BOOT-DEBUG.md)。
 > 之后通过 Wi‑Fi SSH 做了**部分硬件验收**：Wi‑Fi 连通/SSH、加速度/光线/接近等传感器
 > 实测有值、bootmac 启用后蓝牙控制器 UP、ModemManager 注册并 connected、移动数据
-> NetworkManager `mobile`(ctnet) 已验证 IPv4+IPv6 curl 200（开机自动重连有启动竞态，
-> 手工 `nmcli con up mobile` 可恢复）、指纹 TA
+> NetworkManager `mobile`(ctnet) 已验证 IPv4+IPv6 curl 200；**开机自动重连竞态已修复**
+> （`autoconnect=false` + timer/helper，等 modem 注册并用 20s 稳定性验证重试；见
+> [`docs/P2-MOBILE-AUTOCONNECT.md`](docs/P2-MOBILE-AUTOCONNECT.md)）、指纹 TA
 > 加载且 fprintd 能识别、语音校准 13 文件已生成；详见
 > [`docs/P2-HARDWARE-VALIDATION.md`](docs/P2-HARDWARE-VALIDATION.md)。
 > 这些是在实机 rootfs 上后加的修复与设备专属数据；fastrpc udev、bootmac、sdx55m

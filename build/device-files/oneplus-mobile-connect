@@ -1,0 +1,54 @@
+#!/bin/sh
+# Boot/resume helper for the SDX55 mobile data connection.
+# mobile.nmconnection has autoconnect=false: NM used to activate it while the
+# modem was still enabling, got mmgdsi-card-event and throttled rapid retries
+# for ~6 minutes. Wait for ModemManager to report registered, try nmcli up
+# once, then require the connection to stay active for 20 s before counting it
+# as success. The modem can drop the first connection after a few seconds
+# while registration is still settling; retry after it becomes registered again.
+
+log() { echo "oneplus-mobile-connect: $*"; }
+
+wait_registered() {
+    i=0
+    while [ "$i" -lt 240 ]; do
+        if mmcli -m any 2>/dev/null | grep -Eq 'state:.*(registered|connected)'; then
+            return 0
+        fi
+        sleep 1
+        i=$((i + 1))
+    done
+    return 1
+}
+
+mobile_active() {
+    nmcli -t -f NAME connection show --active 2>/dev/null | grep -qx 'mobile'
+}
+
+attempt=1
+while [ "$attempt" -le 12 ]; do
+    if ! wait_registered; then
+        log "timed out waiting for modem registration"
+        exit 1
+    fi
+    # Let registration / packet-service state settle before creating a bearer.
+    sleep 5
+    if mobile_active; then
+        log "mobile already active (attempt $attempt)"
+    else
+        log "bringing up mobile (attempt $attempt)"
+        nmcli connection up mobile || log "attempt $attempt: nmcli up failed"
+    fi
+
+    # A connect that drops after a few seconds is not a success.
+    sleep 20
+    if mobile_active; then
+        log "mobile up and stable"
+        exit 0
+    fi
+    log "connection not stable (attempt $attempt)"
+    attempt=$((attempt + 1))
+    sleep 5
+done
+log "failed to establish stable mobile connection after 12 attempts"
+exit 1

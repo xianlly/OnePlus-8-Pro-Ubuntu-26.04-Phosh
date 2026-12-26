@@ -51,8 +51,9 @@
 - 旧版 `P2-HARDWARE-VALIDATION.md` 中“SMS、电话、VoLTE/通话音频未测试”是早期状态。
   当前已通过以上通话/SMS 测试；**VoLTE 的 IMS 注册细节**未从 modem 日志中逐项
   证实，但已观察到 5GNR access-tech 下通话使用 `hs-lte-wb` 校准并成功。
-- 重启后自动移动数据仍可能有启动竞态（见 `docs/P2-HARDWARE-VALIDATION.md` 的
-  mobile 小节和 `docs/P2-MOBILE-DATA.md`）；这与 CS 通话/SMS 验证无关。
+- 后续 2026-12-26 已修复开机移动数据自动重连竞态（见 `P2-HARDWARE-VALIDATION.md`
+  的 mobile 小节与 [P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)）；该问题
+  与 CS 通话/SMS 验证无关。
 - 相关文件：`reference/nura/modem/sdx55-callaudio.py`、
   `/lib/firmware/oneplus-instantnoodlep/voice/` 13 个校准文件、
   `docs/P2-AUDIO-MIC-GAIN.md`（普通录音增益）。

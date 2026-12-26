@@ -107,3 +107,15 @@
 - `build/apply-nura-device-overlay.sh`：上述 helper/drop-in 的 install、enable sleep.target 链接。
 
 旧候选 raw/sparse 镜像仍不含这些实机修改；需要重新打包/更新 hashes。
+
+## 后续：autoconnect=false 与 resume 共享 helper
+
+修复开机自动重连时把 `mobile` 的 `connection.autoconnect` 设为 **false**（见
+[P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)）。因此 resume 的
+`oneplus-modem-resume-recover` 在重启 ModemManager 后不再直接退出：最多等 60s 看
+modem 出现（超时也继续），然后调用 `oneplus-mobile-connect` 等注册并通过 20s active
+验证。`oneplus-modem-resume-recover.service` 加 `TimeoutStopSec=600`
+（helper 可能等 >90s）。2026-12-26 14:07 再次 suspend 验证：14:07:42 no modem →
+restart MM → 14:07:48 modem recreated → 14:07:53 mobile-connect attempt 1 →
+14:07:54 active → **14:08:14 `mobile up and stable`**，qmapmux0.1 10.7.186.111/27 +
+IPv6，IPv4/IPv6 ping 通。这替代/扩展了上文 resume hook 仅“restart ModemManager”的描述。
