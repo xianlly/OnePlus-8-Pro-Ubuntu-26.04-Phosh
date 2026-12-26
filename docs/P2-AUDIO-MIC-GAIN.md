@@ -71,5 +71,7 @@
 - 没有安装额外的普通录音应用（如 GNOME Sound Recorder）——验证使用的是 `pw-record`
   生成 WAV 并经 `pw-play` 回放。若后续装录音 App，需重新确认音量/清晰度。
 - 呼叫音频与手机通话/SMS 随后已实测通过（`hs-lte-wb.bin` 校准生效，见
-  [P2-CALL-SMS.md](P2-CALL-SMS.md)）；VoLTE 的 IMS 细节、指纹登记、休眠仍未逐项验证。
+  [P2-CALL-SMS.md](P2-CALL-SMS.md)）；VoLTE 的 IMS 细节、休眠仍未逐项验证。
+  指纹登记/fprintd 验证随后已通过（[P2-FINGERPRINT.md](P2-FINGERPRINT.md)），
+  但 Phosh 锁屏没有指纹解锁入口。
 - 旧候选 raw/sparse 镜像的 hashes 不含本次 UCM 修改/自动化补丁；需重打包。

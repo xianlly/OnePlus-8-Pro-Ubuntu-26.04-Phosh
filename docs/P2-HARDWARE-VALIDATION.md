@@ -58,7 +58,7 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
 - `monitor-sensor` 在 SSH 的 non-session D-Bus 被 polkit 拒（`Sensor claim not allowed`），
   属 SSH 会话无 seat 的授权问题，不是传感器驱动失败——`ssccli` 同一时刻能读数。
 
-### 指纹（TA 已加载，未登记手指）
+### 指纹（TA 已加载；登记与 fprintd 验证已通过；Phosh 锁屏不支持指纹解锁）
 
 - 从备份 tar `odm/vendor/firmware/gfp9608.{mdt,b00..b07}` 抽出 → `fingerprint-ta-install`
   → 生成 `/lib/firmware/gfp9608.mbn`（7,033,563 B，SHA-256
@@ -66,7 +66,10 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
   本机备份，hash 与 Nura 脚本里国际 OTA 常量不同；loader 报告 `Trusted application available`。
 - `qsee-app-loader@gfp9608.service` active，并已 enable（`multi-user.target.wants`），
   重启后仍 active。`fprintd-list mobian` 找到 `Goodix optical under-display sensor (Oplus QSEE TA)`；
-  “User mobian has no fingers enrolled”。**未做指纹登记/解锁测试**。
+  初始 “User mobian has no fingers enrolled”。后续用户已在 Settings 中登记
+  **left-thumb**，`fprintd-list` 列出 `#0 left-thumb`，`fprintd-verify` 返回
+  **verify-match**；但 Phosh 锁屏无指纹入口/提示，**指纹解锁仍不支持**。
+  详见 [P2-FINGERPRINT.md](P2-FINGERPRINT.md)。
 
 ### 语音校准与音频
 
@@ -74,7 +77,7 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
   等 → `oneplus-voicecal` → 写出 13 个文件到
   `/lib/firmware/oneplus-instantnoodlep/voice/`（topologies.bin、hs/spk × gsm/wcdma/lte × nb/wb）。
 - PipeWire 可见 Built-in Audio Speaker、Stereo Microphones 与 5 个 libcamera 视频源。
-- **未做播放/录音/通话音频和相机拍照测试**。
+- 后续播放、录音、通话音频和相机拍照均已实测（见后文与对应 P2 文档）。
 
 ### 蓝牙（bootmac 后可用）
 
@@ -291,3 +294,17 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
 - 未单独验证：呼入、紧急呼叫、2G/3G 回落、免提（speakerphone）路由、长通话稳定性、
   双 SIM、MMS、群组 SMS。VoLTE 的 IMS 注册细节没有逐项抓取。
 - 详细证据与适用范围见 [P2-CALL-SMS.md](P2-CALL-SMS.md)。
+
+## 指纹登记与验证（2026-12-26，用户登记；解锁受 Phosh 限制）
+
+- 初始 `sudo fprintd-list mobian` 显示没有已登记手指；TA/goodix_fp/fprintd 正常。
+  （非 root 的 SSH 会话查询会被 polkit 拒，是授权问题，不是设备故障。）
+- 用户在本地 GUI Settings → Users → Fingerprint Login 录入 **left-thumb**。
+  `fprintd-list mobian` 现在列出 `#0 left-thumb`。
+- `sudo fprintd-verify -f left-thumb mobian` 第一次 no-match，第二次稳按 → 输出
+  `Verify result: verify-match (done)`，exit 0。**指纹登记与识别通过。**
+- Phosh 0.58 锁屏没有指纹入口（用户实测确认）；`loginctl lock-session 1` 返回
+  “Session does not support lock screen”，用会话 D-Bus `org.gnome.ScreenSaver.Lock`
+  可锁屏但不能指纹解锁。Nura README 亦说明 Phosh 没有 goodix-fp-overlay（蓝环提示
+  只在文本控制台）；**Phosh 锁屏指纹解锁不支持，不计为通过**。
+- 详见 [P2-FINGERPRINT.md](P2-FINGERPRINT.md)。重启后模板保留尚未复测。

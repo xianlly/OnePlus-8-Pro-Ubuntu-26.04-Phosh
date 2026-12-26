@@ -694,3 +694,20 @@
 - 新增 docs/P2-CALL-SMS.md；p2-candidate.lock 新增 calls_sms、更新 voice_audio/modem
   与 warning；README、P2-HARDWARE-VALIDATION、P2-AUDIO-MIC-GAIN、FEATURE-MATRIX
   C01–C03 更新。未逐项测呼入/紧急/2G 回落/免提/长通话/MMS/双 SIM。
+
+## 2026-12-26 — 指纹登记/verify-match 通过；Phosh 锁屏无指纹解锁入口
+
+- 预检：fprintd 1.94.5-4、libfprint-2-2 goodixoplus、libpam-fprintd、phosh 0.58；
+  qsee-app-loader@gfp9608 active，/dev/goodix_fp 存在。初始 fprintd-list 无 finger；
+  非 root SSH 列表被 polkit 拒（Not Authorized），sudo fprintd-list 正常。
+- 用户自行在 Settings → Users → Fingerprint Login 录入 **left-thumb**；
+  fprintd-list 列出 #0 left-thumb（GNOME cc 日志有 progress 0.71 警告但已存模板）。
+  `sudo fprintd-verify -f left-thumb mobian` 第一次 no-match，第二次稳按后
+  `Verify result: verify-match (done)` exit0。指纹登记与识别通过。
+- 解锁：`loginctl lock-session 1` 失败 “Session does not support lock screen”；
+  改用 D-Bus org.gnome.ScreenSaver.Lock 成功锁屏，用户看到锁屏但**没有任何指纹
+  入口/提示，不能指纹解锁**。Nura README 说 Phosh 无 goodix-fp-overlay，蓝环/背光
+  仅文本控制台；Phosh 锁屏上游不支持指纹。不要把解锁记为通过；可选未来第三方
+  daemon/logind Session.Unlock 路线未做。ScreenSaver.SetActive(false) 曾调用尝试解除。
+- 新增 docs/P2-FINGERPRINT.md；更新 lock fingerprint/warning、README、验收文档、
+  FEATURE-MATRIX S06、P2-AUDIO-MIC-GAIN。重启后模板保留尚未复测。

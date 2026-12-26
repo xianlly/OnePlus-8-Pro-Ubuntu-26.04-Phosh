@@ -39,7 +39,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 未开始 |
 | S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 未开始 |
 | S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未开始 |
-| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 未开始 |
+| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 通过：Settings 登记 left-thumb，`fprintd-verify` verify-match；Phosh 锁屏无指纹入口（不支持解锁） |
 
 ## D. 移动通信、定位
 

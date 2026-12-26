@@ -33,7 +33,9 @@
 > 后用户听回放确认清晰无破音**（见 [`docs/P2-AUDIO-MIC-GAIN.md`](docs/P2-AUDIO-MIC-GAIN.md)）。
 > **电话与 SMS 已实测通过**（`sdx55-callaudio` 日志显示 voice path on、加载
 > `hs-lte-wb.bin` 校准并成功通话；详见 [`docs/P2-CALL-SMS.md`](docs/P2-CALL-SMS.md)）。
-> **指纹登记、休眠等仍未验证。**
+> **指纹登记与 fprintd 验证已通过**（Settings 中录入 left-thumb，`fprintd-verify`
+> 返回 verify-match；见 [`docs/P2-FINGERPRINT.md`](docs/P2-FINGERPRINT.md)）；但
+> **Phosh 0.58 锁屏无指纹入口，指纹解锁不支持**。**休眠等仍未验证。**
 > 之后又在实机安装了 `phosh-full`/`phosh-phone` 与常用 GNOME 应用（终端、文件、
 > 编辑器、计算器、地图/天气、软件商店、图片/PDF/视频/音乐等）：**103 个 desktop
 > 项**、465 个新包、磁盘仍余 3.1G；详见
