@@ -195,7 +195,7 @@ Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并
   `build/finalize-ubuntu-rootfs.sh` 同步修改。
 - 重启后验证：Phosh `/proc/<pid>/environ` 有 `XDG_CURRENT_DESKTOP=Phosh:GNOME`；
   Gio 中 MobileSettings 和 GNOME Settings 均 `should_show=True`。用户界面是否看到
-  “Settings”/“Mobile Settings” 图标待用户下轮确认。
+  “Settings”/“Mobile Settings” 图标待用户目视确认。
 
 ## a 槽被 bootloader 判 unbootable → 安装 qbootctl（关键）
 
@@ -214,5 +214,7 @@ Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并
   手动 `systemctl enable --now qbootctl.service` 后日志：
   `qbootctl[5654]: SLOT _a: Marked boot successful`，active(exited)。
 - 已把 `qbootctl` 与 Phosh 完整应用包加入 `config/packages/phosh.list`，以后重建 rootfs
-  也应带 boot-success 服务。**重启后是否保持 a/slot-successful 待下一轮验证。**
+  也应带 boot-success 服务。**后续一次 `systemctl reboot` 已回到 Linux a 槽**；开机时
+  qbootctl.service 自动运行（日志 `SLOT _a: already marked successful`），`qbootctl`
+  dump：`Current slot: _a`, `Active 1`, `Successful 1`, `Bootable 1`。
 - 没有修改 GPT、super、persist、modemst 或任何分区；与上次售后故障不同。
