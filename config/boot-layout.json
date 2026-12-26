@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "device": "oneplus-instantnoodlep",
+  "target_rootfs_filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
+  "boot_header_version": 2,
+  "page_size": 4096,
+  "base": "0x00000000",
+  "kernel_offset": "0x00008000",
+  "ramdisk_offset": "0x01000000",
+  "second_offset": "0x00000000",
+  "tags_offset": "0x00000100",
+  "dtb_offset": "0x0000000001f00000",
+  "board": "",
+  "cmdline": "quiet clk_ignore_unused pd_ignore_unused cma=256M root=UUID=89d1f32b-514d-465e-94a5-39ca88cde79e rootfstype=ext4 rootwait rw",
+  "kernel_payload": "arch/arm64/boot/vmlinuz (gzip; NOT vmlinuz.efi)",
+  "dtb": "arch/arm64/boot/dts/qcom/sm8250-oneplus-instantnoodlep.dtb",
+  "provenance": "Header/layout values parsed from the valid Nura v2026.11.29 boot.img; cmdline is the project's own Debian-style root= cmdline, not Nura's pmos_* cmdline.",
+  "open": [
+    "Final ext4 image must be created with the target_rootfs_filesystem_uuid and must contain this rootfs.",
+    "Final flash layout and dtbo still to be validated."
+  ]
+}

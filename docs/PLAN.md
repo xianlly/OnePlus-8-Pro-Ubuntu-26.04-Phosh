@@ -4,8 +4,9 @@
 Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选。**
 详细结果见 [P1-RESULTS.md](P1-RESULTS.md)、[P1-COMPILE-PROBE.md](P1-COMPILE-PROBE.md)
 和 [BASE-DECISION.md](BASE-DECISION.md)。全部 Nura 用户态 fork 与内核 7.2.0 +
-232 补丁已编译成功（[P1-KERNEL-BUILD.md](P1-KERNEL-BUILD.md)）；尚无 boot 镜像或
-可启动镜像。
+232 补丁已编译成功（[P1-KERNEL-BUILD.md](P1-KERNEL-BUILD.md)），并已生成 Ubuntu
+initramfs 与首个 boot.img 原型（[P1-INITRAMFS-BOOT.md](P1-INITRAMFS-BOOT.md)）；
+尚无匹配 UUID 的最终 ext4 rootfs、dtbo 或可启动/真机验证镜像。
 所有阶段以可核对的产物和检查为准，不以“写好了脚本”算通过。
 
 ## 原则

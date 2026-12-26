@@ -9,8 +9,8 @@
 > (`resolute`)，Debian 13.8 保留为已验证备选。** 两候选的 upstream Phosh rootfs、
 > libssc + iio-sensor-proxy、libqmi + ModemManager 都已在本地 arm64 chroot 编译通过。
 > **全部 Nura 用户态 fork 与内核 7.2.0 + 232 补丁也已编译成功**（`Image` 45 MB、
-> 614 个模块）。**尚未组装最终 rootfs、生成正式 boot.img/dtbo，也还不是可启动镜像**
-> （仅有参考 ramdisk 的 boot v2 格式冒烟验证）。
+> 614 个模块）。**已生成 Ubuntu 自己的 initramfs，并用它打包了首个 boot.img
+> 原型**；尚未组装最终 rootfs、生成正式 boot.img/dtbo，也还不是可启动镜像。
 > 下文凡是“待验证”的项目都还没宣称成功。
 
 ## 事实源与边界
@@ -69,9 +69,13 @@ clang 19/lld 交叉编译成功**（`Image` 45 MB、`vmlinuz.efi` 15 MB、目标
 614 个 `.ko`；见 [`docs/P1-KERNEL-BUILD.md`](docs/P1-KERNEL-BUILD.md)）。
 `modules_install`/`dtbs_install` 已完成（135 MB staging、614 个 `.ko.zst`、401 个
 DTB），并完成 Android boot v2 打包冒烟（参考 pmOS ramdisk），见
-[`docs/P1-KERNEL-PACKAGING.md`](docs/P1-KERNEL-PACKAGING.md)。尚未做 Debian
-initramfs、正式 boot.img/dtbo、内核包、最终 rootfs 组装、真机启动，以及
-GitHub Actions 实际运行。
+[`docs/P1-KERNEL-PACKAGING.md`](docs/P1-KERNEL-PACKAGING.md)。随后在 Ubuntu
+probe rootfs 中生成 **initramfs-tools 自己的 `/boot/initrd.img-7.2.0`**
+（17.4 MB、603 条目，/init + busybox + run-init），并用它生成
+`boot-ubuntu-probe-initrd.img`（cmdline `root=UUID=89d1f32b… rootfstype=ext4
+rootwait rw`），见 [`docs/P1-INITRAMFS-BOOT.md`](docs/P1-INITRAMFS-BOOT.md)。
+尚未做：用该 UUID 的最终 ext4 rootfs 镜像、dtbo、内核包、最终 rootfs
+设备集成层、真机启动以及 GitHub Actions 实际运行。
 
 ## 构建架构
 

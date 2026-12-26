@@ -264,3 +264,21 @@
 - 仍是 pmOS ramdisk+cmdline，不能启动 Debian rootfs，**不刷机、不算可启动镜像**；
   还需要 Debian initramfs、dtbo、rootfs 合并与真机测试。证据：
   `docs/P1-KERNEL-PACKAGING.md`。
+
+## 2026-12-26 — P1 Ubuntu initramfs 与首个带 Ubuntu ramdisk 的 boot.img
+
+- 在 probe Ubuntu rootfs 安装 initramfs-tools 0.151ubuntu1，复制 stage 模块到
+  `/usr/lib/modules/7.2.0`、vmlinuz 到 `/boot/vmlinuz-7.2.0`，运行
+  `update-initramfs -c -k 7.2.0`。生成 `/boot/initrd.img-7.2.0`，大小
+  17,446,047 B，SHA-256 `04dd6118…b1ecb`。
+- initrd 多段 CPIO；lsinitramfs/unmkinitramfs 完整展开 603 条目（/init、busybox、
+  run-init、switch_root、initramfs-tools scripts）。dracut 日志缺 3 个无关模块，
+  不阻塞。config 显示 EXT4/UFS/QCOM_SCM 全部 built-in。
+- 用我们的 vmlinuz + 我们的 DTB + 这个 Ubuntu initrd 生成
+  `.work/p1/boot-ubuntu-probe-initrd.img`（32,862,208 B，sha256 a660c676…3533e）；
+  cmdline 改成 `quiet clk_ignore_unused pd_ignore_unused cma=256M
+  root=UUID=89d1f32b-514d-465e-94a5-39ca88cde79e rootfstype=ext4 rootwait rw`。
+  解包校验 kernel/dtb/ramdisk 哈希分别等于输入，header v2 参数同参考。
+- 锁定 `config/boot-layout.json`。**还需用该 UUID 创建最终 ext4 rootfs 镜像并
+  完成最终 rootfs 配置**；probe rootfs 不是最终镜像，未刷机/未启动。
+  详细：`docs/P1-INITRAMFS-BOOT.md`。
