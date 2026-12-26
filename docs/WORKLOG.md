@@ -247,3 +247,20 @@
 - 脚本尾声一次 exit 1 是 `find | head` 的 SIGPIPE，不是编译失败。boot.img/dtbo、
   modules_install、内核 deb、rootfs 组装和真机测试都还没做。证据：
   `docs/P1-KERNEL-BUILD.md`。
+
+## 2026-12-26 — P1 内核模块安装与 boot 冒烟
+
+- 运行 `make modules_install`（`.ko` ZSTD 压缩）+ `dtbs_install`，得到 staging：
+  135 MB，614 个 `.ko.zst`，modules 目录共 628 文件，depmod 生成 modules.dep/
+  alias/order 等；**401 个 DTB**。按 Nura 包做法删除 build/source 链接。
+- 提取 Nura 有效安装 zip 的 boot.img/dtbo 参考（`.work/nura-valid-ref`），用
+  abootimg/unpack_bootimg 解析：Android boot v2、page 4096、kernel 15208655 B
+  (gzip)、ramdisk 14287234 B (zstd)、tags 0x100、kernel load 0x8000、ramdisk
+  load 0x1000000、dtb size 148942、dtb addr 0x1f00000、header 1660。
+- 用**我们的 vmlinuz + 我们的 DTB + 参考 ramdisk** 做 mkbootimg 冒烟，输出
+  `.work/p1/boot-smoke-reframdisk.img` 29,704,192 B，sha256 fd2c5863…f89f81；
+  unpack 后 header 字段全部正确、解出的 kernel/dtb 哈希等于输入。
+  **我们的 DTB 与参考 boot 的 DTB SHA-256 完全一致**（e8c10994…4785a）。
+- 仍是 pmOS ramdisk+cmdline，不能启动 Debian rootfs，**不刷机、不算可启动镜像**；
+  还需要 Debian initramfs、dtbo、rootfs 合并与真机测试。证据：
+  `docs/P1-KERNEL-PACKAGING.md`。
