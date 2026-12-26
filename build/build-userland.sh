@@ -5,15 +5,15 @@
 # actually built these components; the sources are expected at SRC_DIR with the
 # same directory names as .work/src:
 #   libssc-0.4.4, iio-3.9-src, libqmi-master, modemmanager-src,
-#   libcamera-0.8.0, hexagonrpc-0.5.0-src, libfprint-src, 81voltd-src,
+#   libcamera-0.8.0, pipewire-1.6.12, hexagonrpc-0.5.0-src, libfprint-src, 81voltd-src,
 #   qsee-supplicant-src, usb-signaller-src, networkmanager-src
 # plus the small patch/tuning directories used below.
 #
 # Usage: build/build-userland.sh [component ...]
 #        build/build-userland.sh --list
 # Components (default: all, in this order):
-#   libssc iio libqmi modemmanager libcamera hexagonrpc libfprint 81voltd
-#   qsee usb-signaller networkmanager
+#   libssc iio libqmi modemmanager libcamera camera-spa hexagonrpc libfprint
+#   81voltd qsee usb-signaller networkmanager
 #
 # Env: SRC_DIR (default /root/probe-src), BUILD_ROOT (default /tmp/oneplus-userland-build),
 #      JOBS (default nproc), SKIP_DEPS=1 to skip apt-get installs.
@@ -21,7 +21,7 @@
 # any hardware service. Network access is needed for apt-get / cargo deps.
 set -euo pipefail
 
-ALL_COMPONENTS="libssc iio libqmi modemmanager libcamera hexagonrpc libfprint 81voltd qsee usb-signaller networkmanager"
+ALL_COMPONENTS="libssc iio libqmi modemmanager libcamera camera-spa hexagonrpc libfprint 81voltd qsee usb-signaller networkmanager"
 if [ "${1:-}" = "--list" ]; then echo "$ALL_COMPONENTS"; exit 0; fi
 if [ "$(id -u)" -ne 0 ]; then echo "must run as root inside the rootfs" >&2; exit 2; fi
 SRC_DIR=${SRC_DIR:-/root/probe-src}
@@ -98,6 +98,23 @@ build_libcamera() {
     install -Dm644 "$SRC_DIR/libcamera-patches"/*.yaml -t /usr/share/libcamera/ipa/softisp
     ls /usr/share/libcamera/ipa/softisp/*.yaml | wc -l
 }
+build_camera_spa() {
+    # Ubuntu's libspa-0.2-libcamera links libcamera 0.7; Nura's camera tuning
+    # (IPA softisp YAML from libcamera 0.8) is only used by the PipeWire 1.6.12
+    # camera spa plugin. Build and install *only* that plugin. Do not let the
+    # auto-features build pull in unsupported components/session managers.
+    local b="$BUILD_ROOT/pipewire-libcamera"
+    local so=/usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so
+    rm -rf "$b"
+    meson setup "$b" "$SRC_DIR/pipewire-1.6.12" --prefix=/usr \
+        --libdir=lib/aarch64-linux-gnu --buildtype=release \
+        -Dauto_features=disabled -Dlibcamera=enabled \
+        -Dexamples=disabled -Dtests=disabled -Dsession-managers=
+    ninja -C "$b" -j"$JOBS" spa/plugins/libcamera/libspa-libcamera.so
+    install -Dm755 "$b/spa/plugins/libcamera/libspa-libcamera.so" "$so"
+    ldd "$so" | grep -q 'libcamera\.so\.0\.8'
+    echo "camera spa plugin linked to libcamera 0.8"
+}
 build_hexagonrpc() {
     meson_phase hexagonrpc "$SRC_DIR/hexagonrpc-0.5.0-src"
     install -Dm755 "$BUILD_ROOT/hexagonrpc/tools/sscregistrygen" /usr/bin/sscregistrygen
@@ -164,6 +181,7 @@ for c in $COMPONENTS; do
         libqmi) build_libqmi ;;
         modemmanager) build_modemmanager ;;
         libcamera) build_libcamera ;;
+        camera-spa) build_camera_spa ;;
         hexagonrpc) build_hexagonrpc ;;
         libfprint) build_libfprint ;;
         81voltd) build_81voltd ;;

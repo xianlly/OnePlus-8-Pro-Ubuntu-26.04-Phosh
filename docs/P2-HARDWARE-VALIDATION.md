@@ -229,3 +229,19 @@ IBus `libpinyin` source 又被 Stevia 忽略；升级（用户同意）到 **Pho
 固定步骤、apt 源与版本见 [P2-CHINESE-INPUT.md](P2-CHINESE-INPUT.md)；app lock 的
 `post_uim_upgrade` 也记录了 0.58 版本。stonking 源升级后已 disabled；升级后
 greetd/qbootctl/sensors/hexagonrpcd/MHI retry/bluetooth/qsee 等服务仍 active、0 failed。
+
+## 相机验收与颜色调校（2026-12-26，用户确认通过）
+
+Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照正常；随后用户反馈
+颜色偏淡/未校准。根因与修复见 [P2-CAMERA-TUNING.md](P2-CAMERA-TUNING.md)：
+
+- Nura 0.8 tuning YAML 已在 `/usr/share/libcamera/ipa/softisp`，但 apt 的 PipeWire
+  1.6.2 `libspa-libcamera.so` 链的是 Ubuntu **libcamera 0.7**（uncalibrated fallback）。
+- 用 PipeWire **1.6.12** 源码为 Nura libcamera 0.8 重编该插件并只替换这一个 .so
+  （sha256 `08ac5d68…023c`，`ldd` → libcamera.so.0.8）。
+- 重启 PipeWire/WirePlumber 后日志：`libcamera v0.8.0`，每颗相机
+  `Using tuning file .../softisp/{imx689,imx586,imx471,s5k3m5,gc5035}.yaml`；
+  5 个相机仍存在；用户重拍确认颜色正常。
+- 修复与源码已入仓库：`config/userland-sources.lock.json` 增 PipeWire 1.6.12
+  source archive，`build/fetch-userland-sources.sh` 与 `build/build-userland.sh
+  (camera-spa)` 已有步骤；旧候选镜像尚未重打包。

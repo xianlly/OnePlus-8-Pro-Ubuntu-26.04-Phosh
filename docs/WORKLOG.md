@@ -631,3 +631,28 @@
   qsee loader 仍 active、0 failed。
 - 后续重建 rootfs/CI 需把 Phosh 0.58 升级与 uim 包带入（目前 phosh.list 用 resolute
   源只装 0.53）；候选镜像 hashes 仍不含本次升级。
+
+## 2026-12-26 — 相机拍照通过 + Nura 0.8 tuning 加载修复
+
+- 用户先确认 Snapshot Front/Main Camera 预览与拍照正常，但指出颜色像没校准。
+- 检查：Nura stock tuning YAML 在 `/usr/share/libcamera/ipa/softisp/{imx689,imx586,imx471,s5k3m5,gc5035}.yaml`，
+  libcamera.so.0.8 也在，但 `ldd .../spa-0.2/libcamera/libspa-libcamera.so` 链的是
+  Ubuntu `libcamera.so.0.7`；journal 出现 imx689.yaml not found、fallback simple/
+  uncalibrated.yaml。原因：apt phosh-full 装的 libspa-0.2-libcamera 1.6.2 为 0.7 编译，
+  未使用 Nura(0.8) 调校。Nura APK DB 显示其用 pipewire 1.6.12-r1。
+- 试编 Ubuntu pipewire 1.6.2 源码的 libspa-libcamera → libcamera 0.8 API 变动
+  (CameraLocationFront/Span) 编译失败。
+- 下载 PipeWire 1.6.12 源码（GitHub archive sha512 4dc757e8…9533）；手机 meson setup
+  -Dauto_features=disabled -Dlibcamera=enabled -Dsession-managers= -Dexamples/tests=disabled
+  + ninja spa/plugins/libcamera/libspa-libcamera.so 成功。产物 231,808B sha256
+  08ac5d68…023c，ldd 链 libcamera.so.0.8。
+- 把旧插件存 /tmp/libspa-libcamera.so.ubunt-0.7，安装新 so 到
+  /usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so，重启 user
+  pipewire/wireplumber。日志：libcamera v0.8.0；五个相机分别 Using tuning file
+  .../softisp/imx689.yaml 等；5 camera source 正常；用户重拍确认颜色通过。
+  Awb colourGains/Ccm offsets warnings 属 Nura 调校 known missing manual CCT/offsets。
+- 入仓库：fetch-userland-sources 新增 pipewire-1.6.12.tar.gz (sha512 lock)；
+  userland-sources.lock.json 新增 archive source；build-userland ALL_COMPONENTS
+  增 `camera-spa`（在 libcamera 后），新 build_camera_spa 只 configure/ninja/install
+  单个插件并断言 ldd→libcamera.so.0.8。docs/P2-CAMERA-TUNING.md、验收文档、
+  README、p2-candidate.lock camera 字段更新。仍待 clean rootfs 重打包。

@@ -38,6 +38,14 @@
       "patches": 19
     },
     {
+      "id": "pipewire",
+      "version": "1.6.12",
+      "file": "pipewire-1.6.12.tar.gz",
+      "url": "https://github.com/PipeWire/pipewire/archive/refs/tags/1.6.12.tar.gz",
+      "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
+      "patches": 0
+    },
+    {
       "id": "ModemManager",
       "version": "1.25.95_git20261117",
       "file": "ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz",

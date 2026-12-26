@@ -98,6 +98,16 @@ unpack_into libcamera-v0.8.0.tar.gz libcamera-0.8.0
 copy_patch_dir "$PMAPORTS/temp/libcamera" . libcamera-patches
 apply_glob_patches libcamera-0.8.0 libcamera-patches 19
 
+# ------------------------------------------------- pipewire libspa-libcamera
+# Ubuntu resolute's libspa-0.2-libcamera is built against libcamera 0.7 and
+# ignores Nura's libcamera 0.8 tuning. Build PipeWire 1.6.12's camera spa
+# plugin (matching Nura's PipeWire version) against the local libcamera 0.8.
+echo "=== pipewire 1.6.12 camera spa plugin source"
+fetch_archive pipewire-1.6.12.tar.gz \
+    "https://github.com/PipeWire/pipewire/archive/refs/tags/1.6.12.tar.gz" \
+    4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533
+unpack_into pipewire-1.6.12.tar.gz pipewire-1.6.12
+
 # ----------------------------------------------------------------- ModemManager
 echo "=== ModemManager 1.25.95_git20261117"
 fetch_archive ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz \
