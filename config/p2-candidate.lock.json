@@ -1,22 +1,26 @@
 {
   "schema": 1,
-  "status": "candidate-unflashed-unverified",
+  "status": "first-boot-to-phosh-confirmed-hardware-validation-incomplete",
   "date": "2026-12-26",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "probe rootfs (contains build tools; not final image)",
     "raw_file": ".work/p1/ubuntu-resolute-phosh.img",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "92f52bbafb649b6d7ccb163d2a96f1d49d9f3a213325d9d9958c3b18d82dde33",
+    "raw_sha256": "572fb907cbbc8bd2ce5103fd0a584c820cf6fb6a77a9f377c8d4118b45851f87",
     "compressed_file": ".work/p1/ubuntu-resolute-phosh.img.zst",
-    "compressed_sha256": "e4a38cce146f075810a98f9cd1913dd417db19c895aa7a1938473f961db4f1f4",
-    "compressed_size_bytes": 830759876,
+    "compressed_sha256": "7b4c994dc5fc55521c9e418f168c2d258917ea5ee7dae74efe133b6816574834",
+    "compressed_size_bytes": 1098058375,
+    "sparse_file": ".work/p1/ubuntu-resolute-phosh.sparse.img",
+    "sparse_sha256": "77fea55e3c1363ed038a0bf8400567738d0eea341c987b31358e5dc26699df46",
+    "sparse_size_bytes": 3096920840,
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
     "e2fsck": "clean",
-    "used_blocks": 741675,
+    "used_blocks": 810813,
     "total_blocks": 2097152,
+    "inodes": 63994,
     "initrd_in_rootfs": "17,446,047 B (SHA-256 04dd6118...b1ecb)",
     "user": "mobian (uid 1000)",
     "temporary_password": "set locally to a throwaway value; not recorded in repository",
@@ -24,10 +28,11 @@
   },
   "boot": {
     "file": ".work/p1/boot-ubuntu-probe-initrd.img",
-    "sha256": "a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e",
+    "sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
     "size_bytes": 32862208,
     "ramdisk_origin": "initramfs-tools-generated from Ubuntu probe rootfs",
-    "root_uuid_in_cmdline": "89d1f32b-514d-465e-94a5-39ca88cde79e"
+    "root_uuid_in_cmdline": "89d1f32b-514d-465e-94a5-39ca88cde79e",
+    "cmdline": "androidboot.slot_suffix=_a quiet clk_ignore_unused pd_ignore_unused cma=256M root=UUID=89d1f32b-514d-465e-94a5-39ca88cde79e rootfstype=ext4 rootwait rw"
   },
   "dtbo": {
     "file": ".work/p1/dtbo.img",
@@ -77,11 +82,24 @@
       "unudhcpd 0.5.0 + template unit and net-tools ifconfig",
       "fprintd 1.94.5 + libpam-fprintd + restored goodixoplus libfprint fork",
       "fingerprint-ta-install, fprintd/qsee drop-ins, PAM include files"
-    ]
+    ],
+    "firmware_overlay": "483 files / 272 MB copied from Nura reference rootfs (firmware-oneplus-instantnoodlep + linux-firmware); includes a650_zap.mbn, qcom/a650_gmu/sqe, postmarketos/adsp.mbn + slpi.mbn. Before overlay our firmware tree had only 3 files/84KB."
+  },
+  "device_test": {
+    "date": "2026-12-26",
+    "device": "OnePlus 8 Pro IN2020, serial c392981e, Android 13.1, Magisk root available, bootloader unlocked",
+    "rootfs_partition": "/dev/block/by-name/debian (sda23), 85,899,345,920 B (80 GiB), flashed via fastboot -S 256M with Android sparse rootfs; 51.3s",
+    "boot": "fastboot flash boot_a .work/p1/boot-ubuntu-probe-initrd.img; fastboot set_active a; dtbo_a identical Nura reference",
+    "super_modified": false,
+    "android_slot_b": "boot_b/dtbo_b/super untouched; Android b booted successfully after first test",
+    "first_boot": "reached text console but greetd/phoc failed. journal: msm_dpu failed to load qcom/a650_sqe.fw; remoteproc failed postmarketos/{adsp,slpi,cdsp,venus}; dsp-firmware failed to determine Android firmware slot; greetd: greeter exited without creating a session",
+    "fix": "installed Nura reference /usr/lib/firmware overlay + rebuilt 8GiB ext4 (raw 572fb907...); added androidboot.slot_suffix=_a to boot cmdline and rebuilt boot.img (60d58973...)",
+    "second_boot": "user-confirmed Phosh welcome/login/graphical screen appeared; hardware features not yet tested",
+    "journal_copy": ".work/debug-boot1-journal/system.journal (first failed boot, pulled via Android root after remount)"
   },
   "warnings": [
-    "Never flashed; no real-device boot evidence.",
+    "First boot reached Phosh GUI on real device; only display/graphical-session reachability is confirmed. Wi-Fi/modem/audio/camera/sensors/fingerprint/sleep remain untested.",
     "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
-    "Firmware/OTA helpers, audio/UCM, camera, modem, USB and fingerprint configuration are installed but have never run on a phone."
+    "Windows NCM gadget driver failed to start (usbipd attach error state); USB networking/SSH was not available for console verification. Android b slot still boots."
   ]
 }

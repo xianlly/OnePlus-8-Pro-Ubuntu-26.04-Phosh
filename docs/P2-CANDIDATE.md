@@ -1,22 +1,27 @@
-# P2 候选镜像（未刷机、未启动）
+# P2 候选镜像（已首次启动到 Phosh，硬件验收未完成）
 
-日期：2026-12-26。这是第一个具备“内核 + Ubuntu initramfs + Ubuntu 回退 rootfs +
-用户/greetd 自动登录”的**候选**镜像集合；用途是下一次真机首启测试。它还不是
-功能完整的 Nura 等价系统，也没有经过任何真机启动。
+日期：2026-12-26。**2026-12-26 真机首启已到达 Phosh 图形界面**（用户目视确认）；
+过程中修复了缺失 firmware 与 boot cmdline 槽位参数。详见
+[P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。硬件功能验收与最终干净
+rootfs 自动化仍未完成。下文第 7–10 轮记录保留为首次启动前的准备历史。
 
 ## 候选文件（本地 `.work/p1/`，不入 Git）
 
 | 文件 | 大小 | SHA-256 |
 |---|---:|---|
-| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `92f52bbafb649b6d7ccb163d2a96f1d49d9f3a213325d9d9958c3b18d82dde33` |
-| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 830,759,876 B（约 792 MiB） | `e4a38cce146f075810a98f9cd1913dd417db19c895aa7a1938473f961db4f1f4` |
-| `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `a660c6762a7565d9a9c186bf207b4b53e0b7817d5b50620d306fbd9d3da3533e` |
+| `ubuntu-resolute-phosh.img`（WSL ext4 工作副本） | 8.0 GiB（8,589,934,592 B） | `572fb907cbbc8bd2ce5103fd0a584c820cf6fb6a77a9f377c8d4118b45851f87` |
+| `ubuntu-resolute-phosh.img.zst`（D 盘缓存） | 1,098,058,375 B | `7b4c994dc5fc55521c9e418f168c2d258917ea5ee7dae74efe133b6816574834` |
+| `ubuntu-resolute-phosh.sparse.img`（用于 fastboot） | 3,096,920,840 B | `77fea55e3c1363ed038a0bf8400567738d0eea341c987b31358e5dc26699df46` |
+| `boot-ubuntu-probe-initrd.img` | 32,862,208 B | `60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f` |
 | `dtbo.img` | 272 B | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - rootfs 是 **ext4 8 GiB**，卷标 `oneplus-phosh`，文件系统 UUID
-  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63199 inodes，
-  741675/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
+  `89d1f32b-514d-465e-94a5-39ca88cde79e`；`e2fsck -fn` clean（63994 inodes，
+  810813/2097152 blocks used）。fstab 的根也是这个 UUID；boot.img cmdline
   的 `root=UUID=` 同样指它。
+- `/usr/lib/firmware` 已补 Nura 参考 rootfs 的 483 文件 / 272 MB firmware
+  （含 `qcom/sm8250/OnePlus/instantnoodlep/a650_zap.mbn`、`qcom/a650_gmu/sqe`、
+  `postmarketos/{adsp,slpi}.mbn`）；此前只有 3 文件/84 KB。
 - **dtbo.img 与 Nura 参考 dtbo 逐字节相同**；由 Nura device 包的
   `sm8250-oneplus-instantnoodlep-empty.dts` 经 `dtc` 生成。
 - rootfs 的 `/boot` 含 `vmlinuz-7.2.0`（15,254,563 B）、`config-7.2.0`、
@@ -24,7 +29,8 @@
   有 614 个 `.ko.zst` 与 depmod 元数据。
 - boot.img header：v2 / page 4096 / kernel load 0x8000 / ramdisk load 0x1000000 /
   tags 0x100 / dtb 0x1f00000；cmdline
-  `quiet clk_ignore_unused pd_ignore_unused cma=256M root=UUID=89d1… rootfstype=ext4 rootwait rw`。
+  `androidboot.slot_suffix=_a quiet clk_ignore_unused pd_ignore_unused cma=256M
+  root=UUID=89d1… rootfstype=ext4 rootwait rw`。
   解包三段哈希分别等于输入（见 [P1-INITRAMFS-BOOT.md](P1-INITRAMFS-BOOT.md)）。
 
 ## rootfs 中做了哪些收尾

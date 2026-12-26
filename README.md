@@ -5,7 +5,9 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **当前状态：P2 候选镜像集合已就绪，但从未刷机/启动。** P1 的主基线为
+> **当前状态：P2 候选镜像已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到
+> Phosh 图形界面。** rootfs 写在专用 `debian` 分区（80 GiB），A 槽启动；
+> **没有写 `super`、没有动 Android b 槽**（中间切回 b 能正常启动 Android）。P1 的主基线为
 > Ubuntu 26.04.1 LTS (`resolute`)，Debian 13.8 为已验证备选；全部 Nura 用户态
 > fork 与内核 7.2.0 + 232 补丁已编译成功。已生成 **ext4 rootfs（UUID 89d1…）、
 > Ubuntu initramfs 的 boot.img 和 dtbo.img** 候选集合，并配置了 `mobian` 用户和
@@ -13,8 +15,11 @@
 > firmware/DSP/传感器/OTA fetch runtime 与 helper、qsee-supplicant、device
 > drop-in、audio UCM 与 WirePlumber 相机/扬声器规则、ois-gyro、SDX55 modem
 > 服务组/81voltd 与首启 modem 固件导入、USB developer_mode+unudhcpd 和
-> fprintd/指纹栈，但**没有真机运行验证**。
-> **下一步需要用户明确同意后做首次真机启动验证。** 下文凡是“待验证”的项目都还没宣称成功。
+> fprintd/指纹栈。首次真机启动中发现并修复了**缺失 firmware**（补入 Nura 参考
+> rootfs 的 483 文件/272 MB firmware）与 boot cmdline 缺 `androidboot.slot_suffix=_a`
+> 的问题，详见 [`docs/P2-FIRST-BOOT-DEBUG.md`](docs/P2-FIRST-BOOT-DEBUG.md)。
+> **GUI 可达已确认；Wi-Fi/蓝牙/移动网络/通话/GNSS/传感器/相机/音频/指纹/休眠等
+> 硬件功能验收未完成。** 下文凡是“待验证”的项目都还没宣称成功。
 
 ## 事实源与边界
 
@@ -80,13 +85,14 @@ rootwait rw`），见 [`docs/P1-INITRAMFS-BOOT.md`](docs/P1-INITRAMFS-BOOT.md)�
 已用该 UUID 创建 **8 GiB ext4 rootfs 候选镜像**（`e2fsck -fn` clean），
 由 Nura device 包源码生成 `dtbo.img`（与 Nura 参考 dtbo 字节相同），并配置了
 `mobian` 用户、greetd 自动登录、fstab 和 SSH。候选镜像集合见
-[`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)。**从未刷机/启动。** 仍待：
+[`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)。**2026-12-26 已真机首启到 Phosh**；
+rootfs 只写 `debian` 分区，使用 A 槽；`super` 与 Android b 槽未改。仍待：
 最终干净 rootfs 的自动化打包；已装入 firmware/sensor/voice runtime 与 device
 overlay（erofs/pil-squasher/sscregistrygen、helper 与 unit enable）、UCM、
 WirePlumber 相机/扬声器规则、ois-gyro、SDX55/81voltd 服务与
 oneplus-modem-bootstrap、USB developer_mode+unudhcpd、fprintd/指纹栈
-（见 [`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)），但真机验证、正式发布与
-GitHub Actions 实际运行仍待完成。
+（见 [`docs/P2-CANDIDATE.md`](docs/P2-CANDIDATE.md)），以及 firmware overlay。
+硬件功能验收、正式发布与 GitHub Actions 实际运行仍待完成。
 
 ## 构建架构
 

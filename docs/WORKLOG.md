@@ -435,3 +435,30 @@
 - 修改后 fetch 成功（FETCH_RUNTIME_TOOLS_DONE）；chroot SKIP_DEPS=1 构建成功
   （RUNTIME_TOOLS_BUILD_DONE），pil-squasher/pil-splitter 与 unudhcpd/unit 安装。
 - 候选 ext4 未重算；未真机验证。
+
+## 2026-12-26 — 真机首次启动调试：到达 Phosh
+
+- 用户连接 OnePlus 8 Pro IN2020（serial c392981e，Android 13.1，Magisk root，
+  bootloader unlocked）并授权真机调试、明确不需要备份。
+- 按用户纠正**不写 super**：rootfs 写入专用 `/dev/block/by-name/debian`
+  （sda23，80 GiB）；rootfs sparse 用 `fastboot -S 256M flash debian` 成功
+  （8GiB raw 直刷导致 Windows fastboot std::bad_alloc，先转 sparse）。boot_a/dtbo_a
+  刷入，set_active a。super/boot_b/dtbo_b 未动；中间 set_active b 启动 Android 成功。
+- 第一次 boot：到文字终端但 `greetd.service` 失败（`greeter exited without
+  creating a session`, start-limit-hit）；USB NCM gadget 1d6b:0103 出现，Windows
+  usbccgp Code 10，usbipd attach 失败。
+- 切回 Android b，用 Magisk root `mount -t ext4 -o ro,noload debian ...`；SELinux
+  Enforcing 下读被拒，临时 setenforce 0 后可列目录（cp -a 仍 Perm denied，改
+  普通 cp+chmod 644），adb pull journal 到 `.work/debug-boot1-journal`。
+- journal 证据：msm_dpu 缺 qcom/a650_sqe.fw；缺 postmarketos/{adsp,slpi,cdsp,venus}.mbn；
+  dsp-firmware `cannot determine the Android firmware slot`；greetd 1-2s 后子进程退出。
+- 对比发现我们 rootfs 的 `/usr/lib/firmware` 只有 3 文件/84 KB，Nura 参考 rootfs 有
+  483 文件/272 MB。Nura 参考 rootfs 是 4Kn GPT（p1 EFI 480M, p2 ext4 1.2G）；
+  `fdisk -b 4096` 解析，dd 出 p2，sudo debugfs rdump `/usr/lib/firmware`，copy 到
+  rootfs（现 484 文件/273 MB）。
+- 重打 boot cmdline 加 `androidboot.slot_suffix=_a`（新 boot sha 60d58973…7c81f）。
+  重建 ext4（raw 572fb907…1f87；zst 1,098,058,375B 7b4c994d…4834；sparse
+  3,096,920,840B 77fea55e…df46；63994 inodes/810813 blocks），重刷 boot_a + debian、set_active a。
+- **第二次 boot：用户确认屏幕出现 Phosh 欢迎/登录/图形界面。** 首次真机到达 Phosh。
+- 尚未验证硬件功能；Windows NCM 驱动仍失败，无 USB SSH；新 boot journal 尚未拉取。
+  详见 docs/P2-FIRST-BOOT-DEBUG.md；锁文件已更新。
