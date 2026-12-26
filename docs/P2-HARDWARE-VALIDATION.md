@@ -94,7 +94,8 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
 - `hciconfig hci0`: **UP RUNNING**, ACL MTU 1024:7, SCO 240:4, HCI 5.2, Qualcomm
 - `btmgmt info`: 1 controller；`bluetoothctl list`: `Controller ... oneplus8pro [default]`
 - 重启后 bootmac 自动执行，hci0 自动 UP RUNNING。
-- **实际扫描/配对未验证**。
+- 后续实测扫描/配对/连接已通过（`bluetoothctl --timeout 15 scan on` 发现 20 台，
+  与一加 13 配对并连接成功），见 [P2-SLEEP-GNSS-BT.md](P2-SLEEP-GNSS-BT.md)。
 
 ### SDX55 调制解调器（已 connected；普通数据未证实）
 
@@ -178,7 +179,9 @@ chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock �
 这说明数据通路没问题，但**开机自启 NetworkManager 连接与 modem/81voltd 启用时序冲突**；
 Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并重试）。
 下一轮可研究延迟重试 service/网络配置或检查 81voltd/ModemManager 启动时序。
-电话/SMS/通话音频/休眠仍未验证。
+后续电话/SMS/通话音频均已实测通过；休眠已通过（resume 后 ModemManager 丢失 modem
+已由 `oneplus-modem-resume-recover.service` workaround 自动重启恢复，见
+[P2-SLEEP-GNSS-BT.md](P2-SLEEP-GNSS-BT.md) 与 [P2-CALL-SMS.md](P2-CALL-SMS.md)）。
 
 ## 设置图标缺失 → XDG_CURRENT_DESKTOP 缺失（已修复）
 
@@ -308,3 +311,27 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   可锁屏但不能指纹解锁。Nura README 亦说明 Phosh 没有 goodix-fp-overlay（蓝环提示
   只在文本控制台）；**Phosh 锁屏指纹解锁不支持，不计为通过**。
 - 详见 [P2-FINGERPRINT.md](P2-FINGERPRINT.md)。重启后模板保留尚未复测。
+
+## 休眠唤醒 / GNSS / 蓝牙（2026-12-26，用户确认/实测）
+
+- **休眠唤醒通过**：电池 84% Discharging；先用 `rtcwake -m no -s 15` 设 RTC，再
+  `systemctl suspend` 走 systemd sleep.target。13:39:58 `sdx55-gnss-sleep` 停 GNSS、
+  进入 `PM: suspend entry (s2idle)`，13:40:05 `PM: suspend exit` 并自动重启 GNSS；
+  用户确认屏幕亮起回到锁屏。`rtcwake -m mem` 直接写 `/sys/power/state` 绕过
+  sleep hooks，不适用于此验证。WoWLAN 已设 magic 并在 resume 后 `iw` 显示 enabled，
+  但没有实际发送 magic packet 测试唤醒。RTC 时钟仍为 1970，休眠时长不精确。
+- **resume 后 ModemManager 丢 modem（已 workaround）**：resume 后 `mmcli -L` 无 modem，
+  MM 只用 generic 插件/AT 探测失败（“Failed to find primary AT port”）。手动
+  `systemctl restart ModemManager` 可恢复。新增 sleep.target hook
+  `oneplus-modem-resume-recover.service`：resume 等 5s，无 modem 才重启 ModemManager；
+  第三次 suspend 自动执行并恢复（13:47:36 无 modem → 13:47:41 modem 重建 → mobile
+  connected，qmapmux0.0 IPv4 10.2.239.155/29 + IPv6 ping 通）。地址会变；
+  root cause 仍未修进 Nura 补丁或 ModemManager。
+- **GNSS**：20s 读到 162 行/6288B NMEA（含 GPGGA/GSV 等，12 卫星，室内无 fix）。
+  普通用户读 `/dev/gnss-sdx55` 曾被拒（PTY root:tty 0600）；新增
+  `sdx55-gnss-fix-permissions` + unit drop-in，服务重启后自动 `chgrp dialout; chmod 640`，
+  mobian 已直接读到 NMEA。未验证 gpsd/室外 fix。
+- **蓝牙**：`bluetoothctl --timeout 15 scan on` 发现 20 台设备；与 **一加 13**
+  (`74:E1:47:AB:57:6C`) 配对成功（Paired/Trusted yes），
+  `bluetoothctl connect` → Connection successful、Connected yes。蓝牙音频等未测。
+- 完整记录见 [P2-SLEEP-GNSS-BT.md](P2-SLEEP-GNSS-BT.md)。

@@ -1,0 +1,13 @@
+[Unit]
+Description=Recover ModemManager after sleep if the modem is missing
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/usr/local/bin/oneplus-modem-resume-recover
+
+[Install]
+WantedBy=sleep.target

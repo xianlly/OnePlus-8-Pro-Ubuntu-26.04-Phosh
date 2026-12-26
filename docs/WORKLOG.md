@@ -711,3 +711,38 @@
   daemon/logind Session.Unlock 路线未做。ScreenSaver.SetActive(false) 曾调用尝试解除。
 - 新增 docs/P2-FINGERPRINT.md；更新 lock fingerprint/warning、README、验收文档、
   FEATURE-MATRIX S06、P2-AUDIO-MIC-GAIN。重启后模板保留尚未复测。
+
+## 2026-12-26 — 休眠唤醒、GNSS NMEA/权限、蓝牙扫描配对 + MM resume workaround
+
+- 预检：电池 84% Discharging，/sys/power/state s2idle，有 delay 类 inhibitor 无
+  sleep block；sdx55-gnss(-sleep).service enabled；WiFi WoWLAN 从 default 改 magic。
+  `rtcwake -m mem -s15` 直接写 /sys/power/state，绕过 systemd sleep hooks：GNSS 没停，
+  ~3s 就 wake。改 `rtcwake -m no -s15` + `systemctl suspend`：13:39:58 sdx55-gnss-sleep
+  finished（停 GNSS）→systemd-suspend→PM suspend entry s2idle→13:40:05 exit→GNSS
+  restarted；用户确认屏幕亮起回到锁屏。RTC 仍是 1970，实际时长不精确（约 7s），
+  没有长时/手动电源键/真实 WoW magic packet 测试；iw 在 resume 后显示 WoWLAN enabled
+  magic。
+- 第二次 suspend 后：mmcli -L No modems，MM 日志 resume 13:40:09 只创建 generic
+  插件 modem（3 ports 17cb:17cb:0306）失败 Failed to find primary AT port，qmapmux 全部
+  DOWN。QRTR 仍在（qrtr-lookup node3）。手工 `systemctl restart ModemManager` 恢复：
+  qcom-soc 插件重建 Modem/0 connected/5gnr，mobile 自动 active，qmapmux0.0 IPv4+IPv6，
+  ping 223.5.5.5 / 2400:3200::1 通。
+- Workaround：新 build/device-files/oneplus-modem-resume-recover(.service)；
+  Before=sleep.target, WantedBy=sleep.target, ExecStop 在 resume 后跑：sleep5 -> mmcli -L
+  无 /Modem/ -> restart ModemManager -> 轮询15s。overlay 安装 helper+unit 并 link
+  sleep.target.wants。第三次 suspend 13:47:29→13:47:30：13:47:36 hook 日志
+  “no modem after resume; restarting ModemManager”→13:47:41 recreated →mobile active、
+  qmapmux0.0 10.2.239.155/29 + IPv6 ping OK。root cause 未解决，地址会变。
+- GNSS：sdx55-gnss.service active，/dev/gnss-sdx55 -> /dev/pts/0；sudo 20s 读 162 行
+  6288B NMEA（GPGGA/GNGNS/GPVTG/GPRMC/GPGSA/GNGSA/GPGSV），12 卫星，室内无 fix。
+  普通用户读被拒：PTY root:tty 0600（Nura os.openpty 未 chmod/chown）。新增 helper
+  sdx55-gnss-fix-permissions + unit drop-in sdx55-gnss-permissions.conf
+  （ExecStartPost，等 symlink 后 chgrp dialout chmod 640），overlay 安装。restart
+  sdx55-gnss 后 PTY root:dialout 640，mobian 直接读到 300B NMEA。gpsd/室外 fix 未测。
+- 蓝牙：BlueZ 5.85 hci0 powered。`bluetoothctl scan on` 非交互因 EOF 立刻退（只有
+  SetDiscoveryFilter）；`bluetoothctl --timeout 15 scan on` 正确发现 20 台。用户配对
+  一加 13 (74:E1:47:AB:57:6C) 成功：info Paired/Trusted yes；之后
+  bluetoothctl --timeout 15 connect ... → Connection successful, Connected yes。
+  蓝牙音频等未测。
+- 新增 docs/P2-SLEEP-GNSS-BT.md；更新 lock suspend_resume/gnss/bluetooth/warning、
+  README、P2-HARDWARE-VALIDATION、FEATURE-MATRIX N02/N03/C04/P01、WORKLOG。

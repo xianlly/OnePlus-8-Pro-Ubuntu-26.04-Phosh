@@ -24,8 +24,8 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
 | N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 未开始 |
-| N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 未开始 |
-| N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 未开始 |
+| N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 通过：发现 20 台；配对并连接一加 13 成功（Paired/Connected yes） |
+| N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 部分通过：magic 已启用、systemctl suspend/RTC 唤醒通过；未实际发 magic packet |
 | A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 未开始 |
 | A02 | 通话音、回声消除、3 麦克风 | README/docs：工作；OnePlus vocproc 拓扑 | 真机 VoLTE/2G 通话听感正常；无回声 | 未开始 |
 | A03 | USB-C/DisplayPort 音频 | README：DisplayPort 音频可用，但睡眠后存在已知问题 | 插外接显示时音频与扬声器切换符合 Nura | 未开始 |
@@ -48,7 +48,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | C01 | 移动数据（LTE/5G、QMAP 复用） | README：工作；Nura 模块 `qmapmux*`；需 SIM/APN | `mmcli` 注册；NetworkManager 建立数据；可访问网络 | 部分通过：手工 `nmcli con up mobile` 可 IPv4+IPv6 curl；重启自动重连竞态未修复 |
 | C02 | SMS | README：工作，含 IMS SMS | 发送 SMS 成功并收到 | 通过（2026-12-26，Chatty 用户确认） |
 | C03 | 通话：VoLTE/2G | README：工作；需要 `81voltd`（IMS Data） | 呼出/呼入，通话状态 active，双方可听 | 出站通话通过（2026-12-26；sdx55-callaudio 加载 hs-lte-wb.bin；呼入/免提未单独验证） |
-| C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 未开始 |
+| C04 | GPS/GNSS | README：`/dev/gnss-sdx55` NMEA；gpsd 可按需安装 | `gpsd`/gnss 设备获得 NMEA；室外定位 | 部分通过：20s NMEA 162 行、12 卫星；无 fix（室内），gpsd 未测；已修普通用户读取权限 |
 
 ## E. 相机、视频
 
@@ -62,7 +62,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| P01 | 休眠/唤醒 | README：`s2idle`、电源键、RTC、WoW；modem 唤醒等链路 | `systemctl suspend` 后能按 Nura 支持的方式唤醒 | 未开始 |
+| P01 | 休眠/唤醒 | README：`s2idle`、电源键、RTC、WoW；modem 唤醒等链路 | `systemctl suspend` 后能按 Nura 支持的方式唤醒 | 通过（RTC 唤醒；gnss-sleep 生效）。resume 后 ModemManager 丢 modem，已用 oneplus-modem-resume-recover hook 自动重启恢复；地址会变，长时/来电/真实 WoW 未测 |
 | P02 | 充电/电量 | README：5 V 最高约 2 A；快充/无线充电未完成 | 接入充电器显示充电；电量读数/截止正确；不要求快充/无线充 | 未开始 |
 | O01 | 震动、手电筒 | README：工作 | 开关手电筒；触发震动；`white:flash` 能被 Phosh 发现（若 Phosh 暴露） | 未开始 |
 | O02 | NFC 读取 | README：读取标签工作；写入/卡模拟未测 | `neard` 可初始化 NFC，读标签；写入/卡模拟不要求 | 未开始 |

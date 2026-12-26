@@ -130,6 +130,19 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Nura's sdx55-gnss PTY is root:tty 0600; README says normal users can read
+# /dev/gnss-sdx55. Give the dialout group read access after every start.
+install -Dm755 "$REPO/build/device-files/sdx55-gnss-fix-permissions" \
+    "$ROOTFS/usr/local/bin/sdx55-gnss-fix-permissions"
+install -Dm644 "$REPO/build/device-files/sdx55-gnss-permissions.conf" \
+    "$ROOTFS/etc/systemd/system/sdx55-gnss.service.d/10-nmea-permissions.conf"
+# Resume workaround: ModemManager sometimes fails to re-create the qcom-soc
+# QRTR modem after suspend (generic AT probe only). Restart only if mmcli has
+# no modem once the system has resumed and MM had a few seconds to settle.
+install -Dm755 "$REPO/build/device-files/oneplus-modem-resume-recover" \
+    "$ROOTFS/usr/local/bin/oneplus-modem-resume-recover"
+install -Dm644 "$REPO/build/device-files/oneplus-modem-resume-recover.service" \
+    "$ROOTFS/etc/systemd/system/oneplus-modem-resume-recover.service"
 cat > "$ROOTFS/etc/systemd/system/sdx55-sim.service" <<'UNIT'
 [Unit]
 Description=SDX55 SIM activation
@@ -215,6 +228,7 @@ link_unit multi-user.target sdx55-gnss.service /etc/systemd/system/sdx55-gnss.se
 link_unit multi-user.target sdx55-sim.service /etc/systemd/system/sdx55-sim.service
 link_unit multi-user.target sdx55-callaudio.service /etc/systemd/system/sdx55-callaudio.service
 link_unit sleep.target sdx55-gnss-sleep.service /etc/systemd/system/sdx55-gnss-sleep.service
+link_unit sleep.target oneplus-modem-resume-recover.service /etc/systemd/system/oneplus-modem-resume-recover.service
 link_unit multi-user.target 81voltd.service /usr/lib/systemd/system/81voltd.service
 link_unit multi-user.target oneplus-modem-bootstrap.service /etc/systemd/system/oneplus-modem-bootstrap.service
 link_unit multi-user.target oneplus-mhi-retry.service /etc/systemd/system/oneplus-mhi-retry.service

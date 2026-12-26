@@ -1,0 +1,26 @@
+#!/bin/sh
+# After resume ModemManager can fail to rediscover the QRTR qcom-soc modem
+# (it only tries the generic AT plugin and logs "Failed to find primary AT
+# port"). Give it a few seconds, then restart only when no modem exists.
+# Called as ExecStop of the sleep.target hook, i.e. after resume.
+
+log() { echo "oneplus-modem-resume-recover: $*"; }
+sleep 5
+if mmcli -L 2>/dev/null | grep -q '/Modem/'; then
+    log "modem present after resume"
+    exit 0
+fi
+log "no modem after resume; restarting ModemManager"
+systemctl restart ModemManager.service || log "restart request failed"
+
+i=0
+while [ "$i" -lt 15 ]; do
+    sleep 1
+    if mmcli -L 2>/dev/null | grep -q '/Modem/'; then
+        log "modem recreated after ModemManager restart"
+        exit 0
+    fi
+    i=$((i + 1))
+done
+log "modem still missing after ModemManager restart"
+exit 0

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Nura's sdx55-gnss creates its NMEA pseudo-terminal with root:tty 0600 and
+# no chmod, but its README says a normal user can `cat /dev/gnss-sdx55`.
+# On this rootfs the user is in dialout; give the PTY group read access.
+# Run as ExecStartPost of sdx55-gnss.service (and again on every service
+# restart, including the sleep/resume restart).
+i=0
+while [ ! -e /dev/gnss-sdx55 ] && [ "$i" -lt 100 ]; do
+    sleep 0.05
+    i=$((i + 1))
+done
+p=$(readlink -f /dev/gnss-sdx55 2>/dev/null) || exit 0
+[ -c "$p" ] || exit 0
+chgrp dialout "$p" 2>/dev/null || true
+chmod 640 "$p"
