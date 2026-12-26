@@ -4,11 +4,12 @@
 Android b 槽仍可启动。`super`、`boot_b`、`dtbo_b` 未改。前序首启记录见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。本文是之后通过 Wi‑Fi SSH 的实测。
 
-> **2026-12-26 18:08 更新**：手机现在运行的是 clean rebuilt candidate（sparse
-> `774b76d5…`），**下面大部分硬件实测来自此前的 live rootfs**，不全是当前镜像复测。
-> 当前候选已复验：两次冷启动到 Phosh、USB Code10 修复/SSH/通知、移动数据自动重连、
-> qbootctl、80GiB grow；Wi-Fi/传感器等未全复测，其中 sensor 因未注入本地
-> vendor/odm config+DSP 而当前不可用。新证据见
+> **2026-12-26 19:08 更新（v2）**：手机现在运行的是 clean rebuilt candidate v2
+>（sparse `e7e3001a…`），包含**本地备份恢复的传感器数据**。当前候选已复验：两次
+> 冷启动到 Phosh、USB Code10 修复/SSH/通知事件、移动数据自动重连、qbootctl、
+> 80GiB grow、WiFi 连接（profile 本地恢复，第二次 boot 自动重连）、**传感器六类
+> `ssccli` 读数及首次/第二次 boot 自动 active**。下面大部分其他硬件实测仍来自此前
+> live rootfs（音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v2 全复测）。新证据见
 > [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 ## 网络发现与访问
@@ -137,15 +138,17 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
 - `build/device-files/oneplus-mhi-retry(.service)` 并把 `oneplus-mhi-retry.service` enable
 - enable `qsee-app-loader@gfp9608.service`（受 `25-ta-present.conf` 条件约束）
 
-**未纳入镜像**：指纹 TA/Android vendor sensor config/ACDB/proximity 校准来自本机的
-`backup-phone-20261210` 与 Android b 分区，属于设备专属专有数据，不应写进普通 Git
-镜像；它们是在实机上通过 SSH 安装的。`oneplus-ota-fetch` 在实机已被 disable，等可正常
-访问 Google 的环境再决定是否恢复。
+**当时未纳入旧镜像**（历史）：指纹 TA/Android vendor sensor config/ACDB/proximity
+校准来自本机的 `backup-phone-20261210` 与 Android b 分区，属于设备专属专有数据，
+不应写进普通 Git 镜像；当轮是在实机上通过 SSH 安装的。**后续 v2 本地构建已通过
+`build/inject-local-proprietary-data.sh` 与 `build/inject-local-sensor-data.sh`
+本地注入 TA/voicecal/sensor config/dsp/persist 校准；它们仍不在 Git。**
+`oneplus-ota-fetch` 在本地实机被 disable（本地覆盖 `ENABLE_OTA_FETCH=0`），
+tracked overlay 默认已恢复为 enable（公开/GitHub OTA 路径）。
 
-**重要**：以上实机运行时修改尚未重新打包成 raw/sparse；`config/p2-candidate.lock.json`
-顶部的 hashes 仍是第一次成功启动到 Phosh 的镜像（不含这些后加文件）。下一步需在
-chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock 与 SHA；然后才可声称
-“新候选包含全部修复”。实机当前 rootfs 已含修复并已重启验证。
+**历史注记**：写这一段时以上实机修改尚未重打包；后续 v1（USB 修复）与 v2（本地传感器
+恢复）已重打包、刷机并更新 lock/hash。当前状态以 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)
+和 lock 的 `clean_candidate_rebuild` 为准。
 
 ## 移动数据后续（2026-12-26，已通过）
 

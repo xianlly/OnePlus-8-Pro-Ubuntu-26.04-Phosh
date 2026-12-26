@@ -110,3 +110,33 @@ flatpakrepo 再用 `remote-modify --url=https://mirrors.ustc.edu.cn/flathub`**�
 - 待续：给 appstream 刷新加真实联网/成功后重试；评估其他镜像或官方源；实际装/启动
   一个 Flathub 应用并在 GNOME Software 目视。此前 live 在 WiFi 下的成功记录仍保留，
   但不能算作 clean candidate 的 AppStream 验收。
+
+## v2 连上 WiFi 后重试：remote-ls 可用，AppStream 仍卡在 delta（19:08）
+
+v2 刷机后通过本地保存的 NM profile 恢复 WiFi（`wlp1s0 connected Xiaomi Pad 5`，
+192.168.7.146，第二次冷启动后自动 192.168.7.236）。随后：
+
+- `oneplus-flathub-sjtu.service` 成功；final repo config 的 remote URL 仍为
+  `https://mirror.sjtu.edu.cn/flathub`。
+- **`flatpak remote-ls --system --app --columns=name,application flathub` 成功**
+  列出应用（lm-studio、opencode、BlueBubbles、Cantara、chunker、comaps、calculator
+  等等），说明 remote summary 和 WiFi 网络可用。
+- `sudo systemctl start oneplus-flathub-appstream.service` 在 WiFi 下跑满
+  `TimeoutStartSec=300`，结果 `timeout`；没有 appstream 文件、`flatpak search` 无结果。
+- 多轮手动 `flatpak update --appstream -y --ostree-verbose`（均未完成）：
+  - SJTU URL，普通，900s：下载并应用约 50MB 的 static delta、写 commit 后，
+    连接停在 SJTU 端点数分钟不前进，timeout；
+  - SJTU + 临时关闭 IPv6 默认路由 + `--no-static-deltas`，900s：同样在 delta 阶段停；
+  - SJTU + repo config `http2=false`：下载并 execute 50MB delta、写 commit 后，卡在
+    下一个 delta part；
+  - 临时 remote URL 改官方 `https://dl.flathub.org/repo/` + `http2=false`：在
+    `starting fetch of deltapart .../1` 时停住；
+  - 清空 `repo/tmp` partial staging 和 summaries 后用 `--no-static-deltas` 重试：
+    新 staging 仍拉 delta index/part，写 commit 后停下。
+- 检查：WiFi 下 `curl` 到 Flathub 仅约 66–180KB/s 且不稳定；SJTU summary 现在 302 →
+  ftp.sjtu.edu.cn → dl.flathub.org。但单纯带宽慢不足以解释——日志显示写 commit 后
+  长时间完全无进度，多个 URL/HTTP2 设置相同。疑似 Flathub/OSTree 的 indexed delta
+  上游问题，本地未能定根因。
+- 试验后已恢复 live repo config 为 SJTU、移除 `http2=false`、清掉 partial staging；
+  没改 tracked overlay 里的 appstream service timeout（后续若上游恢复，建议加真正重试/延长 timeout）。
+- **结论：Flathub 只到 remote-ls，AppStream/search/实际安装仍未通过。**

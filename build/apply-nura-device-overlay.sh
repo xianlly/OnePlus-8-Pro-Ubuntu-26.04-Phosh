@@ -8,6 +8,12 @@
 #
 # Usage (as root):
 #   build/apply-nura-device-overlay.sh ROOTFS_DIR PMAPORTS_APPLIED_DIR
+# Environment:
+#   ENABLE_OTA_FETCH=1 (default) keeps Nura's oneplus-ota-fetch.service enabled
+#     for public/GitHub builds that fetch the proprietary files from Google OTA.
+#   ENABLE_OTA_FETCH=0 disables it for an owner-local build that injects its
+#     own backup data with build/inject-local-proprietary-data.sh and
+#     build/inject-local-sensor-data.sh.
 #
 # PMAPORTS_APPLIED_DIR must be the pmaports 435205da tree after applying Nura's
 # reference/nura/pmaports-patches/*.patch series (100 patches), e.g. built by
@@ -260,11 +266,23 @@ link_unit() {
     ln -sfn "$source" "$ROOTFS/etc/systemd/system/$target.wants/$unit"
 }
 link_unit sysinit.target dsp-firmware.service /usr/lib/systemd/system/dsp-firmware.service
-# The fetcher is installed but deliberately not enabled: on the local test
-# network Google's OTA endpoint is unreachable, so it retried indefinitely.
-# The live device used the user's own backup for the (non-redistributable)
-# TA/sensor/voice files and disabled this unit; keep that state on clean boot.
-rm -f "$ROOTFS/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service"
+# Default: keep Nura's oneplus-ota-fetch enabled. Public/GitHub builds are
+# expected to obtain the proprietary TA/sensor/voice files this way (GitHub's
+# runners can reach Google). The owner's local offline candidate instead passes
+# ENABLE_OTA_FETCH=0 because it injects the user's own backup data.
+ota_enabled=${ENABLE_OTA_FETCH:-1}
+case "$ota_enabled" in
+    1)
+        link_unit multi-user.target oneplus-ota-fetch.service /usr/lib/systemd/system/oneplus-ota-fetch.service
+        ;;
+    0)
+        rm -f "$ROOTFS/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service"
+        ;;
+    *)
+        echo "ENABLE_OTA_FETCH must be 0 or 1" >&2
+        exit 2
+        ;;
+esac
 link_unit multi-user.target slpi-guard.service /usr/lib/systemd/system/slpi-guard.service
 link_unit multi-user.target hexagonrpcd-sdsp.service /usr/lib/systemd/system/hexagonrpcd-sdsp.service
 link_unit multi-user.target hexagonrpcd-adsp-rootpd.service /usr/lib/systemd/system/hexagonrpcd-adsp-rootpd.service

@@ -1010,3 +1010,53 @@
   `P2-CANDIDATE.md`、`P2-REPRODUCIBILITY.md`、`P2-USB-NETWORK.md`、`P2-FLATHUB.md`、
   `P2-CHINESE-INPUT.md`、`FEATURE-MATRIX.md`、README 与 p2-candidate.lock。锁的
   rootfs/current_device_state 换新候选，旧候选/旧 warnings 留作 previous/historical。
+
+## 2026-12-26 18:20–19:08 — v2：本地备份恢复传感器；WiFi 重试 Flathub；OTA 默认拆开
+
+- 用户要求：传感器在**公开/GitHub 构建**保留默认 OTA（不靠本地备份）；本机用
+  `C:\Users\xiany\Desktop\oneplus8pro-debian\backup-phone-20261210\op8p-backup` 等
+  本地备份；Flathub 在连上 WiFi 后重试；之后再做完整 from-zero 复测。
+- OTA 路径参数化：`build/apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认改回
+  **1**（enable oneplus-ota-fetch.service）；本地 `ENABLE_OTA_FETCH=0` 才禁用。
+  `assemble` 去掉了“OTA fetcher 必须 disabled”的断言并打印当前状态；不再删除
+  `/var/lib/hexagonrpcd/sensors-registry`。本地 v2 构建明确用 0。
+- 本地 sensor 数据（不提交 Git）：
+  - `.work/android-vendor-config/{vendor-sensors.tar,odm-sensor.tar}` 复制到
+    `.work/p92-local-sensors/`；sha256 `eaf50024…` / `55a3cdb0…`；
+  - 从手机 `/dev/disk/by-partlabel/dsp_a` 只读挂载 tar `sdsp/` → `p92-dsp-sdsp.tar`
+    （9 文件 1.7MB，sha `2fdc9abe…`；之后 umount）；
+  - 用户 `op8p-backup\phone-firmware.tar` 只取 `stk2232_0_platform.ps.fac_cal` 406B；
+  - 新增 `build/inject-local-sensor-data.sh`：合并 100 config JSON + `mainline_amd_sw_enabled`
+    + sns_reg/socinfo，chroot 跑 `sscregistrygen -p MTP -s 356`（604 源 registry），
+    复制 sdsp + `.from-dsp_a`、fac_cal，`systemd-tmpfiles --create` 预置 604（含目录 608）
+    /var/lib registry。注意 `/dev/iio*` 不是 libssc 路径的判据，iio active + ssccli 有值为准。
+- 生成 **v2 images-v2**：raw sha `11a01f68…133440e`、zstd `8683b06d…c864984`（1,491,095,250 B）、
+  sparse `e7e3001a…8f72e5`（4,224,349,048 B）；e2fsck clean，100704 files /
+  1083791 blocks used（共 2097152）。复制覆盖 D `.work/p2-clean/`。v1 hashes 留 lock 的
+  previous_clean_candidate_v1。
+- 通过 USB SSH `systemctl --reboot-argument=bootloader reboot` 进 fastboot，刷 v2
+  sparse 到 debian：17/17 段 OKAY，72.223s。重启后进 Phosh/USB NCM 正常；
+  `resize2fs /dev/sda23` 再次在线 8→80GiB（79G/4.1G used/75G avail）。
+- 第一次 boot 传感器：hexagonrpcd-sdsp + iio-sensor-proxy active；ssccli
+  加速度计 ~0.81/0.50/9.80、light 51.8 lux、proximity FAR、gyro/mag/compass 有值。
+  移动数据 attempt2 10:58:40Z stable；USB NCM、SSH、通知用户 unit/Event 正常。
+- WiFi：v2 镜像不含 profile；刷后通过 USB SSH 从本地保存的 NM profile
+  (`/home/xiany/.../p92-local-wifi/...`，600，不入库) 恢复到手机，连 Xiaomi Pad 5
+  `192.168.7.146/24`。第二次 cold boot 自动连接成功 `192.168.7.236/24`。
+- 第二次 `systemctl reboot`（11:05:10Z）：11:08:36 uptime 3min，is-system-running
+  running、--failed 空；qbootctl 11:05:16Z already+Marked successful；USB PnP
+  `USB\VID_1D6B&PID_0103\postmarketOS` + UsbNcm Host #34；mobile 11:07:47Z stable；
+  传感器自动 active：accel 0.837/0.536/9.797、light 159.1 lux、FAR、gyro
+  -0.933/0.321/0.773、mag 193.57/71.62/-36.53 μT、compass 290.99°。
+- Flathub 重试（WiFi）：remote-ls `--app` 成功列出应用（lm-studio, opencode,
+  BlueBubbles, Cantara, chunker, comaps, calculator...）；ensure service 设 URL 成功。
+  但 appstream service 300s timeout；手动 verbose 多轮：SJTU 900s、强 IPv4 +
+  --no-static-deltas 900s、http2=false（下载/execute 50MB delta 写 commit 后卡）、
+  临时官方 URL http2=false（卡 fetch delta part 1）、清 staging/cache 后 --no-static-deltas
+  仍拉 delta 卡住；没有 appstream cache、search 无结果、未装 app。试后恢复
+  URL=SJTU、移除 http2=false、清 partial staging。疑 Flathub/OSTree indexed delta
+  上游问题，未定根因。
+- 文档：重写 P2-CLEAN-CANDIDATE、P2-STATUS-SUMMARY；更新 README、P2-CANDIDATE、
+  P2-REPRODUCIBILITY、P2-USB-NETWORK、P2-FLATHUB、P2-HARDWARE-VALIDATION、
+  P2-MOBILE-AUTOCONNECT、P2-ROOTFS-GROW、FEATURE-MATRIX 与 lock（v2 + previous v1）。
+  完整 GitHub Actions from-zero 留待下一步复测。

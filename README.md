@@ -5,17 +5,21 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **2026-12-26 18:08 当前状态**：**clean candidate 已重打包、刷机并两次冷启动验证。**
-> 新 rootfs raw SHA-256 `706066b8…54b80ce`、sparse `774b76d5…f60117a`（8GiB ext4）；
-> 手机上已在线 `resize2fs` 到 80GiB（79G 总 / 4.1G 用 / 75G 可用）。USB 修复生效：
-> Windows 显示 `USB\VID_1D6B&PID_0103\POSTMARKETOS` OK、UsbNcm Host Device #34 OK、
-> 172.16.42.2/24，`ssh mobian@172.16.42.1` 可用；用户看到 USB mode 通知；移动数据
-> 两次开机都在 attempt 2 报告 `mobile up and stable`，并实测 ping/HTTPS 200；
-> qbootctl 成功标记 a 槽、systemd running 且 0 failed。总览见
+> **2026-12-26 19:08 当前状态（v2，已恢复传感器）**：v2 clean candidate 已刷机并
+> 两次冷启动验证。rootfs raw SHA-256 `11a01f68…133440e`、sparse `e7e3001a…8f72e5`
+> （8GiB ext4）；手机已再次在线 `resize2fs` 到 80GiB（79G 总 / 4.1G 用 / 75G 可用）。
+> **传感器通过**：用用户本地备份注入了 vendor/odm sensor config、9 个 dsp_a sdsp 文件、
+> 604 个 registry 文件与 persist 校准；`hexagonrpcd-sdsp`、`iio-sensor-proxy` 两次
+> 启动都 active，ssccli 加速度计/光线/距离/陀螺仪/磁力计/指南针均有读数。
+> USB POSTMARKETOS NCM + SSH、usb-moded-notify Event、移动数据自动重连（两次 boot）、
+> qbootctl、systemd running/0 failed、WiFi 自动连接（第二次 boot）均通过；见
 > [`docs/P2-CLEAN-CANDIDATE.md`](docs/P2-CLEAN-CANDIDATE.md) 与
 > [`config/p2-candidate.lock.json`](config/p2-candidate.lock.json)。
-> **已知缺口**：本候选未注入 sensor DSP/config（iio inactive）；Flathub remote 已指
-> SJTU 但 AppStream 刷新未成功；Wi-Fi 凭据不在镜像中；全 from-zero CI 仍未实际跑。
+> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认已恢复为 **1**（GitHub/公开
+> 构建用 Nura 默认 Google OTA）；本地 v2 构建显式设 0，用用户备份。
+> **已知缺口**：Flathub `remote-ls` 可用，但 WiFi 下 AppStream 刷新仍卡在 Flathub
+> delta 下载（多轮重试/超时，无 appstream cache、search 无结果）；WiFi profile 不入镜像，
+> 本地测试是刷机后手动恢复；GitHub Actions from-zero 全链路尚未实际复测。
 > 下面的大段是此前 live 验证的历史记录（不代表当前镜像的全部复测范围）。
 
 > **历史状态（clean candidate 之前）：P2 候选已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到

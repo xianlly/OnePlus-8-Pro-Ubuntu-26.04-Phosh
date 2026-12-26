@@ -54,3 +54,6 @@ old_desc_blocks = 1, new_desc_blocks = 10
   UUID 仍 `89d1f32b-514d-465e-94a5-39ca88cde79e`、state clean。
 - 之后 `df -h /`: `/dev/sda23 79G 4.1G 75G 6% /`。仍然**没有改 GPT**、没有改 boot/super。
 - 8GiB raw/zstd/sparse 镜像本身 hash 不受在线 resize 影响。
+- **v2（sensor-local，sparse `e7e3001a…`）** 刷机后再次只得到 8GiB ext4，已再次在线
+  `resize2fs /dev/sda23` 到 20971520 块：`df -h /` → `/dev/sda23 79G 4.1G 75G 6% /`，
+  UUID 仍正确，仍未改 GPT 或任何分区表。

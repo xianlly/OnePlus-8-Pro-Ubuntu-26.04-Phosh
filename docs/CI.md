@@ -45,6 +45,21 @@
 - 发布 job：当前 workflow 只上传 Actions artifacts，不创建 GitHub Release。
 - 无 secret 使用：没有 WiFi/APN/SSH/账号凭据；这些不能进入仓库。
 
+## 传感器 / OTA 路径约定（2026-12-26 19:08）
+
+- **公开/GitHub 构建保留默认 Nura OTA**：`build/apply-nura-device-overlay.sh`
+  的 `ENABLE_OTA_FETCH` 默认是 `1`，会重新 enable
+  `oneplus-ota-fetch.service`。公开构建不要传 0，也不要注入本地备份。
+  `oneplus-ota-fetch` 需要到 Google 官方 OTA；设计假设 GitHub hosted runner 可达
+  Google，但**尚未实际在 GitHub Actions 跑过**。
+- 本机离线路径才用 `ENABLE_OTA_FETCH=0` 加
+  `build/inject-local-proprietary-data.sh` / `build/inject-local-sensor-data.sh`，
+  数据来自用户自己的备份，不入仓库。
+- 目前 `.github/workflows/` 仍只有 base rootfs、kernel 和静态检查；还没有把
+  build-userland → overlay → finalize → OTA → 8GiB image 串成真正可跑的
+  full-candidate/from-zero workflow。v2 仍是 prepared P1 probe rootfs 上重建；
+  待 Flathub/传感器两项收尾后按用户要求复测 from-zero。
+
 ## 运行前检查清单（首次远程）
 
 1. 仓库 public 且 Actions 启用；或设置 `ARM64_RUNNER` 变量指向具备 arm64 的 runner。

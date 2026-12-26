@@ -36,7 +36,6 @@ rm -rf "$ROOTFS/root/.cargo" "$ROOTFS/root/.cache" "$ROOTFS/root/probe-src" 2>/d
 rm -rf "$ROOTFS/usr/src"/* 2>/dev/null || true
 rm -rf "$ROOTFS/run/user" 2>/dev/null || true
 chmod -R u=rwX,go=rX "$ROOTFS/usr/local/share/nura" 2>/dev/null || true
-rm -rf "$ROOTFS/var/lib/hexagonrpcd/sensors-registry" 2>/dev/null || true
 rm -f "$ROOTFS/etc/resolv.conf" "$ROOTFS/etc/machine-id"
 ln -s ../run/systemd/resolve/stub-resolv.conf "$ROOTFS/etc/resolv.conf"
 : > "$ROOTFS/etc/machine-id"
@@ -47,9 +46,13 @@ ln -s ../run/systemd/resolve/stub-resolv.conf "$ROOTFS/etc/resolv.conf"
 [ "$(readlink "$ROOTFS/etc/systemd/system/gdm3.service" || true)" = /dev/null ] || { echo "gdm3 not masked" >&2; exit 1; }
 [ "$(readlink -f "$ROOTFS/etc/systemd/system/default.target")" = /usr/lib/systemd/system/graphical.target ] || { echo "default target not graphical" >&2; exit 1; }
 grep -q 'XDG_CURRENT_DESKTOP=Phosh:GNOME' "$ROOTFS/etc/greetd/config.toml" || { echo "greetd env missing" >&2; exit 1; }
-[ ! -e "$ROOTFS/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service" ] || { echo "OTA fetcher unexpectedly enabled" >&2; exit 1; }
 grep -q 'VA_DEC0 Volume.*74' "$ROOTFS/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf" || { echo "mic gain patch missing" >&2; exit 1; }
 [ -s "$ROOTFS/home/mobian/.config/dconf/user" ] || { echo "mobian gsettings not written" >&2; exit 1; }
+if [ -e "$ROOTFS/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service" ]; then
+    echo "== oneplus-ota-fetch.service: ENABLED (default public/OTA path)"
+else
+    echo "== oneplus-ota-fetch.service: disabled (local backup path)"
+fi
 
 mkdir -p "$OUTDIR"
 RAW="$OUTDIR/ubuntu-resolute-phosh.img"

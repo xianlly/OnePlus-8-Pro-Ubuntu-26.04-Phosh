@@ -115,3 +115,7 @@ autoconnect=false
   `ping -I qmapmux0.1 -c2 223.5.5.5` 2/2 收包、0% loss、avg 51.7ms；`curl -4
   https://www.baidu.com` HTTP 200；`mmcli` connected/5gNR/44%。clean candidate
   两轮冷启动都成功，见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。
+- **v2（sensor-local，sparse `e7e3001a…`）**：再次两次启动都通过——
+  attempt2 于 10:58:40Z `mobile up and stable`（首次启动）、11:07:47Z 再次
+  `mobile up and stable`（第二次 cold boot）；第二次 boot `systemd running`、0 failed，
+  mobile `connected`。

@@ -3,14 +3,18 @@
 日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
 **这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
 
-> **2026-12-26 18:08 更新**：之后已经把这套步骤再向前推进到一次**已刷机、两次冷启动
-> 验证的 clean rebuilt candidate**（raw `706066b8…`、sparse `774b76d5…`）；新增并实测
+> **2026-12-26 19:08 更新（v2）**：在 v1 clean candidate 基础上，用本地备份注入 sensors
+> 后得到 **v2**（raw `11a01f68…`、sparse `e7e3001a…`；已刷机并两次冷启动验证）。
+> v2 新增并实测 `build/inject-local-sensor-data.sh`；v1 已新增
 > `build/install-phosh-runtime-packages.sh`、`build/configure-mobian-input-sources.sh`、
 > `build/inject-local-proprietary-data.sh`、`build/assemble-p2-rootfs-image.sh`，并修了
 > `build/p1-rootfs.sh`（跳过自定义非 apt 包 unudhcpd）和 `build/build-userland.sh`
-> （usb-signaller 先 `cargo fetch --locked` 再 `--frozen` 编译）。最新结果/限制见
-> [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**仍然不是从空 base tarball 到
-> image 的单命令 CI job**：它从 P1 已编好的 prepared probe rootfs 树出发。
+> （usb-signaller 先 `cargo fetch --locked` 再 `--frozen` 编译）。
+> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=1（公开/GitHub 保留 Nura
+> 默认 OTA 服务 enable）；本地构建传 `ENABLE_OTA_FETCH=0` 后注入用户自己的备份。
+> 最新结果/限制见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**仍然不是从空
+> base tarball 到 image 的单命令 CI job**：起点是 P1 已编好的 prepared probe rootfs；
+> GitHub Actions from-zero 尚未实际执行，Flathub AppStream 仍未成功。
 
 ## 已入库
 

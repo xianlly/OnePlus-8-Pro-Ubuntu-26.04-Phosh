@@ -370,3 +370,13 @@ Get-NetAdapter
 结论：Windows USB Code10 的根因修复在真正刷入的 clean candidate 上连续两次冷启动
 通过，不只是 Nura g1 A/B 推断。完整复验/未测边界见
 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。
+
+### v2（本地传感器恢复）后的再次确认
+
+2026-12-26 19:08：刷入 v2 sparse `e7e3001a…8f72e5` 后，USB 修复、NCM、USB SSH
+仍同样正常：Windows PnP 显示 `USB\VID_1D6B&PID_0103\postmarketOS` + UsbNcm
+Host Device #34，IP 172.16.42.2/24；第二次冷启动后 `pnputil` 再次确认该
+POSTMARKETOS 实例/UsbNcm Host Device #34 正常，qbootctl 成功，`Event: USB connected`
+和 developer mode 的日志仍在。usb-signaller 二进制 hash 仍
+`2b30d95f…579871`，没有改。通知在 v2 没有让用户再次目视确认（v1 已确认；v2 是同一
+候选 lineage，仅增加了本地 sensor 数据）。

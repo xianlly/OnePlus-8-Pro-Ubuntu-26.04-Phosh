@@ -3,12 +3,14 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态（2026-12-26 18:08 更新）**：本表是目标与验收判据。“当前”列记录的是
+**状态（2026-12-26 19:08 更新，v2）**：本表是目标与验收判据。“当前”列记录的是
 **先前 live rootfs 上的实机验证结果**，并已把 clean rebuilt candidate 的复测结果
-写在相关行。clean candidate 已刷机（sparse `774b76d5…`），两次冷启动通过：
-Windows USB Code10 修复、USB 通知、移动数据自动重连、qbootctl、80GiB grow 均在新候选
-复验。未在新候选复测的旧 live 项目不要当作当前镜像已复测；sensor 当前缺本地
-proprietary config/DSP 而回归。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
+写在相关行。**v2**（sparse `e7e3001a…`）已用本地备份恢复 sensor config/DSP/校准并
+刷机、两次冷启动：sensor 六类 `ssccli` 有值且自动启动、USB Code10 修复/通知事件、
+移动数据自动重连、qbootctl、80GiB grow、WiFi 连接（第二次 boot 自动重连）已在
+v2 验证。Flathub remote-ls 可用但 AppStream 仍被 delta 下载卡住。
+未在新候选复测的旧 live 项目（完整音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等）
+不要当作当前镜像已复测。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 Nura README 的总体状态是：除明确列出的限制外，显示、触摸、GPU、声音、Wi-Fi、
@@ -28,7 +30,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 旧 live 部分通过：连接、DHCP、SSH、重启后重连；clean candidate 不存凭据，wlp1s0 disconnected，未复测 |
+| N01 | Wi-Fi (QCA6390/ath11k) | README：工作；Nura 文档用 `wlan0` | 扫描、连接 WPA2/WPA3、重连、休眠后保持 | 旧 live 部分通过；**v2 已连接 Xiaomi Pad 5、第二次 cold boot 自动连接**（profile 本地恢复，不入镜像）；WPA3/休眠保持等未单测 |
 | N02 | 蓝牙 | README：工作；`bootmac` 设置稳定 MAC | `bluetoothctl` 扫描/配对/连接 | 通过：发现 20 台；配对并连接一加 13 成功（Paired/Connected yes） |
 | N03 | Wake-on-WLAN | README：magic packet 可唤醒；需 `wake-on-wlan magic` | 休眠后发 magic packet 能唤醒且连接保持 | 部分通过：magic 已启用、systemctl suspend/RTC 唤醒通过；未实际发 magic packet |
 | A01 | 扬声器、麦克风、耳机 | README：工作；UCM 来自设备支持配置 | `aplay`/`wpctl`/录音；切换音频路由；音量键 | 旧 live 部分通过：扬声器 440Hz 用户确认；麦克风 VA_DEC 74 用户确认清晰；clean candidate 已装 overlay 但未复测；耳机/路由切换未单测 |
@@ -39,12 +41,12 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
-| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | 旧 live 部分通过（注入本地 sensor config/DSP/registry 后 ssccli 有值）；**clean candidate 未注入这些数据，/dev/iio* 不存在，iio-sensor-proxy inactive** |
-| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | 旧 live partial：light 57.8 lux；clean candidate sensor 未恢复，未测 |
-| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | 旧 live partial：proximity FAR；clean candidate sensor 未恢复，未测 |
-| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | 旧 live partial：magnetometer/compass 有读数；clean candidate sensor 未恢复，未测 |
+| S01 | 加速度计/倾角/方向 | README：`monitor-sensor` 有读数 | `monitor-sensor` 持续输出方向/倾角 | **v2 通过（有值）**：hexagonrpcd-sdsp/iio active，两次 boot 后 ssccli 加速度 ~0.84/0.54/9.80 m/s²；自动旋转/方向变化未验 |
+| S02 | 环境光 | README：工作 | 遮挡/照亮时 lux 值变化 | **v2 有值**：light 51.8 → 159.1 lux（两次 boot 不同读数）；主动遮挡变化未测 |
+| S03 | 距离 | README：工作 | 遮挡时 near 变化（需要传感器校准） | **v2 有值**：proximity FAR，fac_cal 注入；遮挡动态 near 变化未测 |
+| S04 | 指南针 | README：`monitor-sensor --compass` 有 heading | 移动后 heading 更新并稳定 | **v2 有值**：mag ~193/72/-37 μT, compass ~291°；heading 随移动变化未测 |
 | S05 | 自动旋转 | docs：iio-sensor-proxy 补丁修复 | 旋转手机，Phosh 方向自动切换 | 未测 |
-| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 旧 live 通过：left-thumb verify-match；Phosh 锁屏无指纹入口。clean candidate 已注入 TA，`qsee-app-loader@gfp9608` active，但 enrolled print 不在镜像，未重新登记/verify |
+| S06 | 指纹 `fprintd` | README：fprintd 可注册/验证；**Phosh 不支持指纹登录/解锁** | `fprintd-enroll`、`fprintd-verify` 成功；不要求 Phosh 锁屏指纹 | 旧 live 通过：left-thumb verify-match；v2 已注入 TA，`qsee-app-loader@gfp9608` active，但 enrolled print 不在镜像，未重新登记/verify |
 
 ## D. 移动通信、定位
 
