@@ -1,0 +1,90 @@
+# P2 Flathub on Phosh（SJTU 镜像，2026-12-26）
+
+## 结果
+
+- 设备已经有：`flatpak 1.16.6-1`、`gnome-software 50.0-1`、
+  `gnome-software-plugin-flatpak 50.0-1`（此前未写入构建包清单，已补进
+  `config/packages/phosh.list`）。
+- **system remote**：`flathub → https://mirror.sjtu.edu.cn/flathub`（启用）。
+  `flatpak search org.gnome.Calculator` → `org.gnome.Calculator | flathub | 51.1`，
+  `flatpak remote-info flathub org.gnome.Calculator` 正常（下载约 1.9MB，
+  runtime `org.gnome.Platform/aarch64/51`）。
+- GNOME Software 的 `gnome-software.service` 已重启以加载新 remote。
+  **还没有实际通过 Flathub 安装/启动一个应用**（只验证 remote、AppStream、search、
+  remote-info）；请用户可在 GNOME Software 里确认 Flathub 应用列表。
+
+## 镜像选择：SJTU，而不是 USTC
+
+实测（从手机测）：
+
+| 源 | 结果 |
+|---|---|
+| 官方 `dl.flathub.org/repo/flathub.flatpakrepo` | HTTP 200，1.57s |
+| `mirror.sjtu.edu.cn/flathub/flathub.flatpakrepo` | HTTP 200，0.65s |
+| USTC `mirrors.ustc.edu.cn/flathub/flathub.flatpakrepo` | 404（USTC 不托管这个文件） |
+| TUNA / SUSTech 同名路径 | 404 |
+
+USTC 的 help（`https://mirrors.ustc.edu.cn/help/flathub.html`）说明其用法是**先加官方
+flatpakrepo 再用 `remote-modify --url=https://mirrors.ustc.edu.cn/flathub`**，并且是
+**缓存**：metadata 每小时同步，objects/deltas 动态缓存，未命中时 **302 到 Flathub 官方**。
+
+实际尝试 USTC 后：配置成功，`flatpak remote-ls` 可列出 aarch64 应用；但
+`flatpak update --appstream -y` 180s 超时。`OSTREE_DEBUG_HTTP=1` 显示 USTC 未命中
+`appstream2/aarch64` 的 delta，302 到 `dl.flathub.org`；从官方下载实测仅约
+**90 KB/s**（20s 1.8MB/31.4MB），还有 11MB 的另一块。同一 delta 从 SJTU 实测
+**1.77 MB/s**（15s 26MB/31.4MB，经 ftp/s3.sjtu），并有缓存。用户同意“如果 SJTU
+网络更好就换成 SJTU”，所以最终把 remote 设为 **SJTU**。
+
+若以后 SJTU 的路径失效，可换回 `flatpak remote-modify --system flathub --url=...`，
+常见顺序是 official → USTC/SJTU。GPG key 始终是 Flathub 官方 key。
+
+## 持久化（仓库）
+
+- `build/device-files/flathub-sjtu.flatpakrepo`：从官方 flatpakrepo (4040B) 仅改
+  `Url=https://mirror.sjtu.edu.cn/flathub`，保留完整官方 GPGKey。sha256
+  `490198b342509e6034925f2911487d28d1dc80a81fe352d450f0480489505d80`。
+- `build/device-files/oneplus-flathub-sjtu` → `/usr/local/bin/oneplus-flathub-sjtu`
+- `build/device-files/oneplus-flathub-sjtu.service` →
+  `/etc/systemd/system/oneplus-flathub-sjtu.service`（oneshot，enable 到 multi-user.target）。
+  脚本：
+  ```
+  flatpak remote-add --system --if-not-exists --from flathub /usr/share/oneplus/flathub-sjtu.flatpakrepo
+  flatpak remote-modify --system flathub --url=https://mirror.sjtu.edu.cn/flathub
+  ```
+  **必须保留第二行的显式 remote-modify**：从零添加时 libostree/flatpak 日志出现
+  “Added remote flathub to SJTU → Modified remote flathub to https://dl.flathub.org/repo/”
+  （应用可能跟随 summary 中重定向），我们再 modify 回 SJTU；最终 remote 是 SJTU。
+- `build/device-files/oneplus-flathub-appstream.service` + `.timer`：
+  `OnBootSec=60s` 后执行 `flatpak update --appstream -y`（oneshot，失败忽略，
+  TimeoutStartSec=300），让 clean boot 后的 GNOME Software 也有 Flathub 应用列表。
+  已 enable；当前设备手动触发（启动 timer 时 OnBootSec 已过）14:29:18→14:29:23 成功，
+  日志 `Pulled appstream2/aarch64 from flathub`，GPG summary+commit 验证。
+- `build/apply-nura-device-overlay.sh` 安装上述文件并链接 SJTU service /
+  appstream timer。`config/packages/phosh.list` 加 `flatpak`, `gnome-software`,
+  `gnome-software-plugin-flatpak`。
+
+## 测试记录
+
+1. `flatpak remote-add --if-not-exists ... https://dl.flathub.org/repo/flathub.flatpakrepo`
+   再 `remote-modify --url=USTC`：`flatpak remote-ls` 成功（aarch64 应用列表）。
+2. USTC AppStream 超时 → 临时 SJTU 下载 → `flatpak search` 出现 calculator 结果；
+   切回 USTC 后 AppStream 已本地化，`sudo flatpak update --appstream -y` 快速成功。
+3. 用户指示优先 SJTU：`remote-modify --url=https://mirror.sjtu.edu.cn/flathub`；
+   `sudo flatpak update --appstream -y` rc0，search 与 remote-info 正常。
+4. 从零测试 SJTU ensure service：删除 `flathub` remote → `systemctl start
+   oneplus-flathub-sjtu.service`（3s，Result=success）→ `flatpak remotes` URL 为 SJTU。
+   删除 remote 也清掉了 AppStream，立即 search 无结果；随后
+   `sudo flatpak update --appstream -y`（SJTU，几秒）恢复，search 正常。
+   因此新增了 boot 后 60s 的 appstream timer。
+5. 装好 timer 后启用即运行成功：14:29:18 service → 14:29:23 pulled
+   `appstream2/aarch64`；随后重启 `gnome-software.service`；现为 active。
+
+## 限制 / 待做
+
+- 尚未实际 `flatpak install` 一个 Flathub 应用并启动；GNOME Software 是否已显示
+  Flathub 列表/可安装仍需用户界面确认（用户可打开 Software 搜索 Calculator 等）。
+- SJTU 的长期可用性/带宽未评估；其 flathub.flatpakrepo 本身仍指官方，我们使用
+  vendored 文件改 URL。若 SJTU 失效或未缓存，可能回落到官方（慢）。
+- 候选 raw/sparse 还没有重打包；重建后的 rootfs 必须运行这个 overlay 才会带 remote。
+- 下载 app 可能依赖大量 runtime（例如 GNOME Platform ~数百 MB）；根分区现在是 80GiB
+  已 grow，有 73G 可用（见 P2-ROOTFS-GROW.md）。

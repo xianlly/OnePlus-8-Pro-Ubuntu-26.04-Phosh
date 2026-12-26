@@ -775,3 +775,34 @@
   P2-HARDWARE-VALIDATION、P2-SLEEP-GNSS-BT、P2-CALL-SMS 引用、WORKLOG 更新。
   限制：workaround 非根因修复；首次连接可能掉线靠 retry；12 次失败会无数据；
   未做多次冷启动统计。
+
+## 2026-12-26 — 根分区 ext4 扩展到 80GiB + Flathub（SJTU 镜像）
+
+- 用户提醒 Linux 分了 80GB 但 df 只有 7.8G。`lsblk`/`parted`：sda23 debian =
+  81920MiB = 80.00GiB（/sys sectors 167772160）；ext4 superblock Block count
+  2,097,152×4096=8GiB → 只是刷入 8GiB rootfs 镜像未 grow。在线 `resize2fs /dev/sda23`
+  → 20,971,520 blocks（new_desc_blocks 10）→ df 79G total / 5.8G used / 73G avail
+  (8%)。未改 GPT，仅 ext4 元数据。新增 docs/P2-ROOTFS-GROW.md。
+- Flathub 预检：flatpak 1.16.6-1、gnome-software 50.0-1、plugin-flatpak 50.0-1 已装
+  但不在 package list（补 flatpak/gnome-software/gnome-software-plugin-flatpak）。
+  网络探：official 200@1.57s、SJTU flatpakrepo 200@0.65s；USTC/TUNA/SUSTech 的
+  flatpakrepo 404。USTC help 说明是缓存，需先用官方 flatpakrepo 再 remote-modify
+  --url=https://mirrors.ustc.edu.cn/flathub。
+- 初试 USTC：remote 配置成功，remote-ls 正常；但 `flatpak update --appstream -y` 180s
+  超时。OSTREE_DEBUG_HTTP=1：appstream2/aarch64 delta USTC 未命中 302 到
+  dl.flathub.org（测 ~90KB/s，31MB+11MB）；同 delta SJTU 1.77MB/s（经 ftp/s3）。
+  用户说 SJTU 更好就换 → remote-modify URL=SJTU，appstream update rc0，search/remote-info
+  正常。最终 remote 保持 SJTU。
+- 仓库：写 build/device-files/flathub-sjtu.flatpakrepo（官方 4040B 仅改 Url，保留
+  GPGKey，sha256 490198…），oneplus-flathub-sjtu + .service（--from 加本地 repo 后再
+  显式 remote-modify 到 SJTU；实测 add 会先到 SJTU 后被 flatpak 改回 dl.flathub.org，
+  必须再 modify），oneplus-flathub-appstream.service/timer（OnBootSec=60s），
+  overlay 安装+enable，phosh.list 加包。早期 USTC ensure 文件/helper 已全删并从 repo
+  改名。
+- from-scratch 测：删 flathub remote → systemctl start oneplus-flathub-sjtu.service
+  3s 成功 → URL SJTU；appstream 被清空 → 立即 search 无结果 → sudo flatpak update
+  --appstream -y 从 SJTU 几秒成功，search 恢复。随后装 appstream timer 并 enable；
+  14:29:18-23 拉 appstream2/aarch64 成功（GPG summary+commit），重启 gnome-software.service
+  为 active。新增 docs/P2-FLATHUB.md；更新 lock flathub/rootfs_grow/warnings/runtime、
+  README、HW validation。
+  未实际 flatpak install 应用 / GNOME Software 界面点装，需用户 UI 确认 Flathub 列表。

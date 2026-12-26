@@ -1,0 +1,11 @@
+[Unit]
+Description=Ensure the SJTU-mirrored Flathub remote for Flatpak
+After=local-fs.target
+ConditionPathExists=/usr/bin/flatpak
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/oneplus-flathub-sjtu
+
+[Install]
+WantedBy=multi-user.target

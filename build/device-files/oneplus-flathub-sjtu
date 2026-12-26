@@ -1,0 +1,19 @@
+#!/bin/sh
+# Ensure the system Flathub remote exists and points at the SJTU mirror.
+# The vendored .flatpakrepo has the official Flathub GPG key and metadata but
+# Url=https://mirror.sjtu.edu.cn/flathub (SJTU mirror; measured much faster
+# than USTC/official here and cached the AppStream data we needed).
+set -eu
+
+REPO=/usr/share/oneplus/flathub-sjtu.flatpakrepo
+URL=https://mirror.sjtu.edu.cn/flathub
+
+if [ ! -r "$REPO" ]; then
+    echo "oneplus-flathub-sjtu: missing $REPO" >&2
+    exit 1
+fi
+
+flatpak remote-add --system --if-not-exists --from flathub "$REPO"
+# Explicitly set the URL too: a .flatpakrepo add may follow repository metadata
+# and end up on a different URL than the file requested.
+flatpak remote-modify --system flathub --url="$URL"

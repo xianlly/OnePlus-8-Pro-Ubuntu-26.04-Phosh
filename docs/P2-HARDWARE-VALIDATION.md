@@ -362,3 +362,23 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   首次尝试后掉线仍会发生，靠 20s 验证+重试收敛；12 次都失败时无移动数据；
   只做了一轮开机+resume 验证，尚未统计多次冷启动成功率。详见
   [P2-MOBILE-AUTOCONNECT.md](P2-MOBILE-AUTOCONNECT.md)。
+
+## Flathub（SJTU 镜像）与根分区 ext4 扩展（2026-12-26）
+
+- **根分区**：用户提醒为 Linux 分了 80GB 但 df 只有 7.8G。检查 `sda23` 分区 =
+  85,899,345,920 B（80.00GiB）而 ext4 `Block count` 2,097,152×4096 = 8GiB。
+  已在线 `resize2fs /dev/sda23` 扩到 20,971,520 blocks（80GiB），df →
+  **79G total, 5.8G used, 73G avail, 8%**；只改 ext4 元数据，未改 GPT。详见
+  [P2-ROOTFS-GROW.md](P2-ROOTFS-GROW.md)。
+- **Flathub（最终 SJTU）**：`flatpak 1.16.6-1`、`gnome-software 50.0-1`、
+  `gnome-software-plugin-flatpak 50.0-1` 已安装并加入 `config/packages/phosh.list`。
+  `flatpak remotes` → `flathub https://mirror.sjtu.edu.cn/flathub system`。
+  vendored `flathub-sjtu.flatpakrepo`（官方 GPGKey、仅改 URL）+ systemd ensure
+  service（`--from` 后必须显式 remote-modify 到 SJTU）+ `oneplus-flathub-appstream.timer`
+  （OnBootSec=60s）。`flatpak search org.gnome.Calculator` 返回 flathub 51.1，
+  `remote-info` 正常；timer 日志 `Pulled appstream2/aarch64 from flathub` 成功；
+  gnome-software.service 已重启。
+- USTC 先试过：`flatpak remote-ls` 可工作，但 AppStream 的 appstream2 delta 未命中，
+  302 到 dl.flathub.org 官方仅 ~90KB/s (180s 超时)；SJTU 同对象 1.77MB/s 且命中，
+  经用户确认改用 SJTU。**未实际 `flatpak install` 应用/从 GNOME Software 界面点装**，
+  需用户打开 Software 看 Flathub 列表/安装一项。详见 [P2-FLATHUB.md](P2-FLATHUB.md)。

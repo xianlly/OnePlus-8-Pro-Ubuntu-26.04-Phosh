@@ -84,3 +84,9 @@ curl
 # bootloader marks slot a unbootable after its retry count is exhausted and falls
 # back to Android b). Installed as qbootctl 0.2.2-1build1 on the device.
 qbootctl
+
+# Flathub / GNOME Software Flatpak integration. The remote URL is set to the
+# SJTU mirror by build/device-files/oneplus-flathub-sjtu.service.
+flatpak
+gnome-software
+gnome-software-plugin-flatpak

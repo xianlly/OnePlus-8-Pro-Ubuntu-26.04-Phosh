@@ -63,6 +63,17 @@ install -Dm644 "$REPO/build/device-files/oneplus-mobile-connect.service" \
     "$ROOTFS/etc/systemd/system/oneplus-mobile-connect.service"
 install -Dm644 "$REPO/build/device-files/oneplus-mobile-connect.timer" \
     "$ROOTFS/etc/systemd/system/oneplus-mobile-connect.timer"
+# Flathub via the SJTU mirror (official GPG key embedded; Url=SJTU in the vendored file).
+install -Dm644 "$REPO/build/device-files/flathub-sjtu.flatpakrepo" \
+    "$ROOTFS/usr/share/oneplus/flathub-sjtu.flatpakrepo"
+install -Dm755 "$REPO/build/device-files/oneplus-flathub-sjtu" \
+    "$ROOTFS/usr/local/bin/oneplus-flathub-sjtu"
+install -Dm644 "$REPO/build/device-files/oneplus-flathub-sjtu.service" \
+    "$ROOTFS/etc/systemd/system/oneplus-flathub-sjtu.service"
+install -Dm644 "$REPO/build/device-files/oneplus-flathub-appstream.service" \
+    "$ROOTFS/etc/systemd/system/oneplus-flathub-appstream.service"
+install -Dm644 "$REPO/build/device-files/oneplus-flathub-appstream.timer" \
+    "$ROOTFS/etc/systemd/system/oneplus-flathub-appstream.timer"
 install -Dm644 "$DEV/81-libssc-oneplus-instantnoodlep.rules" "$ROOTFS/usr/lib/udev/rules.d/81-libssc-oneplus-instantnoodlep.rules"
 install -Dm644 "$DEV/hexagonrpcd-sdsp.conf" "$ROOTFS/usr/lib/systemd/system/hexagonrpcd-sdsp.service.d/writable-registry.conf"
 install -Dm644 "$DEV/hexagonrpcd.tmpfiles" "$ROOTFS/usr/lib/tmpfiles.d/hexagonrpcd-oneplus-instantnoodlep.conf"
@@ -236,6 +247,8 @@ link_unit multi-user.target sdx55-callaudio.service /etc/systemd/system/sdx55-ca
 link_unit sleep.target sdx55-gnss-sleep.service /etc/systemd/system/sdx55-gnss-sleep.service
 link_unit sleep.target oneplus-modem-resume-recover.service /etc/systemd/system/oneplus-modem-resume-recover.service
 link_unit timers.target oneplus-mobile-connect.timer /etc/systemd/system/oneplus-mobile-connect.timer
+link_unit timers.target oneplus-flathub-appstream.timer /etc/systemd/system/oneplus-flathub-appstream.timer
+link_unit multi-user.target oneplus-flathub-sjtu.service /etc/systemd/system/oneplus-flathub-sjtu.service
 link_unit multi-user.target 81voltd.service /usr/lib/systemd/system/81voltd.service
 link_unit multi-user.target oneplus-modem-bootstrap.service /etc/systemd/system/oneplus-modem-bootstrap.service
 link_unit multi-user.target oneplus-mhi-retry.service /etc/systemd/system/oneplus-mhi-retry.service

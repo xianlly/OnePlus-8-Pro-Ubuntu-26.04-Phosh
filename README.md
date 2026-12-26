@@ -52,6 +52,12 @@
 > `phosh-osk-stevia-uim` + `uim-pinyin`，输入源 `('ibus','uim:cn')`（Pinyin 布局），
 > 用户实测候选词上屏成功；详见 [`docs/P2-CHINESE-INPUT.md`](docs/P2-CHINESE-INPUT.md)。
 > stonking 源升级后已 disabled；该升级尚未并入自动构建与重打包。
+> **Flathub 已加入**：system remote `flathub → https://mirror.sjtu.edu.cn/flathub`（SJTU 实测
+> 1.77MB/s，USTC 未缓存 AppStream delta 会慢转官方），随附官方 GPGKey、ensure 服务与
+> AppStream 开机更新 timer；详见 [`docs/P2-FLATHUB.md`](docs/P2-FLATHUB.md)。
+> **根分区已恢复为 80GiB**：sda23 一直是 80GiB，但刷入的 ext4 只有 8GiB；2026-12-26
+> `resize2fs /dev/sda23` 在线扩到 80GiB（df 79G / 73G avail，未改 GPT），见
+> [`docs/P2-ROOTFS-GROW.md`](docs/P2-ROOTFS-GROW.md)。
 
 ## 事实源与边界
 

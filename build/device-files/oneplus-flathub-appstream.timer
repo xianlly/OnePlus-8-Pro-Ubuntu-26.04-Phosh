@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Flathub AppStream metadata after boot
+
+[Timer]
+OnBootSec=60s
+AccuracySec=5s
+Unit=oneplus-flathub-appstream.service
+
+[Install]
+WantedBy=timers.target
