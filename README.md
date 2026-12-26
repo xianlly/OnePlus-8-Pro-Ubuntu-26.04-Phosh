@@ -123,6 +123,7 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`build/build-kernel.sh`](build/build-kernel.sh) | 锁定源 → 100 pmaports 补丁 → 232 内核补丁 → 编译 → staging |
 | [`build/apply-nura-device-overlay.sh`](build/apply-nura-device-overlay.sh)、[`build/finalize-ubuntu-rootfs.sh`](build/finalize-ubuntu-rootfs.sh) | 已入库的设备集成 overlay 与 rootfs 收尾（在现有 probe rootfs 上重放验证） |
 | [`build/build-userland.sh`](build/build-userland.sh) | 在 Ubuntu rootfs 中从已打补丁源码树构建并安装 11 个用户态组件（libssc 已实测重建，其余未整套重编） |
+| [`build/fetch-userland-sources.sh`](build/fetch-userland-sources.sh)、[`config/userland-sources.lock.json`](config/userland-sources.lock.json) | 9 个 SHA-512 tar + 2 个精确 git commit，应用 44 个组件补丁（已实测通过） |
 | [`.github/workflows/build-rootfs.yml`](.github/workflows/build-rootfs.yml)、[`build-kernel.yml`](.github/workflows/build-kernel.yml) | workflow_dispatch 的 arm64 构建（尚未远程运行） |
 | [`docs/CI.md`](docs/CI.md) | GitHub Actions 使用方式、runner 要求与未完成项 |
 | [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |

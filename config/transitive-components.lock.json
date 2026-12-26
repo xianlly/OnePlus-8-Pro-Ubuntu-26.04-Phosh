@@ -18,7 +18,7 @@
     {
       "id": "libqmi",
       "version": "1.39.1",
-      "upstream_revision": "main commit 1cad48593c8335b9b18992f97bf5320b101a112a (2026-11-14); NON_IP enum comment says Since 1.40",
+      "upstream_revision": "main commit 1cad48593c8335b9b18992f97bf5320b110a112a (2026-11-14); NON_IP enum comment says Since 1.40",
       "source": "https://gitlab.freedesktop.org/mobile-broadband/libqmi",
       "license": "GPL-2.0-or-later",
       "needed_by": "Nura ModemManager 1.25.95_git20261117 (>= 1.37.95 required; QMI_WDS_PDP_TYPE_NON_IP needed at compile)",

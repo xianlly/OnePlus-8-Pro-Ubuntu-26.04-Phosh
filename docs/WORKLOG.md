@@ -410,3 +410,16 @@
   未整套重编。该测试重写了 probe rootfs 的 libssc；候选 ext4 仍是第十轮镜像哈希。
 - 更新 `docs/P2-REPRODUCIBILITY.md`：明确来源 fetch/patch 与 clean-rootfs
   全流程仍未脚本化；build-userland 的依赖/职责边界。
+
+## 2026-12-26 — 用户态 fetch/patch 脚本与 source lock
+
+- 新增 `build/fetch-userland-sources.sh`：9 个绑定 SHA-512 的 tar 源 + libssc/libqmi
+  精确 commit；重新解包后从已应用 pmaports 树应用补丁并断言计数（共 44 个：
+  iio 1、libcamera 19、ModemManager 7、hexagonrpc 5、libfprint 3、81voltd 3、
+  qsee 2、usb 1、NetworkManager 3）。
+- 在 WSL 上完整实测通过：`FETCH_USERLAND_SOURCES_DONE`，所有哈希/commit 校验
+  成功，11 个源码树已按验证过的顺序重新生成。
+- 新增 `config/userland-sources.lock.json`；修正 3 处 libqmi commit 笔误为
+  `…b110a112a`（base.lock、transitive lock、P1-COMPILE-PROBE）。
+- 更新 `docs/P2-REPRODUCIBILITY.md`：来源获取/补丁已脚本化；仍未脚本化的是
+  .deb 打包、pil-squasher/unudhcpd 取源、clean-rootfs 全流程与 CI full-image。

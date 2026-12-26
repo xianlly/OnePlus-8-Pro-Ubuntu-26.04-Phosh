@@ -120,7 +120,7 @@ libqmi 都不足以兼容 Nura 该提交；两边都需要自建 libqmi 1.39.1�
    但在 `src/mm-modem-helpers-qmi.c:2376` 因
    `QMI_WDS_PDP_TYPE_NON_IP` 未声明失败。Ubuntu 的 libqmi 1.38.0 头文件只到
    `QMI_WDS_PDP_TYPE_IPV4_OR_IPV6 = 3`。另外 Ubuntu 缺 `xsltproc`（安装即可）。
-3. 查上游 libqmi main（commit `1cad48593c8335b9b18992f97bf5320b101a112a`，
+3. 查上游 libqmi main（commit `1cad48593c8335b9b18992f97bf5320b110a112a`，
    2026-11-14，项目版本 **1.39.1**）：`qmi-enums-wds.h` 的注释明确写
    `QMI_WDS_PDP_TYPE_NON_IP: Non IP. Since 1.40.`，枚举值 = 4。两边 stock 都不够。
 4. 两候选各自在 chroot 中构建 **libqmi main 1.39.1**（commit 同上），配置：

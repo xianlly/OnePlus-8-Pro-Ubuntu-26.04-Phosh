@@ -69,18 +69,39 @@ erofs-utils、net-tools）。
 源码树（`libssc-0.4.4`、`iio-3.9-src`、`libqmi-master`、`modemmanager-src`、
 `libcamera-0.8.0`、`hexagonrpc-0.5.0-src`、`libfprint-src`、`81voltd-src`、
 `qsee-supplicant-src`、`usb-signaller-src`、`networkmanager-src` 及
-`libcamera-patches/`、`networkmanager-patches/`）。**来源获取和补丁应用还没有
-入库脚本**。脚本在 `SKIP_DEPS=1` 下已用 libssc 实测重建成功（输出
+`libcamera-patches/`、`networkmanager-patches/`）。这些树由下一节的 fetch 脚本
+生成。脚本在 `SKIP_DEPS=1` 下已用 libssc 实测重建成功（输出
 `USERLAND_BUILD_DONE components=libssc`；其余组件命令来自此前成功的探针日志，
 未重新整套编译）。该测试重新写入了 probe rootfs 的 libssc；候选 ext4 仍是
 第十轮锁定的镜像，没有重算。
 
+### `build/fetch-userland-sources.sh` + `config/userland-sources.lock.json`
+
+在宿主机（非 chroot）运行，生成 `build-userland.sh` 所需的源码树：
+
+```sh
+build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
+```
+
+- 9 个 tar 源（iio、libcamera、ModemManager、hexagonrpc、libfprint、81voltd、
+  qsee-supplicant、usb-signaller、NetworkManager）：下载缺失的归档并逐个校验
+  SHA-512，重新解包后按已验证顺序打 Nura 补丁并断言数量（共 **44** 个补丁）；
+- libssc / libqmi：按 lock 的精确 git commit `0cf77b93…` / `1cad4859…` 获取
+  并校验 `rev-parse HEAD`；libqmi 使用订正后的 commit
+  `1cad48593c8335b9b18992f97bf5320b110a112a`；
+- 准备 `libcamera-patches/`（含 tuning YAML）与 `networkmanager-patches/`
+  （含配置文件）等供构建脚本使用；
+- 支持 `GITHUB_GATEWAY`（本地 WSL codeload.github.com 需 `curl --resolve` 时）；
+  CI 可直接下载。
+
+**已在本机完整实测**：`FETCH_USERLAND_SOURCES_DONE`，11 个源全部通过校验/补丁。
+锁定值同步在 `config/userland-sources.lock.json`。本轮也修正了 3 个文件里
+libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
+
 ## 仍未脚本化的部分（诚实边界）
 
-- 用户态源码的下载、校验、解压、补丁应用与 lock 校验尚未成为脚本
-  （`build-userland.sh` 从已准备源码树开始）；组件也没有生成 .deb，只是
-  meson install 到 rootfs。`pil-squasher`、`unudhcpd` 的 fetch/build 也还在
-  `.work` 之外没有入库。
+- 组件没有生成 .deb，只是 meson install 到 rootfs；`pil-squasher`、`unudhcpd`
+  的 fetch/build 也还没有入库（当前只有 `.work` 记录）。
 - 还没有一个 clean-rootfs job 把 base rootfs → kernel/modules/initramfs →
   finalize → overlay → 8 GiB ext4 全流程自动串起来。
 - 内核/模块/initramfs 入 rootfs、ext4 打包、dtbo、rootfs image 压缩的流水线尚未

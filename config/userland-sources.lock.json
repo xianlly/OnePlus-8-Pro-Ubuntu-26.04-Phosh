@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "script": "build/fetch-userland-sources.sh",
+  "pmaports_commit": "435205da9604633a7691d3cb9489f3aa89262c82",
+  "patch_source": "pmaports after Nura 100-patch series (config/pmaports-after-apply.sha256)",
+  "patches_total": 44,
+  "git_sources": [
+    {
+      "id": "libssc",
+      "version": "0.4.4",
+      "url": "https://codeberg.org/DylanVanAssche/libssc.git",
+      "commit": "0cf77b93b55752da34dca2dcecc06fca8665184b",
+      "patches": 0
+    },
+    {
+      "id": "libqmi",
+      "version": "1.39.1 (main)",
+      "url": "https://gitlab.freedesktop.org/mobile-broadband/libqmi.git",
+      "commit": "1cad48593c8335b9b18992f97bf5320b110a112a",
+      "patches": 0
+    }
+  ],
+  "archive_sources": [
+    {
+      "id": "iio-sensor-proxy",
+      "version": "3.9",
+      "file": "iio-sensor-proxy-3.9.tar.gz",
+      "url": "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/3.9/iio-sensor-proxy-3.9.tar.gz",
+      "sha512": "a89c842f8db2a1a36c1c7c990434bb57fd905224459170cba2ec56e79f1272acc4cac4221937704d5e9247f957d86fde716d25e2d1ccb80d88fa643b47edfda6",
+      "patches": 1
+    },
+    {
+      "id": "libcamera",
+      "version": "0.8.0",
+      "file": "libcamera-v0.8.0.tar.gz",
+      "url": "https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.8.0/libcamera-v0.8.0.tar.gz",
+      "sha512": "21ada092a1944c3476e0a254fe82d2775d2eb833d931dd051bd551a9f12ae596b3cd57f3792335d4ad86479e2247d23056d30e2631aa620897d067002c88e060",
+      "patches": 19
+    },
+    {
+      "id": "ModemManager",
+      "version": "1.25.95_git20261117",
+      "file": "ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz",
+      "url": "https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/archive/2c0ecd73fc024f3f906a38b4490f31bee65b437e/ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz",
+      "sha512": "46cda33561b3283d88170a5536d2fe0664a21847a1aa0f8a266a5cb9cadf29ebc911ab0ac697abafd034d8a0694a1a66b1c449ee1144e582935d4c719642bee8",
+      "patches": 7
+    },
+    {
+      "id": "hexagonrpc",
+      "version": "0.5.0",
+      "file": "hexagonrpc-0.5.0.tar.gz",
+      "url": "https://codeload.github.com/linux-msm/hexagonrpc/tar.gz/refs/tags/v0.5.0",
+      "sha512": "919146c9018e4b0cc271237c7200af0b7abcd4500227e0140e1e44fd2b412d29c1519ffe29ed06a5119b3a0218a3ef016af21a5be3c5898b0f0d35b44ac78b1b",
+      "patches": 5
+    },
+    {
+      "id": "libfprint",
+      "version": "1.94.100_git20261116 (goodixoplus)",
+      "file": "libfprint-430e24e538ba137b6edcfe2e1b3b8cc29c66fa6a.tar.gz",
+      "url": "https://codeload.github.com/wrobelda/libfprint/tar.gz/430e24e538ba137b6edcfe2e1b3b8cc29c66fa6a",
+      "sha512": "173ac668d5e8e53e6b38cc083bf4a8256237fdd9ab9a4f8852b96e37be2f831ab04945718bd038b298c362c60f85c6333ed952f14bce6c521ce9b10e4079b1e2",
+      "patches": 3
+    },
+    {
+      "id": "81voltd",
+      "version": "1.2.0",
+      "file": "81voltd-v1.2.0.tar.gz",
+      "url": "https://gitlab.nura.eco/modem/81voltd/-/archive/v1.2.0/81voltd-v1.2.0.tar.gz",
+      "sha512": "23927aae6a0e4585a7f31589fe033a0fbe2dc65f820206d3e9427ee5d5b0cc7e8dea7d1240c50a1f3b6fe8b78da58a28dace779293c31cea613e5cf1499377fe",
+      "patches": 3
+    },
+    {
+      "id": "qsee-supplicant",
+      "version": "0.1.1_git20261116",
+      "file": "qsee-supplicant-36e06680cf7f690fccbdcd07abc2a64c4bb061d8.tar.gz",
+      "url": "https://codeload.github.com/wrobelda/qsee-supplicant/tar.gz/36e06680cf7f690fccbdcd07abc2a64c4bb061d8",
+      "sha512": "c2cc66029081a336ebb550d7841c5514a260ca3ce21c62fa52a7f5e7fb7ad2e713c290f5c3056e4a4ed8aae0f465ef09591a84cc86c4dacfe6517c6b2bf87b45",
+      "patches": 2
+    },
+    {
+      "id": "usb-signaller",
+      "version": "0.4.3",
+      "file": "usb-signaller-0.4.3.tar.gz",
+      "url": "https://codeberg.org/DylanVanAssche/usb-signaller/archive/v0.4.3.tar.gz",
+      "sha512": "10be75cccb2fa02bb818c2d02e57067b4bb9405041b0989537e0ecc53b9917e7bdc5ada4666a1cff3fa8e3f3c4593535ecf5470db86c6822b9b049d871f539dd",
+      "patches": 1
+    },
+    {
+      "id": "networkmanager",
+      "version": "1.58.0",
+      "file": "networkmanager-1.58.0.tar.gz",
+      "url": "https://codeload.github.com/NetworkManager/NetworkManager/tar.gz/refs/tags/1.58.0",
+      "sha512": "0fef52aa7d911ddac016f86773e029ff767ba3b2a95e92750c2bebb04b2f35bdbd46263f83dbabe384780ea18da2431246cafc1e87d66cbb6cb20956d397a40e",
+      "patches": 3
+    }
+  ]
+}

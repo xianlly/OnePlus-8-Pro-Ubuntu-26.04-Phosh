@@ -13,7 +13,7 @@
   ],
   "required_self_built_dependencies": [
     "libssc 0.4.4 (both candidates; not packaged in either candidate suite)",
-    "libqmi main 1.39.1 at commit 1cad48593c8335b9b18992f97bf5320b101a112a (both candidates)"
+    "libqmi main 1.39.1 at commit 1cad48593c8335b9b18992f97bf5320b110a112a (both candidates)"
   ],
   "review_if": [
     "libcamera 0.8.0 or libfprint fork cannot be built on Ubuntu without replacing base libraries",
