@@ -44,3 +44,43 @@ ca-certificates
 sudo
 upower
 power-profiles-daemon
+
+# Phosh full app suite + common desktop apps (installed on the real device 2026-12-26).
+# phosh-full brings phosh-core/phosh-pim and recommended apps; explicit lines keep the
+# full set visible to the package-list builder.
+phosh-full
+phosh-phone
+phosh-games
+phosh-plugins
+phosh-tour
+phosh-wallpapers
+gnome-terminal
+gnome-console
+nautilus
+gnome-text-editor
+gnome-calculator
+gnome-clocks
+gnome-calendar
+gnome-maps
+gnome-weather
+gnome-software
+epiphany-browser
+loupe
+papers
+showtime
+gnome-music
+gnome-system-monitor
+gnome-disk-utility
+gnome-logs
+gnome-characters
+file-roller
+wl-clipboard
+gnome-usage
+livi
+iputils-ping
+curl
+
+# A/B boot management: mark the Linux slot successful after boot (otherwise the
+# bootloader marks slot a unbootable after its retry count is exhausted and falls
+# back to Android b). Installed as qbootctl 0.2.2-1build1 on the device.
+qbootctl

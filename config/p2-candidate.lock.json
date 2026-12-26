@@ -132,10 +132,11 @@
     "live_rootfs_modified_after_flash": true
   },
   "warnings": [
-    "The hashes in this lock are the first-Phosh image flashed on 2026-12-26. The live rootfs was modified afterwards (fastrpc rule, bootmac, sdx55m symlink/MHI retry, fingerprint TA, sensor/voice data, and 465 apt-installed Phosh apps); the raw/zst/sparse images have NOT been regenerated and do not contain these later changes.",
+    "The hashes in this lock are the first-Phosh image flashed on 2026-12-26. The live rootfs was modified afterwards (fastrpc rule, bootmac, sdx55m symlink/MHI retry, fingerprint TA, sensor/voice data, 465 apt-installed Phosh apps, qbootctl 0.2.2-1build1, XDG_CURRENT_DESKTOP=Phosh:GNOME greetd env); the raw/zst/sparse images have NOT been regenerated and do not contain these later changes.",
     "Hardware validation is partial: graphics, Wi-Fi SSH, sensors, Bluetooth controller, modem registration and mobile data verified (manual nmcli con up mobile gives IPv4+IPv6; manual ipv4v6 ctnet bearer also IPv4/IPv6 ping+curl 200). Fresh-boot automatic mobile reconnect hits a startup race: interface recreated -> modem-no-carrier -> throttled retries -> disconnected; manual nmcli con up mobile recovers. Camera capture, audio playback/call audio, calls/SMS, fingerprint enrollment and suspend remain untested.",
     "Probe-rootfs based: contains compiler/build dependencies and is not the final clean reproducible image.",
     "Device-specific proprietary inputs (fingerprint TA, Android vendor/odm sensor config, ACDB, persist calibration) came from the user's own backup and live Android b vendor/odm; they are applied on the phone, not committed to the image.",
-    "Google OTA is unreachable from the local network; oneplus-ota-fetch was disabled on the live system and the backup was used instead. Windows NCM still fails (Code 10), so validation used Wi-Fi SSH. Android b still boots."
+    "Google OTA is unreachable from the local network; oneplus-ota-fetch was disabled on the live system and the backup was used instead. Windows NCM still fails (Code 10), so validation used Wi-Fi SSH. Android b still boots.",
+    "Boot slot management: after repeated Linux boots the bootloader marked slot a unbootable (slot-unbootable:a yes, slot-successful:a no, retry-count 0) and booted Android b because qbootctl was not installed. fastboot getvar was read-only; fastboot set_active a cleared unbootable (retry 7), no GPT/super/persist writes. qbootctl 0.2.2-1build1 was installed and qbootctl.service enabled: 'SLOT _a: Marked boot successful'. Reboot persistence check after qbootctl is pending."
   ]
 }

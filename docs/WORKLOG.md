@@ -586,3 +586,25 @@
 - 结论：数据通路正常，**fresh-boot 自动重连有启动竞态**；下一轮可做功延迟/重试 service
   或 81voltd/ModemManager/NM 时序调整。文档/lock/README 已如实记录，不能宣称
   “重启后自动持久”。继续验收（camera/audio/calls/SMS/fingerprint/suspend）仍待做。
+
+## 2026-12-26 — 设置图标缺失（XDG_CURRENT_DESKTOP）与 a 槽回退（qbootctl）
+
+- 用户报告应用列表没有 Settings，但 GNOME Software 显示已安装。检查：
+  `org.gnome.Settings.desktop` OnlyShowIn=GNOME; `mobi.phosh.MobileSettings.desktop`
+  OnlyShowIn=Phosh; GAppInfo。Phosh 进程环境缺 XDG_CURRENT_DESKTOP；unset 时两个
+  should_show=False；XDG_CURRENT_DESKTOP=Phosh 时 MobileSettings True；Phosh:GNOME
+  时两者 True（符合 phosh.desktop DesktopNames=Phosh;GNOME;）。
+- 修复：/etc/greetd/config.toml command 改为 /usr/bin/env XDG_CURRENT_DESKTOP=Phosh:GNOME
+  XDG_SESSION_DESKTOP=phosh DESKTOP_SESSION=phosh /usr/bin/phosh-session；
+  build/finalize-ubuntu-rootfs.sh 同步。重启后 Phosh environ 有值，Gio should_show
+  MobileSettings 与 GNOME Settings 均 True。
+- 这次重启却进 Android b。用户给 C:\Users\xiany\Downloads\Mobile Devices\售后故障说明.md
+  （上次 GPT sde 损坏事故，严禁乱动 GPT/persist/EDL）。fastboot getvar:
+  current-slot b, slot-unbootable:a yes, slot-successful:a no, slot-retry-count:a 0,
+  slot-successful:b yes → 不是 GPT：Linux a 从未被标记 boot successful，retry 用完被
+  bootloader 回退。只执行 fastboot set_active a（变 unbootable no, retry 7, current a）
+  + reboot，回 Linux 192.168.7.98；没有写 GPT/super/persist 等任何分区。
+- apt 有 qbootctl 0.2.2-1build1；已安装 + enable+start qbootctl.service；
+  /usr/bin/qbootctl -m → `SLOT _a: Marked boot successful`, active(exited)。把 qbootctl、
+  phosh-full/phosh-phone 及全部 app 包加入 config/packages/phosh.list。
+  XDG env 修复验证（Phosh env Phosh:GNOME，Gio both true）。下一轮重启验证槽位保持 a。

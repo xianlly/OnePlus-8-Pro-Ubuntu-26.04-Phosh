@@ -36,13 +36,17 @@ UUID=$ROOT_UUID / ext4 defaults,noatime 0 1
 EOF
 
 # Greetd: boot straight into Phosh as the regular user.
+# Set the standard desktop identifiers that a display manager would normally
+# take from /usr/share/wayland-sessions/phosh.desktop (DesktopNames=Phosh;GNOME).
+# Without XDG_CURRENT_DESKTOP, GAppInfo.should_show() hides entries with
+# OnlyShowIn=Phosh (including phosh-mobile-settings) and OnlyShowIn=GNOME.
 mkdir -p /etc/greetd
 cat > /etc/greetd/config.toml <<EOF
 [terminal]
 vt = 7
 
 [default_session]
-command = "/usr/bin/phosh-session"
+command = "/usr/bin/env XDG_CURRENT_DESKTOP=Phosh:GNOME XDG_SESSION_DESKTOP=phosh DESKTOP_SESSION=phosh /usr/bin/phosh-session"
 user = "$USER_NAME"
 EOF
 

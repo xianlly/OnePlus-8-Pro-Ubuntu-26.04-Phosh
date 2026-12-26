@@ -175,3 +175,44 @@ chroot 中镜像同样的静态 overlay 并生成新 raw/sparse，更新 lock �
 Nura 文档也描述了此类取消/限流问题（81voltd 等待 registered 并重试）。
 下一轮可研究延迟重试 service/网络配置或检查 81voltd/ModemManager 启动时序。
 电话/SMS/通话音频/休眠仍未验证。
+
+## 设置图标缺失 → XDG_CURRENT_DESKTOP 缺失（已修复）
+
+用户报告“桌面/应用列表看不到设置，但 GNOME Software 里显示 Settings 已安装”。
+
+- `org.gnome.Settings.desktop`（GNOME Software 里的 “Settings”，`gnome-control-center`）
+  有 `OnlyShowIn=GNOME;`，在 Phosh 下会被 Gio 过滤；**Phosh 的手机设置是
+  `mobi.phosh.MobileSettings.desktop`（Name=Mobile Settings，Exec=phosh-mobile-settings，
+  OnlyShowIn=Phosh）**。
+- 但当前 Phosh 进程环境里 **没有 `XDG_CURRENT_DESKTOP`**（我们直接 greetd 启动
+  `phosh-session`，没经过 display manager 设置 DesktopNames）。实测 Gio：
+  - env 未设：MobileSettings `should_show=False`，GNOME Settings `should_show=False`
+  - `XDG_CURRENT_DESKTOP=Phosh`：MobileSettings True；GNOME Settings False
+  - `XDG_CURRENT_DESKTOP=Phosh:GNOME`：两者 True（desktop 文件
+    `/usr/share/wayland-sessions/phosh.desktop` 的 `DesktopNames=Phosh;GNOME;`）
+- 修复：`/etc/greetd/config.toml` 的 command 改为
+  `/usr/bin/env XDG_CURRENT_DESKTOP=Phosh:GNOME XDG_SESSION_DESKTOP=phosh DESKTOP_SESSION=phosh /usr/bin/phosh-session`；
+  `build/finalize-ubuntu-rootfs.sh` 同步修改。
+- 重启后验证：Phosh `/proc/<pid>/environ` 有 `XDG_CURRENT_DESKTOP=Phosh:GNOME`；
+  Gio 中 MobileSettings 和 GNOME Settings 均 `should_show=True`。用户界面是否看到
+  “Settings”/“Mobile Settings” 图标待用户下轮确认。
+
+## a 槽被 bootloader 判 unbootable → 安装 qbootctl（关键）
+
+加上 XDG env 后重启，系统进了 Android b。用户提供 `售后故障说明.md`，其中记录了
+上一次 GPT sde 损坏事故的教训（**不要动 GPT/EDL、尤其不要刷 persist**）。本次
+`fastboot getvar` 证明**不是 GPT 故障**：
+
+- `current-slot: b`；`slot-unbootable:a: yes`；`slot-successful:a: no`；
+  `slot-retry-count:a: 0`；`slot-successful:b: yes`；`unlocked: yes`
+- 结论：Linux a 槽多次启动但**从未被标记 successful**（qbootctl 未安装），
+  bootloader 用完重试次数后判 a 槽 unbootable 并回退 Android b。
+- 修复：`fastboot set_active a` 后 getvar 确认 `slot-unbootable:a: no`、
+  `slot-retry-count:a: 7`、current-slot a（**未刷任何分区，未改 GPT**）；重启回 Linux。
+- `apt-cache policy qbootctl` 有 Ubuntu 包 **0.2.2-1build1**；已安装。apt 自动启用
+  `qbootctl.service`（`ExecStart=/usr/bin/qbootctl -m`, Type=oneshot）。
+  手动 `systemctl enable --now qbootctl.service` 后日志：
+  `qbootctl[5654]: SLOT _a: Marked boot successful`，active(exited)。
+- 已把 `qbootctl` 与 Phosh 完整应用包加入 `config/packages/phosh.list`，以后重建 rootfs
+  也应带 boot-success 服务。**重启后是否保持 a/slot-successful 待下一轮验证。**
+- 没有修改 GPT、super、persist、modemst 或任何分区；与上次售后故障不同。
