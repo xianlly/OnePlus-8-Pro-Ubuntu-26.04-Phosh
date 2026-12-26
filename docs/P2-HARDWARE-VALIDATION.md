@@ -111,8 +111,9 @@ Windows WLAN 地址为 `192.168.7.141/24`，网关 `.130`。手机每次重启 D
 - **但** `mmcli -m 0 --bearer=0` 当前 bearer 为 **APN `IMS`、ipv6 only**，接口
   `qmapmux0.0` 仍 **DOWN**，`nmcli` 状态 `unmanaged`，`ip addr` 只有 Wi‑Fi 地址（默认路由
   仍 wlan）。所以“ModemManager 已 connected/已注册”成立，“普通移动数据上网可用”**未成立/未验证**；
-  `SMS`、电话、VoLTE/通话音频也未测试。后续需要正确 APN（如 `ctnet`）的 bearer 和
-  NetworkManager/qmapmux 接口接管。
+  当时 `SMS`、电话、VoLTE/通话音频也未测试；后续这些已实测通过，见文末
+  “电话 / SMS 验收”。需要正确 APN（如 `ctnet`）的 bearer 和 NetworkManager/qmapmux
+  接口接管的问题后来也已单独验证（但开机自动连接竞态仍在）。
 
 ## 目前已写入仓库的自动化修复
 
@@ -269,3 +270,24 @@ Snapshot 先以 Front Camera 与 Main Camera 实拍，用户确认预览/拍照�
   `amixer cget numid=5/6` 为 `values=74`，UCM 文件仍 74；`/proc/cmdline` 的
   `androidboot.slot_suffix=_a` 确认仍在 Linux slot a，greetd/qbootctl active。
 - 详见 [P2-AUDIO-MIC-GAIN.md](P2-AUDIO-MIC-GAIN.md)。
+
+## 电话 / SMS 验收（2026-12-26，用户确认通过）
+
+- **SMS 通过**：Chatty 安装并运行，用户实测确认短信可用。检查时
+  `mmcli -m any --messaging-list-sms` 没有列出短信（MM 存储无副本），结论以用户
+  Chatty 实测为准。
+- **语音通话通过**：用户用 GNOME Calls 实测呼出。`journalctl -b`：
+  - `13:24:28` `sdx55-callaudio.service` started，`echo cancellation on`
+  - `13:29:38` ModemManager: `unknown -> dialing` / call started
+  - `13:29:40` `dialing -> ringing-out`
+  - `13:29:41` `sdx55-callaudio`: `voice path on`
+  - `13:29:44` `sdx55-callaudio`: `calibration oneplus-instantnoodlep/voice/hs-lte-wb.bin`
+  - `13:29:45` `ringing-out -> active`
+  - `13:29:49` `active -> terminated`；`voice path off`
+- 即通话时启用了 CS-Voice hostless PCM/双麦克风 topologies，OnePlus ACDB 的
+  **hs-lte-wb.bin** vocproc 校准被 ADSP 接受，用户确认可通话；说明通话音频/回声消除
+  链路确实工作，不再只是“已安装校准文件”。`mmcli` 检查时 modem connected、
+  access tech 5gnr、signal 49%。
+- 未单独验证：呼入、紧急呼叫、2G/3G 回落、免提（speakerphone）路由、长通话稳定性、
+  双 SIM、MMS、群组 SMS。VoLTE 的 IMS 注册细节没有逐项抓取。
+- 详细证据与适用范围见 [P2-CALL-SMS.md](P2-CALL-SMS.md)。

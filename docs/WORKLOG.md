@@ -680,3 +680,17 @@
   不经过 q6cvp，不能直接套用。通话音频 (VoLTE/EC) 还未测试。
 - 新增 docs/P2-AUDIO-MIC-GAIN.md；README、p2-candidate.lock voice_audio/warning、
   验收文档已更新。旧 candidate 镜像尚未重打包。
+
+## 2026-12-26 — 电话/SMS 验收通过（sdx55-callaudio + hs-lte-wb.bin）
+
+- 用户确认 Chatty SMS、GNOME Calls 通话通过。journal 证据：13:24:28 sdx55-callaudio
+  started / echo cancellation on；13:29:38 call dialing outgoing；13:29:40 ringing-out；
+  13:29:41 voice path on；13:29:44 calibration oneplus-instantnoodlep/voice/hs-lte-wb.bin；
+  13:29:45 active；13:29:49 terminated/voice path off。mmcli: connected、access tech
+  5gnr、signal 49%。
+- 说明通话时 CS-Voice PCM/两麦 topologies 与 OnePlus ACDB vocproc 校准实际生效；
+  之前只在文件层的 13 个 voice 文件也通过了运行时验证。mmcli messaging-list-sms
+  此时没有短信条目（用户用 Chatty 验证）。
+- 新增 docs/P2-CALL-SMS.md；p2-candidate.lock 新增 calls_sms、更新 voice_audio/modem
+  与 warning；README、P2-HARDWARE-VALIDATION、P2-AUDIO-MIC-GAIN、FEATURE-MATRIX
+  C01–C03 更新。未逐项测呼入/紧急/2G 回落/免提/长通话/MMS/双 SIM。
