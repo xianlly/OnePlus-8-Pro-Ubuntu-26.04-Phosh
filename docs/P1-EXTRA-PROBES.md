@@ -12,6 +12,7 @@ QEMU binfmt），沿用 P1 已构建 rootfs 和此前装好的 libssc / libqmi /
 | 81voltd | 1.2.0，gitlab.nura.eco tag v1.2.0，tar SHA-512 `23927aae…41377fe`（与 Nura APKBUILD 一致） | 3/3 clean | **8/8** targets；2 build targets | /usr/bin/81voltd、81voltd.service、init.d |
 | qsee-supplicant | 0.1.1_git20261116，github.com/wrobelda/qsee-supplicant commit `36e06680…061d8`，tar SHA-512 `c2cc6602…3b45`（与 Nura APKBUILD 一致） | 2/2 clean | **make 成功**（`-Werror`；qsee-supplicant + qsee-app-loader） | /usr/sbin/qsee-supplicant、/usr/sbin/qsee-app-loader、2 个 systemd unit |
 | usb-signaller | 0.4.3，Codeberg tag v0.4.3，tar SHA-512 `10be75cc…39dd`（与 Nura APKBUILD 一致） | 1/1 clean | **cargo auditable build --release --frozen 成功**（15m55s，Rust 1.93.1，USTC crates 镜像） | /usr/bin/usb-signaller 4,303,800 B + units/scripts/DBus policy |
+| NetworkManager | 1.58.0，GitHub tag 1.58.0，tar SHA-512 `0fef52aa…d397a40e`（与 Nura APKBUILD 一致） | 3/3（2469 → 0002 → 0003） | **910/910 编译/链接**；339 build targets；systemd 后端、NSS crypto、WWAN/ModemManager、PPP、Polkit、libbpf/clang | /usr/sbin/NetworkManager（4,631,192 B）、/usr/bin/nmcli、libnm、NetworkManager.service 等 |
 
 ## libcamera 0.8.0（最大的一项）
 
@@ -75,11 +76,40 @@ QEMU binfmt），沿用 P1 已构建 rootfs 和此前装好的 libssc / libqmi /
 **已编译过 Nura 补丁的组件（Ubuntu 主基线）**：iio-sensor-proxy 3.9、libssc 0.4.4、
 libqmi 1.39.1、ModemManager 1.25.95、libcamera 0.8.0、hexagonrpcd 0.5.0、
 libfprint goodixoplus fork、81voltd 1.2.0、qsee-supplicant 0.1.1_git20261116、
-usb-signaller 0.4.3。
+usb-signaller 0.4.3、NetworkManager 1.58.0。
 
-**仍待**：NetworkManager 1.58.0 + 3 个 Nura 补丁、设备/UCM/固件集成脚本、
-内核 7.2.0 + 232 个补丁、
+**仍待**：设备/UCM/固件集成脚本、内核 7.2.0 + 232 个补丁、
 boot.img/dtbo 与 rootfs 最终组装、GitHub Actions arm64 真实运行、真机验收。
+
+## NetworkManager 1.58.0（最后一项用户态 fork）
+
+- 源码：`https://github.com/NetworkManager/NetworkManager/archive/refs/tags/1.58.0.tar.gz`，
+  tar SHA-512 与 Nura APKBUILD 一致。3 个补丁按APKBUILD source 顺序
+  `2469.patch`（IPv4 forwarding fix）→ `0002-manager-keep-modem-connections-over-system-sleep.patch`
+  → `0003-manager-keep-Wi-Fi-with-Wake-on-WLAN-connected-over-.patch` 干净应用。
+- Nura 构建选项（Ubuntu 映射）：
+  `-Db_lto=true -Dconfig_dhcp_default=internal -Dconfig_plugins_default=ifupdown
+   -Dcrypto=nss -Ddbus_conf_dir=/usr/share/dbus-1/system.d
+   -Ddnsmasq=/usr/sbin/dnsmasq -Ddocs=false -Difupdown=true
+   -Diptables=/usr/sbin/iptables -Dlibaudit=no -Dnft=/usr/sbin/nft
+   -Dpolkit=true -Dpppd=/usr/sbin/pppd -Dpppd_plugin_dir=/usr/lib/pppd/2.5.2
+   -Dqt=false -Dselinux=true -Dsystemdsystemunitdir=/usr/lib/systemd/system
+   -Dsystemdsystemgeneratordir=/usr/lib/systemd/system-generators
+   -Dudev_dir=/usr/lib/udev -Dvapi=true -Dsession_tracking=systemd
+   -Dsuspend_resume=systemd -Dsystemd_journal=true -Dtests=no -Diwd=true -Dofono=true`
+  与 Nura 的差异：Ubuntu pppd 为 2.5.2（Alpine 2.5.1），dhcpcd 未装（默认仍
+  internal DHCP，Meson 只是假设其路径）、iwd/ofono 二进制未装（编译选项保留）。
+- 构建依赖：补装 libjansson-dev/libndp-dev/libnewt-dev/libpsl-dev/
+  libcurl4-openssl-dev/libnss3-dev/libreadline-dev/libnvme-dev/ppp-dev/
+  libbpf-dev/bpftool/clang（以及 ppp、iptables、nftables、dnsmasq-base 等运行包）。
+  Meson configure：`Build targets: 339`，找到 mm-glib 1.25.95、libsystemd 259、
+  NSS 3.120、libbpf 1.6.3、pppd 2.5.2、libpsl、libcurl、libnewt、libnvme。
+- 第一次编译到 894/910 因 man page 的 DocBook XSL 尝试联网被 `--nonet` 阻止
+  （`Could not load ...docbook.xsl`）；这不是 C 代码错误。安装 Ubuntu
+  `docbook-xsl docbook-xml` 后 XML catalog 本地解析，续编译完成最后 16 个目标；
+  总计 **910/910**，`meson install` 成功。少量 man cross-reference warning 保留。
+- `NetworkManager.conf` 与 polkit rules 按 Nura 安装到探针 chroot；未启动服务、
+  未验证 Wi-Fi/WWAN 行为或休眠连接保持。
 
 ## 附带说明：qsee-supplicant 与 usb-signaller
 

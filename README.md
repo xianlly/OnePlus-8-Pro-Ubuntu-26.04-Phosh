@@ -59,9 +59,10 @@ chroot 编译/安装成功，见 [`docs/P1-COMPILE-PROBE.md`](docs/P1-COMPILE-PR
 178/178 targets，simple+softisp）、**hexagonrpcd 0.5.0**（5 补丁）、
 **libfprint goodixoplus fork**（3 补丁）和 **81voltd 1.2.0**（3 补丁），
 以及 **qsee-supplicant** 与 **usb-signaller 0.4.3**（Rust release 构建），
-见 [`docs/P1-EXTRA-PROBES.md`](docs/P1-EXTRA-PROBES.md)。这些仍只是源码构建，
-不是硬件验证；唯一未编译的用户态 fork 是 **NetworkManager 1.58.0 + 3 补丁**，
-内核、镜像组装、启动测试与 GitHub Actions 实际运行未完成。
+以及 **NetworkManager 1.58.0 + 3 补丁**（910/910 targets，WWAN/Wi-Fi 休眠
+连接保持），见 [`docs/P1-EXTRA-PROBES.md`](docs/P1-EXTRA-PROBES.md)。
+至此 Nura 的全部用户态 fork 都已在 Ubuntu 主基线上编译通过。这些仍只是源码
+构建，不是硬件验证；内核、镜像组装、启动测试与 GitHub Actions 实际运行未完成。
 
 ## 构建架构
 

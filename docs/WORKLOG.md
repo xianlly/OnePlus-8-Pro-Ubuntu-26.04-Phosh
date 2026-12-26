@@ -211,3 +211,17 @@
   --frozen` 用 15m55s 成功，安装 /usr/bin/usb-signaller 与相关 unit/脚本/DBus policy。
 - 目前 Ubuntu 主基线已编译过 10 个 Nura 用户态关键组件；唯一未编译的用户态 fork
   是 **NetworkManager 1.58.0 + 3 补丁**。尚未运行服务/真机验收。
+
+### 同日下午：NetworkManager 1.58.0（最后一个用户态 fork）
+
+- 从 GitHub tag 1.58.0 拉源码，tar SHA-512 与 Nura APKBUILD 一致。按 Nura source
+  顺序应用 2469.patch → 0002（modem sleep）→ 0003（Wi-Fi WoW sleep）全部 clean。
+- 安装 libjansson/libndp/libnewt/libpsl/libcurl/libnss/libreadline/libnvme/ppp-dev/
+  libbpf/bpftool/clang 等，按 Nura 选项配置（systemd、nss、ppp 2.5.2 plugin dir、
+  vapi、polkit、udev、nft/iptables、libpsl、mbb provider info）。configure 成功，
+  339 build targets。
+- 首次编译 894/910 在 man page xsltproc 访问远程 DocBook XSL 时被 --nonet 拒绝；
+  安装 `docbook-xsl docbook-xml` 后本地 catalog 解析，续编完最后 16 个目标，
+  **910/910**；meson install 成功。NetworkManager 4.63 MB、nmcli/libnm 已安装。
+- 未启动服务/未测真实网络与休眠行为。**Ubuntu 主基线所有 Nura 用户态 fork 已有
+  一次成功的源码编译记录**；下一步是内核 7.2.0 + 232 补丁、boot 镜像和最终组装。
