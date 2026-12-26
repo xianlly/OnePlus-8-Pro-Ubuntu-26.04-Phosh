@@ -1060,3 +1060,54 @@
   P2-REPRODUCIBILITY、P2-USB-NETWORK、P2-FLATHUB、P2-HARDWARE-VALIDATION、
   P2-MOBILE-AUTOCONNECT、P2-ROOTFS-GROW、FEATURE-MATRIX 与 lock（v2 + previous v1）。
   完整 GitHub Actions from-zero 留待下一步复测。
+
+## 2026-12-26 19:22–19:54 — 想起 Nura 旧法并用 Range 代理完成 Flathub（v3）
+
+- 用户提醒：2026-12-25 在 Nura 上部署 Flathub 成功过。旧仓库记录
+  `D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md`
+  + `.box-agent/nura/flathub_local_proxy.py`。旧时 Nura（Flatpak 1.18.6）装
+  flatpak/flatpak-systemd/gnome-software-plugin-flatpak/flatpak-xdg-utils，remote 指
+  USTC；remote-ls 2s/3175 apps，但普通 appstream update 卡在 USTC 302 回源的大对象。
+  临时在手机 127.0.0.1:8899 跑 Python 代理：USTC 命中透传，302 到官方的大对象
+  16 线程×512KB Range 并行下载拼接；临时 remote=http://127.0.0.1:8899/flathub；
+  约 3 分钟成功；然后恢复 USTC、停代理（未装 app）。已将代理代码复制为本仓库
+  `build/flathub_local_proxy.py`。
+- 手机曾从 USB/WiFi 都不可达；用户唤醒/重连后 WiFi 新 IP 192.168.7.248。用旧代理
+  在新 v2 上复刻：传 `/tmp/p93_flathub_local_proxy.py`，清 partial staging/commitpartial，
+  nohup 启动 proxy 127.0.0.1:8899（pid 9195），`flatpak remote-modify --system
+  flathub --url=http://127.0.0.1:8899/flathub`。代理日志 `summary.idx 10001 B 0.3s`、
+  `delta-index FASTDONE 500 B 9.9s`、commitmeta FAST；`flatpak update --appstream -y
+  --ostree-verbose` rc=0 约 14s，生成 appstream.xml 50,267,111B / gzip 11,094,417B
+  （commit 05bdb49b…）；`flatpak search org.gnome.Calculator` → Flathub 51.1。
+  恢复 remote URL=SJTU，代理已 kill（pgrep 无），缓存更新 rc=0。
+- 将 live `/var/lib/flatpak` 110MB 存 tar sha c4b9a56a…，取回 WSL 后解到 rootfs，
+  chroot 中离线 `flatpak search` 能返回 Calculator；`assemble-p2-rootfs-image.sh`
+  做 v3 raw/zst/sparse。首次 assemble 因 D 盘/WSL vhdx 写满（free 0）img2simg 失败；
+  删除冗余旧 raw (D .work/p1/ubuntu-resolute-phosh.img 8GB)、旧 Nura 临时提取镜像、
+  旧 D 上 v2 zst/sparse 后重启 WSL 恢复；重做 assemble 成功（e2fsck clean，107020
+  files / 1111865 blocks used of 2097152）。
+- **v3 artifacts**：raw sha `d3fe37f0…`（8GiB），zstd
+  `7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5`（1,547,846,014 B），
+  sparse `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`
+  （4,340,953,984 B）；复制到 D .work/p2-clean。v2 raw/sparse 只在 WSL images-v2 保留。
+- 通过 WiFi SSH 重启 bootloader 约 94s 后出现 `c392981e fastboot`；`fastboot -S 256M
+  flash debian` v3 sparse：17/17 段 OKAY，72.639s；current-slot a；未动其他分区。
+  fastboot reboot 后 70s USB ping 回；USB SSH 进 v3，恢复本地 WiFi profile 到
+  192.168.7.16，`resize2fs` 再扩到 20971520 blocks（df 79G/4.2G/75G）。
+- v3 首次启动复验：USB POSTMARKETOS/UsbNcm #34 OK；appstream cache 已嵌入，
+  `flatpak search` 立即成功；first-boot timer 在 WiFi 恢复前报一次 No such ref；
+  恢复 WiFi 后 `sudo flatpak update --appstream -y` rc=0，cache 更新到 commit
+  c27de8a9…（xml 50,275,480B / gz 11,095,939B）；sensor services active、light 149.5
+  lux/accel 0.88/0.38/9.78；qbootctl OK。
+- v3 第二次冷启动（`systemctl reboot` 11:50:35Z）：USB 22s 回，约 11:53:16Z
+  state running + mobile stable count 1；`--failed` 空。WiFi 自动连到 192.168.7.142。
+  `oneplus-flathub-appstream.timer` active；service 自动成功：
+  `libostree pull from 'flathub' for appstream2/aarch64 complete`，`security: GPG:
+  summary+commit`，`system: Pulled appstream2/aarch64 from flathub` 11s；扁平搜索
+  org.gnome.Calculator 仍返回 51.1，无代理进程。sensor 六类 ssccli：
+  accel 0.867/0.373/9.782 m/s²、light 149.5 lux、proximity FAR、gyro
+  -0.933/0.321/0.773、mag 86.79/91.32/-228.28 μT、compass 318.32°。
+- 更新文档 P2-CLEAN-CANDIDATE/P2-STATUS-SUMMARY（v3 + 完整 Nura 旧法复盘）、P2-FLATHUB
+  最终成功节、README、P2-CANDIDATE、P2-REPRODUCIBILITY、P2-HARDWARE-VALIDATION、
+  P2-USB-NETWORK、FEATURE-MATRIX、CI.md、WORKLOG 与 lock（v3 + previous v2）。
+  Flathub 实际 app install/UI 仍未测；from-zero GitHub Actions 仍待下一步。

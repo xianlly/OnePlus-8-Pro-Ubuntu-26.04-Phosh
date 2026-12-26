@@ -6,11 +6,13 @@
 蓝牙 bootmac、SDX55 MHI retry、指纹 TA、传感器与语音校准见
 [P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。
 
-> **最新（2026-12-26 19:08，v2）**：clean rebuilt candidate **v2 已用本地备份恢复
-> 传感器数据并再次刷机、两次冷启动**。v2 raw SHA-256 `11a01f68…133440e`、sparse
-> `e7e3001a…8f72e5`；USB Code10 修复、通知、移动数据自动重连、qbootctl、80GiB grow
-> 继续通过；**传感器六类 `ssccli` 实读通过**。Flathub remote-ls 可列出应用但
-> AppStream 仍卡在 Flathub delta 下载。完整结果与限制见
+> **最新（2026-12-26 19:54，v3）**：v3 在 v2（本地恢复 sensors）基础上嵌入
+> Flathub AppStream cache，并再次刷机/两次冷启动。v3 raw `d3fe37f0…`、sparse
+> `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`；USB Code10
+> 修复、通知、移动数据自动重连、qbootctl、80GiB grow、传感器六类 `ssccli` 读数
+> 均通过；**Flathub search 可用，第二次 boot 的 appstream timer 以 GPG 成功拉取
+> appstream2/aarch64（11s）**。实际 Flathub app 安装/GNOME Software UI 未测。
+> 完整结果与限制见
 > [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**下面表格是历史首版第一次成功到
 > Phosh 的镜像**（早于后来实机修复），保留用于回退/对比；当前设备不是它。
 > 下文第 7–10 轮记录保留为首次启动前的准备历史。

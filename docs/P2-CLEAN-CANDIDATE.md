@@ -1,178 +1,157 @@
-# P2 clean candidate rebuild（2026-12-26，v2：传感器本地恢复 + 两次冷启动）
+# P2 clean candidate rebuild（2026-12-26，v3：传感器 + Flathub AppStream）
 
-这一轮在 v1 clean candidate 的基础上，用**用户自己的本地备份/分区数据**恢复了传感器
-专有配置，重新生成 v2 镜像、刷机并做了第二次冷启动验证。Flathub 在连上 WiFi 后做了
-多轮 AppStream 重试：remote-ls 已能列出应用，但 AppStream 拉取仍卡在 Flathub 的
-delta 下载，**尚未解决**。GitHub Actions 的完整 from-zero 路径尚未实际跑。
+v3 是当前 clean candidate：包含本地备份恢复的传感器数据，以及用 **2026-12-25 在 Nura
+上成功过的“一次性 localhost Range 代理”** 引导好的 Flathub AppStream 缓存。
+v3 已刷机并两次冷启动验证；公开/GitHub 构建的默认 OTA 路径保持启用，但完整
+from-zero Actions 仍未实际跑。
 
 ## 结果摘要
 
-- **v2 候选（传感器本地恢复）**：8GiB ext4 raw / zstd / Android sparse；UUID 仍
+- **v3 候选**：8GiB ext4 raw / zstd / Android sparse；UUID
   `89d1f32b-514d-465e-94a5-39ca88cde79e`，卷标 `oneplus-phosh`。
 - 已用 `fastboot -S 256M flash debian` 写入 `debian`（sda23）：**17/17 段 OKAY，
-  72.223s**；没有动 super、GPT、persist、boot_b、dtbo；boot_a/dtbo 沿用既有文件。
-- **传感器通过（clean candidate v2 真机）**：`hexagonrpcd-sdsp`、`iio-sensor-proxy` 在
-  首次启动和第二次冷启动后都 active；`ssccli` 实测加速度计、光线、距离、陀螺仪、
-  磁力计、指南针都有读数。第二次冷启动：加速度计 `0.837/0.536/9.797 m/s²`、光线
-  `159.1 lux`、距离 `FAR`、陀螺仪 `-0.933/0.321/0.773`、磁力计
-  `193.57/71.62/-36.53 μT`、指南针 `290.99°`。这些是瞬时读数，遮挡变化/自动旋转/
-  手势等动态行为未重新测。
-- USB 修复仍生效：Windows 显示 `USB\VID_1D6B&PID_0103\postmarketOS`，USB NCM
-  adapter Up、`172.16.42.2/24`、SSH 正常；日志仍收到 `Event: USB connected`。
-- **WiFi 已重新连上**：刷完 v2 后用本地保存的 NetworkManager profile 通过 USB SSH
-  恢复，首次连到 `192.168.7.146/24`；第二次冷启动后自动连到 `192.168.7.236/24`
-  （配置文件不入 Git/镜像）。
-- 移动数据自动重连仍通过：首次 boot attempt2 于 10:58:40Z 报
-  `mobile up and stable`；第二次 cold boot 11:07:47Z 再次 stable。第二次 boot
-  `systemctl is-system-running=running`、`--failed` 空；qbootctl 11:05:16Z 报
-  `SLOT _a: already marked successful` + `Marked boot successful`。
-- 刷 v2 后 ext4 再次是 8GiB，已通过 USB SSH 在线 `resize2fs /dev/sda23`：
-  **20971520 个 4K 块，df 79G 总 / 4.1G 用 / 75G 可用 / 6%**；UUID 未变。
-- **Flathub：仍部分失败。** `flatpak remote-ls` 可列出真实应用（lm-studio、opencode、
-  BlueBubbles 等），说明 remote summary/metadata 可用；但 AppStream 刷新在 WiFi 下
-  仍超时/卡死，`flatpak search` 无结果，未创建 `/var/lib/flatpak/appstream` 数据。见下文。
-- **OTA 默认值已恢复**：`build/apply-nura-device-overlay.sh` 的
-  `ENABLE_OTA_FETCH` 默认=1，会 enable 原来的 `oneplus-ota-fetch.service`（给
-  GitHub/公开构建走 Nura 默认 Google OTA）。本次**本地**构建显式传
-  `ENABLE_OTA_FETCH=0`，用用户备份，所以当前手机上的 unit 是 disabled。
-- GitHub Actions 的完整 from-zero 全链路**还没实际跑**；用户要求先完成传感器/Flathub
-  这两点后再复测。本页如实记录当前进度。
+  72.639s**；current-slot a。没有动 super/GPT/persist/boot_b/dtbo；boot_a/dtbo 沿用既有
+  已验证文件。刷后已再次在线 `resize2fs /dev/sda23` 到 80GiB（79G 总/4.2G 用/75G 可用）。
+- **传感器通过（v2 与 v3）**：本地注入 vendor/odm config、dsp_a sdsp 9 文件、604 个
+  registry 文件与 persist 校准；`hexagonrpcd-sdsp`、`iio-sensor-proxy` 两次启动都 active。
+  v3 第二次冷启动 `ssccli`：加速度计 `0.867/0.373/9.782 m/s²`、光线 `149.5 lux`、
+  距离 `FAR`、陀螺仪 `-0.933/0.321/0.773`、磁力计 `86.79/91.32/-228.28 μT`、
+  指南针 `318.32°`。只是数值/自动启动验证；遮挡变化、自动旋转、手势未测。
+- **Flathub 通过**：v3 内嵌 AppStream cache，`flatpak search org.gnome.Calculator`
+  返回 Flathub 51.1；第二次 cold boot（WiFi profile 已在 rootfs）时
+  `oneplus-flathub-appstream.service` 自动成功：
+  `libostree pull from 'flathub' for appstream2/aarch64 complete`、
+  `security: GPG: summary+commit`、`system: Pulled appstream2/aarch64 from flathub`
+  （11s）。remote URL 已恢复 SJTU，代理已停止。**实际安装/启动一个 Flatpak app 与
+  GNOME Software UI 仍未测。**
+- USB 修复/通知事件、两次冷启动、QBootCtl、移动数据自动重连、WiFi 自动连接、
+  systemd running/0 failed 均通过。USB：Windows
+  `USB\VID_1D6B&PID_0103\POSTMARKETOS` + `UsbNcm Host Device #34` OK，
+  `172.16.42.2/24`，SSH `mobian@172.16.42.1`；WiFi 第二次 boot 自动 `192.168.7.142/24`。
+- **GitHub/public 默认 OTA**：`build/apply-nura-device-overlay.sh` 的
+  `ENABLE_OTA_FETCH` 默认=**1**（enable `oneplus-ota-fetch.service`）；本地 v3 显式
+  `ENABLE_OTA_FETCH=0`，使用用户备份。完整 GitHub Actions from-zero **还没实际复测**。
 
-## v2 新候选文件
+## v3 新候选文件
 
-raw 留在 WSL 原生 ext4（D 盘空间不够再放一份 8GiB raw）；zstd/sparse 已复制到
-仓库 `.work/p2-clean/`。v1 的 hashes 见 lock 的 `previous_clean_candidate_v1`。
+raw 在 WSL 原生；zstd/sparse 在仓库 `.work/p2-clean/`（D 盘只剩约 7GB）。
+v2 的 hashes 保存在 lock 的 `previous_clean_candidate_v2`，v1 在 `previous_clean_candidate_v1`。
 
 | 文件 | 大小（bytes） | SHA-256 |
 |---|---:|---|
-| `/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v2/ubuntu-resolute-phosh.img` | 8,589,934,592 | `11a01f689584068fa1b51a7f5dae5f7aad0e1c16b2ea55729eeb51b94133440e` |
-| `.work/p2-clean/ubuntu-resolute-phosh.img.zst` | 1,491,095,250 | `8683b06d180dfb076c10530ca1f824dcd872fb766c360e64aa5d25567c864984` |
-| `.work/p2-clean/ubuntu-resolute-phosh.sparse.img`（刷机用） | 4,224,349,048 | `e7e3001a39bc07f799ac5a36296bab5828c829e1b3f487bfa8a67942be8f72e5` |
+| `/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v3/ubuntu-resolute-phosh.img` | 8,589,934,592 | `d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe` |
+| `.work/p2-clean/ubuntu-resolute-phosh.img.zst` | 1,547,846,014 | `7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5` |
+| `.work/p2-clean/ubuntu-resolute-phosh.sparse.img`（刷机用） | 4,340,953,984 | `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04` |
 | `.work/p1/boot-ubuntu-probe-initrd.img`（未变） | 32,862,208 | `60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f` |
 | `.work/p1/dtbo.img`（未变） | 272 | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
-`e2fsck -fn` clean：`100704/524288 files (0.1% non-contiguous),
-1083791/2097152 blocks`。v2 之前 v1（无 sensor 数据）的 raw `706066b8…` / sparse
-`774b76d5…` 已验证过 USB 修复，已被 v2 取代。
+`e2fsck -fn` clean：`107020/524288 files (0.1% non-contiguous),
+1111865/2097152 blocks`。v3 含 `/var/lib/flatpak` 110MB 引导状态；根分区使用 4.2G。
 
-## v2 如何重建（在 v1 clean rebuild 基础上）
+## v3 如何重建
 
-起点仍是 WSL native prepared P1 Ubuntu resolute rootfs（1092 包）→ v1 的
-应用/Stevia/UIM 安装、overlay、finalize、usb-signaller patch 0003 编译、voicecal/TA
-注入（见 git 历史 `0b6b6c0` 与 lock）。
+起点仍为已准备的 P1 Ubuntu resolute rootfs（prepared probe rootfs，不是从空 base 的
+from-zero）。v1 重建应用集/Stevia 0.58/UIM/overlay/finalize/usb-signaller patch 0003
+与 voicecal/TA；v2 在此基础本地注入 sensors；v3 再加 Flathub AppStream cache。
 
-### 1. 本地传感器恢复（新增 `build/inject-local-sensor-data.sh`）
+### 传感器（v2 引入，v3 保留）
 
-本地输入（全部是用户自己的设备数据，**不入 Git**）：
+- 新增并跟踪 `build/inject-local-sensor-data.sh`（root 对 rootfs）。本地专有输入
+  不入 Git：
+  - 同机 Android vendor/odm sensor dumps（`.work/android-vendor-config` →
+    `.work/p92-local-sensors`，sha256 `eaf50024…`、`55a3cdb0…`）；
+  - `dsp_a` 只读导出的 `sdsp/`（9 文件，sha256 `2fdc9abe…`）；
+  - 用户 `op8p-backup\phone-firmware.tar` 的 `stk2232_0_platform.ps.fac_cal` 406B。
+- 注入结果：100 config JSON、604 源 registry + 604 seeded `/var/lib` registry
+  （含目录 608）、9 sdsp、.from-dsp_a、fac_cal 406B；qemu-user chroot 中运行打包的
+  `sscregistrygen -p MTP -s 356`；tmpfiles 预置 registry。
+- `/dev/iio*` 不出现是此 libssc 路径的正常现象；以 `iio-sensor-proxy` +
+  `hexagonrpcd-sdsp` active 与 `ssccli` 读数为准。
 
-- `C:\Users\xiany\Desktop\oneplus8pro-debian\backup-phone-20261210\op8p-backup\phone-firmware.tar`
-  — 只取 `mnt/vendor/persist/sensors/registry/registry/stk2232_0_platform.ps.fac_cal`
-  （406 B，距离工厂校准）。
-- `.work/android-vendor-config/{vendor-sensors.tar,odm-sensor.tar}`（同机 Android b
-  的本地 dump；复制到 `.work/p92-local-sensors/`）：
-  - vendor sensors sha256 `eaf500248ba6aa41aace15b1c2b7cca7525d8faf037a6864bb1692eb32f3a743`
-  - odm sensor sha256 `55a3cdb08ef60da12a8f504964d8cbbb650eea1537ede65ba114638e8c787872`
-- 手机 `dsp_a` 分区只读挂载导出 `sdsp/` → `.work/p92-local-sensors/p92-dsp-sdsp.tar`，
-  sha256 `2fdc9abeb1f01d976cb1fffd76567db6739ec0b75af2bf0882d27686e5e2ebda`，
-  9 个文件/1.7MB（含 `.from-dsp_a` 标记）。
-- 该脚本以 root 在 rootfs 上运行，复制/编辑与 Nura `setup-sensors.sh` 相同：
-  合并 vendor/odm config，移除 `kona_amd_sw_disabled.json`，加
-  `mainline_amd_sw_enabled.json`；写 `sns_reg.conf`、`socinfo` 六项；在 qemu-user
-  chroot 中运行打包的 `sscregistrygen -p MTP -s 356` 生成 registry；复制 sdsp 与
-  `.from-dsp_a`；复制 fac_cal；执行
-  `systemd-tmpfiles --create hexagonrpcd-oneplus-instantnoodlep.conf` 预置可写
-  registry。结果：**100 个 config JSON、604 个 source registry 文件、604 个
-  /var/lib seeded registry 文件（含目录共 608）、9 个 sdsp 文件、fac_cal 406 B**。
-- 注意：`/dev/iio*` 在 libssc patched iio-sensor-proxy 路径下本来就不出现（只有 PMIC
-  ADC iio 设备）；判断传感器应看 `hexagonrpcd-sdsp`、`iio-sensor-proxy` 和 `ssccli`，
-  不能只看 `/dev/iio*`。之前把它当唯一判据不准确。
+### Flathub：复用 2026-12-25 Nura 的成功技术
 
-### 2. OTA 默认路径与本地备份路径分开
+旧记录在
+`D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md`：
+当时 Nura（Alpine，Flatpak 1.18.6）上 `remote-ls` 正常，但
+`flatpak update --appstream` 卡在 USTC 未缓存的官方回源大对象；于是在手机上临时起
+`127.0.0.1:8899` 的 Python 代理：USTC 命中内容直接透传，未命中 302 回官方的大对象用
+**16 线程 × 512KB HTTP Range** 并行取回再拼接返回；临时把 remote 指向
+`http://127.0.0.1:8899/flathub`，AppStream 在约 3 分钟完成；完成后恢复 USTC URL 并
+停代理，之后 search/remote-info 均正常。当时没实际安装 Flatpak app。
 
-- `build/apply-nura-device-overlay.sh`：`ENABLE_OTA_FETCH` 默认=**1** → 创建
-  `/etc/systemd/system/multi-user.target.wants/oneplus-ota-fetch.service`（Nura 默认，
-  GitHub/公开构建用）。设为 0 时删除该 link，仅供本地备份注入。
-- 本地 v2 构建时传 `ENABLE_OTA_FETCH=0`；当前手机该 unit disabled。
-- 公开/GitHub 路径的意图是保留默认 OTA（不修改参考脚本、不注入本地备份），让
-  `oneplus-ota-fetch` 用 Google 官方 OTA 获取 TA/sensor config/voice。**GitHub runner
-  实际跑这条路径仍未验证**（当前本地网络无法到 Google；完整 GitHub Actions 也没跑）。
-- `build/assemble-p2-rootfs-image.sh` 不再删除预置的 `/var/lib/hexagonrpcd/sensors-registry`，
-  并打印当前 OTA fetch 是 enabled 还是 disabled。
+本轮 Debian v2 复刻成功（旧代理代码已复制为跟踪的
+`build/flathub_local_proxy.py`）：
 
-### 3. 镜像重建与刷机
+- WiFi 连上后先确认普通重试仍会卡（详见 P2-FLATHUB 的历史记录）。
+- 将旧 `flathub_local_proxy.py` 传到手机 `/tmp/p93_flathub_local_proxy.py`，清 partial
+  staging 后启动：`nohup python3 /tmp/p93_flathub_local_proxy.py ...`，PID 9195；
+  代理日志 `proxy starting on 127.0.0.1:8899`。
+- `flatpak remote-modify --system flathub --url=http://127.0.0.1:8899/flathub`。
+- 代理日志：`summary.idx PASS 200 10001 0.3s`、`delta-index FASTDONE 500 9.9s`、
+  `commitmeta FAST` 等；`flatpak update --appstream -y --ostree-verbose` **rc=0、
+  约 14s**，生成
+  `/var/lib/flatpak/appstream/flathub/aarch64/05bdb49b…/appstream.xml`
+  （50,267,111 B）及 `.xml.gz`（11,094,417 B）；`flatpak search org.gnome.Calculator`
+  返回 Flathub 51.1。
+- 然后 `flatpak remote-modify --system flathub --url=https://mirror.sjtu.edu.cn/flathub`，
+  停止代理（`pgrep` 无进程）；缓存状态约 110MB。将 live 的 `/var/lib/flatpak` 打包
+  取回 WSL（tar sha256 `c4b9a56a…`），替换 rootfs 的 `/var/lib/flatpak`，确认
+  chroot 中 `flatpak search org.gnome.Calculator` 可离线返回结果。再执行
+  `assemble-p2-rootfs-image.sh` 得 v3。
+- v3 第一次启动：嵌入式 cache 已让 `flatpak search` 可用；因镜像不含 WiFi 凭据，
+  首次 timer 在 WiFi 恢复前失败一次（No such ref）。通过 USB SSH 恢复本地保存的
+  WiFi profile 后，手动 `sudo flatpak update --appstream -y` rc=0，并把 cache 从
+  05bdb49b commit 更新到 `c27de8a9…`（xml 50,275,480 B / gz 11,095,939 B）。
+- **v3 第二次 cold boot**（WiFi profile 已在 rootfs）：自动连上 Xiaomi Pad 5
+  `192.168.7.142/24`；systemd running/0 failed；AppStream timer 自动成功，日志：
+  `libostree pull from 'flathub' for appstream2/aarch64 complete`、
+  `security: GPG: summary+commit`、`system: Pulled appstream2/aarch64 from flathub`
+  （11s）；`flatpak search org.gnome.Calculator` 仍返回 Flathub 51.1。没有代理进程。
+- **限制**：代理是一次性本地引导，不常驻；现在镜像内已有缓存，后续可直接正常更新。
+  实际安装/启动 Flathub 应用与 GNOME Software 界面目视仍未做。
 
-`build/assemble-p2-rootfs-image.sh ROOTFS OUTDIR` 产出 v2（与 v1 相同流程：清理
-transient、mke2fs 8GiB fixed UUID、e2fsck、zstd、img2simg）。刷机通过
-USB SSH `systemctl --reboot-argument=bootloader reboot` 进入 fastboot，再刷
-v2 sparse 到 `debian`。
+### OTA 默认 / GitHub
 
-## v2 真机验收
+- `build/apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=1（公开/GitHub
+  构建 enable `oneplus-ota-fetch.service`，走 Nura 默认 Google OTA 获取 TA/sensor/
+  voice）；本地 v3 显式用 0，禁用该 unit，注入本地备份。参考 upstream fetch 脚本未改。
+- `build/assemble-p2-rootfs-image.sh` 不再删除 seeded sensor registry，也不再断言
+  OTA 必须 disabled，会打印当前状态。`build/p1-rootfs.sh` 跳过自定义非 apt 包
+  unudhcpd；`build/build-userland.sh usb-signaller` 先 `cargo fetch --locked`。
+- **完整 GitHub Actions 从零构建流程仍未实现/实跑**，用户要求传感器/Flathub 后复测；
+  本页是本地 prepared-rootfs 重建，GitHub runner 默认 OTA 是否可达/工作未验证。
 
-### 首次启动
+## v3 真机验证
 
-- 进入 Phosh 会话：greetd/phoc/phosh/Stevia 运行；Phosh、USB NCM、USB SSH 正常。
-- 传感器：`hexagonrpcd-sdsp`、`iio-sensor-proxy` 都 active；`ssccli` 首测加速度计
-  `0.81/0.50/9.80 m/s²`、光线 `51.8 lux`、距离 `FAR`、陀螺仪、磁力计、指南针都有读数。
-- USB：Windows `USB\VID_1D6B&PID_0103\postmarketOS` + `UsbNcm Host Device #34` OK，
-  adapter 172.16.42.2；SSH `mobian@172.16.42.1` 可登录；usb-moded-notify 用户服务
-  active，日志仍有 `Event: USB connected` → 模式枚举 → developer mode。
-- 移动数据：attempt1 不稳定，attempt2 于 10:58:40Z `mobile up and stable`。
-- 恢复 WiFi profile（不入镜像）后 `wlp1s0 connected Xiaomi Pad 5`，
-  `192.168.7.146/24`，默认路由经 wlp1s0。
-- qbootctl：`already marked successful` + `Marked boot successful`；在线 resize2fs
-  到 20971520 块（79G 总/4.1G 用/75G 可用）。
+- 刷机：`fastboot -S 256M flash debian ...sparse.img` 17/17 OK，72.639s；current-slot a；
+  qbootctl 成功；未动 super/GPT/persist/boot_b/dtbo。
+- 首次 boot：USB POSTMARKETOS + UsbNcm Host #34 OK；172.16.42.2；SSH 正常。通过
+  USB 恢复 WiFi profile（不 baked）后连上 Xiaomi Pad 5 192.168.7.16/24。在线
+  resize2fs 到 20971520 块，df 79G/4.2G/75G。sensors active，light 149.5 lux，
+  accel 0.88/0.38/9.78。嵌入 AppStream cache 后 search 直接可用；手动 refresh 成功。
+- 第二次 boot：systemd running、`--failed` 空；USB POSTMARKETOS NCM + SSH 正常；
+  qbootctl `already marked successful` + `Marked boot successful`；WiFi 自动连接；
+  mobile stable；sensors active 且六类读数见首段；AppStream timer GPG 成功；search 正常。
+- 旧 live 的扬声器/麦克风/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等证据仍保存于
+  P2-HARDWARE-VALIDATION 等文档，**未在 v3 全部复测**；指纹 TA 与 voicecal 已注入，
+  TA loader active，但 enrolled print 不在镜像。
 
-### 第二次冷启动（USB SSH `systemctl reboot`，11:05:10Z）
+## 仍未完成
 
-- 启动后 `systemctl is-system-running=running`，`--failed` 空；USB NCM 又自动出现、
-  `172.16.42.2`、SSH 正常；qbootctl 11:05:16Z 成功。
-- 传感器**自动恢复**：`hexagonrpcd-sdsp`、`iio-sensor-proxy` active；第二次 ssccli
-  读数见首段（加速度/光/距离/陀螺/磁力/指南针全部有值）。
-- WiFi 自动连接：`wlp1s0` → `192.168.7.236/24`，default via WiFi。
-- 移动数据：11:07:47Z `mobile up and stable`，mobile connected。
-- 用户此前在 v1（同一修复 lineage）已目视确认 USB mode 通知；v2 本次没有再次让用户
-  点开通知/截图，但用户 unit active 与日志事件相同。
+1. **完整 from-zero GitHub Actions 复测**：当前 v3 仍从 prepared P1 probe rootfs
+   重建；空 base → 用户态组件 build → kernel/initramfs → overlay → default OTA →
+   8GiB image 的单命令/CI 流程未验证。公开路径保持 `ENABLE_OTA_FETCH=1`；本地备份
+   路径不得替代公开 OTA。
+2. 实际 `flatpak install`/`flatpak run` 一个 Flathub 应用，以及 GNOME Software 界面
+   查看/安装未做；`flatpak remote-info` 本次未取出有效输出（search 已成功）。
+3. 旧 live 的音频/相机/通话/SMS/休眠/GNSS/蓝牙等未全部在 v3 复测；传感器动态行为
+   （light/proximity 遮挡、自动旋转、指南针移动）未测。
+4. 专有本地数据（sensor config/DSP/persist、TA、voicecal）与 WiFi profile 不入库；
+   v3 内 `/var/lib/flatpak` AppStream cache 来自实际引导，不是 Git 输入。
+5. 根分区仍为 8GiB raw，刷后需 resize2fs（已在 v3 执行）；boot 未重编。`/boot`
+   initrd 由 apt 重生成但 boot.img 嵌的是旧已验证 initrd。
 
-## Flathub 重试（WiFi 已连）：remote 可用，AppStream 仍被上游卡住
-
-- 启动 ensure：`oneplus-flathub-sjtu.service` 成功，remote URL 正常设为
-  `https://mirror.sjtu.edu.cn/flathub`。`flatpak remotes --system` 确认。
-- **`flatpak remote-ls --system --app --columns=name,application flathub` 能列出应用**
-  （lm-studio、opencode、BlueBubbles、Cantara、chunker、comaps、calculator 等），
-  说明 remote summary/metadata 与 WiFi 通路基本正常。
-- `systemctl start oneplus-flathub-appstream.service`（WiFi 已连）：跑满
-  `TimeoutStartSec=300` 后 timeout/failed，无 AppStream 文件；`flatpak search` 仍无结果。
-- 手动 `flatpak update --appstream -y --ostree-verbose` 多轮：
-  - 900s（SJTU，普通）：先下载/应用约 50MB 静态 delta、写 commit，随后连接停在
-    SJTU/Flathub endpoints，长时间不再前进，timeout；无 appstream 文件。
-  - 900s（SJTU，IPv4 only + `--no-static-deltas`）：仍在 delta 路径上停住（该选项没有
-    阻止 AppStream 的 delta index/part）。
-  - 900s（SJTU，repo config `http2=false`）：下载并 execute 一个 50MB delta、写
-    commit，随后卡在下一个 delta part；仍然无 appstream。
-  - 900s（v2，临时把 remote 指向官方 `https://dl.flathub.org/repo/`，http2=false）：
-    同样在 fetch delta part 1 时停住。
-  - 清空 staging/cache summaries 后 `--no-static-deltas`：新 staging 仍拉 delta，
-    停在写 commit 后。
-- 结论：不是 WiFi 没连，也不是 remote URL 没设；现象很像 Flathub/OSTree 特定 indexed
-  delta 下载的上游问题（与外部 issue 现象相似，但本地无法确定根因）。**没有成功
-  AppStream cache，`flatpak search` 无结果，实际安装 app 未做。**
-- 测试后已把 remote URL 恢复为 SJTU、移除 `http2=false` 和临时 partial staging；
-  不把这个本地试验改动保留在设备/镜像配置里。
-
-## 已知缺口 / 下一步
-
-1. **Flathub AppStream** 仍未解决；需要进一步排查上游 delta 下载/镜像与 OSTree 版本，
-   或换可用镜像；之后才能重新验收 `flatpak search`、GNOME Software 和实际安装。
-2. **GitHub Actions from-zero**：用户要求先把上面两点做好后再复测。当前 v2 仍是在
-   prepared P1 probe rootfs 上重建；从空 base rootfs → build-userland → kernel/initramfs
-   → overlay → OTA → 8GiB image → CI artifact 的全 from-zero 全链路还没有实际跑。
-   公开构建应保持 `ENABLE_OTA_FETCH=1`（默认 OTA），不得依赖本地备份路径。
-3. 本地专有数据（sensor DSP/config、persist 校准、TA、voicecal）与 WiFi profile
-   均不提交 Git；当前 v2 包含本地注入的 sensor/TA/voicecal，live 上恢复了 WiFi profile。
-4. 相机/扬声器/麦克风/通话/SMS/休眠/GNSS/蓝牙/指纹登记等旧 live 验收未在 v2 全部复测；
-   传感器本次只做读数和自动启动验证，未做遮挡/自动旋转/手势。
-5. v2 raw 仍 8GiB；刷完仍需要 resize2fs（本次已再次在线扩到 80GiB）。boot 未重编，
-   rootfs 的 apt 重生成 initrd 仍未作为 boot initrd 使用。
-
-机器可读记录在 `config/p2-candidate.lock.json` 的 `rootfs`、`clean_candidate_rebuild`、
-`current_device_state`、`previous_clean_candidate_v1`、`previous_initial_candidate`。
+机器可读记录在 `config/p2-candidate.lock.json`：
+`rootfs`、`clean_candidate_rebuild`、`clean_candidate_rebuild.flathub_bootstrap`、
+`current_device_state`、`previous_clean_candidate_v2`、`previous_clean_candidate_v1`、
+`previous_initial_candidate`。

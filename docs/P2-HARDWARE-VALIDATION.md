@@ -4,12 +4,14 @@
 Android b 槽仍可启动。`super`、`boot_b`、`dtbo_b` 未改。前序首启记录见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。本文是之后通过 Wi‑Fi SSH 的实测。
 
-> **2026-12-26 19:08 更新（v2）**：手机现在运行的是 clean rebuilt candidate v2
->（sparse `e7e3001a…`），包含**本地备份恢复的传感器数据**。当前候选已复验：两次
-> 冷启动到 Phosh、USB Code10 修复/SSH/通知事件、移动数据自动重连、qbootctl、
-> 80GiB grow、WiFi 连接（profile 本地恢复，第二次 boot 自动重连）、**传感器六类
-> `ssccli` 读数及首次/第二次 boot 自动 active**。下面大部分其他硬件实测仍来自此前
-> live rootfs（音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v2 全复测）。新证据见
+> **2026-12-26 19:54 更新（v3）**：手机现在运行的是 clean rebuilt candidate v3
+>（sparse `510b72da…`），包含**本地备份恢复的传感器数据 + 用 Nura 旧 localhost Range
+> 代理引导并嵌入的 Flathub AppStream 缓存**。当前候选已复验：两次冷启动到 Phosh、
+> USB Code10 修复/SSH/通知事件、移动数据自动重连、qbootctl、80GiB grow、WiFi
+> （profile 本地恢复，第二次 boot 自动重连）、**传感器六类 ssccli 读数及自动 active**、
+> **Flathub search 与第二次 boot appstream timer（GPG summary+commit，11s）**。下面
+> 大部分其他硬件实测仍来自此前 live rootfs（音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹
+> 登记等未在 v3 全复测）。新证据见
 > [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 ## 网络发现与访问

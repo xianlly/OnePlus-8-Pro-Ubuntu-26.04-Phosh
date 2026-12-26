@@ -1,5 +1,12 @@
 # P2 Flathub on Phosh（SJTU 镜像，2026-12-26）
 
+> **最终状态（2026-12-26 19:54，v3）：已解决。** 普通 `flatpak update --appstream`
+> 在 WiFi 下仍会被 Flathub delta 卡住；后来复用了 **2026-12-25 Nura 上成功过的
+> localhost Range 代理**，AppStream 14 秒拉取成功，缓存嵌入 v3 镜像；第二次冷启动
+> 的 appstream timer 自动成功拉取 `appstream2/aarch64`（GPG summary+commit）。
+> `flatpak search org.gnome.Calculator` 返回 Flathub 51.1；remote 已恢复 SJTU，代理已停。
+> 实际 Flathub 应用安装/GNOME Software 界面仍未测。详见文末“最终成功”。
+
 ## 结果
 
 - 设备已经有：`flatpak 1.16.6-1`、`gnome-software 50.0-1`、
@@ -140,3 +147,42 @@ v2 刷机后通过本地保存的 NM profile 恢复 WiFi（`wlp1s0 connected Xia
 - 试验后已恢复 live repo config 为 SJTU、移除 `http2=false`、清掉 partial staging；
   没改 tracked overlay 里的 appstream service timeout（后续若上游恢复，建议加真正重试/延长 timeout）。
 - **结论：Flathub 只到 remote-ls，AppStream/search/实际安装仍未通过。**
+
+## 最终成功（v3，19:54）：复用 2026-12-25 Nura 的 localhost Range 代理
+
+回顾旧记录
+`D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md`
+（Nura/Alpine, Flatpak 1.18.6）：当时装 `flatpak + flatpak-systemd +
+gnome-software-plugin-flatpak + flatpak-xdg-utils`；官方 flatpakrepo 加 GPG/remote 后
+URL 指向 USTC；`remote-ls` 2s 返回 3175 个应用，但 `flatpak update --appstream`
+卡在 USTC 302 回源的官方大对象。于是临时在手机 `127.0.0.1:8899` 跑 Python 代理：
+USTC 命中内容透传，302 到 dl.flathub.org 的大对象用 **16 线程 × 512KB HTTP Range**
+并行下载并拼接；临时 remote URL 指向本地代理，appstream 约 3 分钟完成；完成后恢复
+USTC URL 并停止代理。没有实际安装 app。代理代码已复制为本仓库
+[`build/flathub_local_proxy.py`](../build/flathub_local_proxy.py)。
+
+本轮在 Debian v2 live 上复刻：
+
+- 将代理代码传到手机 `/tmp/p93_flathub_local_proxy.py`；清理 partial
+  staging/commitpartial；`nohup python3 ...` 起在 127.0.0.1:8899（pid 9195）。
+- `sudo flatpak remote-modify --system flathub --url=http://127.0.0.1:8899/flathub`。
+- 代理日志：`summary.idx PASS 200 10001 0.3s`；`delta-index FASTDONE 500 9.9s`；
+  `commitmeta FAST`。`sudo flatpak update --appstream -y --ostree-verbose` **rc=0，
+  约 14 秒**；生成
+  `/var/lib/flatpak/appstream/flathub/aarch64/05bdb49b9f8c1090caf51b58aa9bba57ee2644ed5d527f5ca211f861f21ffbc8/appstream.xml`
+  （50,267,111 B）及 `appstream.xml.gz`（11,094,417 B）。
+- `flatpak search org.gnome.Calculator` 返回 Flathub 51.1；`flatpak remotes` 确认
+  remote 可控。
+- 恢复：`sudo flatpak remote-modify --system flathub --url=https://mirror.sjtu.edu.cn/flathub`；
+  杀掉代理（`pgrep` 无结果）。缓存状态 `/var/lib/flatpak` 约 110MB。
+- 取回 live `/var/lib/flatpak`（tar sha256 `c4b9a56a…`）嵌入 rootfs → 新 v3。
+- v3 第一次启动：内嵌 cache 使 `flatpak search` 直接可用；首次 boot timer 在 WiFi
+  恢复前失败一次（镜像不带凭据）；恢复 WiFi profile 后手动 `flatpak update --appstream -y`
+  rc=0，cache 更新到 commit c27de8a9…（xml 50,275,480 B / gz 11,095,939 B）。
+- **v3 第二次冷启动**：WiFi 已持久化、自动连接 192.168.7.142；timer 自动运行成功：
+  `libostree pull from 'flathub' for appstream2/aarch64 complete`、
+  `security: GPG: summary+commit`、`system: Pulled appstream2/aarch64 from flathub`
+  （11s）；search 仍正常；无代理进程；remote 仍 SJTU。
+
+**未做**：实际 `flatpak install` / `flatpak run` 一个 Flathub 应用，以及 GNOME
+Software UI 目视。代理是一次性引导，不常驻；镜像已内嵌完成后的 AppStream cache。

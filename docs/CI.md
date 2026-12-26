@@ -57,8 +57,10 @@
   数据来自用户自己的备份，不入仓库。
 - 目前 `.github/workflows/` 仍只有 base rootfs、kernel 和静态检查；还没有把
   build-userland → overlay → finalize → OTA → 8GiB image 串成真正可跑的
-  full-candidate/from-zero workflow。v2 仍是 prepared P1 probe rootfs 上重建；
-  待 Flathub/传感器两项收尾后按用户要求复测 from-zero。
+  full-candidate/from-zero workflow。v3 仍是 prepared P1 probe rootfs 上重建；
+  传感器（v2）和 Flathub AppStream（v3，本地代理引导）已完成，按用户要求**下一步才**
+  复测 from-zero。flathub 的 localhost Range 代理是一次性本地引导，不应成为公开
+  build 的依赖。
 
 ## 运行前检查清单（首次远程）
 

@@ -5,21 +5,25 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **2026-12-26 19:08 当前状态（v2，已恢复传感器）**：v2 clean candidate 已刷机并
-> 两次冷启动验证。rootfs raw SHA-256 `11a01f68…133440e`、sparse `e7e3001a…8f72e5`
-> （8GiB ext4）；手机已再次在线 `resize2fs` 到 80GiB（79G 总 / 4.1G 用 / 75G 可用）。
-> **传感器通过**：用用户本地备份注入了 vendor/odm sensor config、9 个 dsp_a sdsp 文件、
-> 604 个 registry 文件与 persist 校准；`hexagonrpcd-sdsp`、`iio-sensor-proxy` 两次
-> 启动都 active，ssccli 加速度计/光线/距离/陀螺仪/磁力计/指南针均有读数。
-> USB POSTMARKETOS NCM + SSH、usb-moded-notify Event、移动数据自动重连（两次 boot）、
-> qbootctl、systemd running/0 failed、WiFi 自动连接（第二次 boot）均通过；见
+> **2026-12-26 19:54 当前状态（v3，传感器 + Flathub AppStream）**：v3 clean candidate
+> 已刷机并第二次冷启动验证。rootfs raw `d3fe37f0…`、sparse
+> `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`；手机已在线
+> `resize2fs` 到 80GiB（79G 总 / 4.2G 用 / 75G 可用）。
+> **传感器通过**：本地备份注入 vendor/odm config、9 个 dsp_a sdsp、604 registry、
+> persist fac_cal；两次 boot 后 `hexagonrpcd-sdsp`、`iio-sensor-proxy` active，
+> ssccli 六类读数正常。
+> **Flathub 通过**：复用 2026-12-25 Nura 成功的 localhost Range 代理在 14s 内引导
+> AppStream（50MB xml），缓存嵌入 v3；`flatpak search org.gnome.Calculator` 返回
+> Flathub 51.1，第二次 boot 的 appstream timer 以 GPG summary+commit 成功拉取
+> appstream2/aarch64（11s）；SJTU URL 已恢复、代理已停。实际安装 app / GNOME Software
+> 界面未测。
+> USB POSTMARKETOS NCM + SSH、通知事件、移动数据自动重连、qbootctl、systemd running/
+> 0 failed、WiFi 自动连接（第二次 boot）均通过；详见
 > [`docs/P2-CLEAN-CANDIDATE.md`](docs/P2-CLEAN-CANDIDATE.md) 与
 > [`config/p2-candidate.lock.json`](config/p2-candidate.lock.json)。
-> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认已恢复为 **1**（GitHub/公开
-> 构建用 Nura 默认 Google OTA）；本地 v2 构建显式设 0，用用户备份。
-> **已知缺口**：Flathub `remote-ls` 可用，但 WiFi 下 AppStream 刷新仍卡在 Flathub
-> delta 下载（多轮重试/超时，无 appstream cache、search 无结果）；WiFi profile 不入镜像，
-> 本地测试是刷机后手动恢复；GitHub Actions from-zero 全链路尚未实际复测。
+> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=**1**（GitHub/公开用 Nura
+> 默认 Google OTA）；本地 v3 显式 0，用用户备份。**GitHub Actions from-zero 全链路
+> 尚未实际复测**；WiFi profile 不入镜像，本地测试是刷机后手动恢复。
 > 下面的大段是此前 live 验证的历史记录（不代表当前镜像的全部复测范围）。
 
 > **历史状态（clean candidate 之前）：P2 候选已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到

@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "status": "clean-candidate-v2-with-local-sensor-data-flashed-and-cold-booted-twice; sensors-active-readings-ok; usb-serial-fix-mobile-autoconnect-qbootctl-pass; flathub-remote-ls-pass-but-appstream-refresh-blocked-by-stalled-delta-download; github-action-from-zero-not-yet-retested",
+  "status": "clean-candidate-v3-with-local-sensors-and-bootstrapped-flathub-appstream; flashed-and-second-cold-boot-verified; flathub-search-and-boot-appstream-timer-pass; usb-serial-fix-mobile-qbootctl-ext4-pass; from-zero-github-actions-not-yet-retested",
   "date": "2026-12-26",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
-    "source_rootfs": "clean rebuilt candidate v2 from the prepared P1 Ubuntu resolute rootfs + tracked install/overlay/finalize scripts + local-only sensor data (vendor/odm config, dsp_a sdsp, persist proximity calibration). Still contains probe/build tools.",
-    "raw_file": "/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v2/ubuntu-resolute-phosh.img",
+    "source_rootfs": "clean rebuilt candidate v3 from the prepared P1 Ubuntu resolute rootfs + tracked install/overlay/finalize scripts + local-only sensor data (vendor/odm config, dsp_a sdsp, persist proximity calibration) + bootstrapped Flathub AppStream cache. Still contains probe/build tools.",
+    "raw_file": "/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v3/ubuntu-resolute-phosh.img",
     "raw_location_note": "WSL Debian native ext4; not copied back to D: because the 8GiB raw copy would leave little free space. The sparse and zstd copies are in repo .work/p2-clean/.",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "11a01f689584068fa1b51a7f5dae5f7aad0e1c16b2ea55729eeb51b94133440e",
+    "raw_sha256": "d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe",
     "compressed_file": ".work/p2-clean/ubuntu-resolute-phosh.img.zst",
-    "compressed_size_bytes": 1491095250,
-    "compressed_sha256": "8683b06d180dfb076c10530ca1f824dcd872fb766c360e64aa5d25567c864984",
+    "compressed_size_bytes": 1547846014,
+    "compressed_sha256": "7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5",
     "sparse_file": ".work/p2-clean/ubuntu-resolute-phosh.sparse.img",
-    "sparse_size_bytes": 4224349048,
-    "sparse_sha256": "e7e3001a39bc07f799ac5a36296bab5828c829e1b3f487bfa8a67942be8f72e5",
+    "sparse_size_bytes": 4340953984,
+    "sparse_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
-    "e2fsck": "clean (e2fsck -fn: 100704/524288 files, 1083791/2097152 blocks, 0.1% non-contiguous)",
-    "used_blocks": 1083791,
-    "free_blocks": 1013361,
+    "e2fsck": "clean (e2fsck -fn: 107020/524288 files, 1111865/2097152 blocks, 0.1% non-contiguous)",
+    "used_blocks": 1111865,
+    "free_blocks": 985287,
     "total_blocks": 2097152,
     "inodes": 524288,
-    "inodes_used": 100704,
+    "inodes_used": 107020,
     "installed_packages": 1625,
     "desktop_files_counted": 105,
     "rootfs_initrd": {
@@ -34,7 +34,8 @@
     },
     "temporary_password": "set locally to a throwaway value; not recorded in repository",
     "greetd_autologin": "phosh-session as mobian with XDG_CURRENT_DESKTOP=Phosh:GNOME etc. (tracked finalize script)",
-    "rootfs_contains_local_sensor_data": true
+    "rootfs_contains_local_sensor_data": true,
+    "rootfs_contains_flathub_appstream": true
   },
   "boot": {
     "file": ".work/p1/boot-ubuntu-probe-initrd.img",
@@ -106,8 +107,8 @@
     "ota_fetch_default": "ENABLE_OTA_FETCH default=1 in build/apply-nura-device-overlay.sh (oneplus-ota-fetch enabled for public/GitHub builds). Local v2 build explicitly used ENABLE_OTA_FETCH=0 with local backups."
   },
   "clean_candidate_rebuild": {
-    "date": "2026-12-26T19:08+08:00",
-    "result": "v2 rebuilt with local sensor data, flashed to debian/sda23, cold-booted twice. Sensors active with real ssccli readings after both boots. USB serial fix, USB SSH, notification event, mobile autoconnect, qbootctl, 80GiB grow, WiFi persistence all passed. Flathub remote-ls works; AppStream refresh remains blocked.",
+    "date": "2026-12-26T19:54+08:00",
+    "result": "v3 rebuilt with local sensor data plus bootstrapped Flathub AppStream cache; flashed to debian/sda23; first boot and second cold boot passed. Flathub search works from embedded cache and second-boot timer pulled appstream2/aarch64 successfully (GPG summary+commit) over WiFi. Sensors remain active with all six ssccli readings. USB/mobile/qbootctl/resize/WiFi persistence pass. Remote left at SJTU, proxy stopped.",
     "build_scripts": [
       "build/install-phosh-runtime-packages.sh",
       "build/configure-mobian-input-sources.sh",
@@ -115,7 +116,8 @@
       "build/build-userland.sh (usb-signaller component; now runs cargo fetch --locked first)",
       "build/inject-local-proprietary-data.sh (optional, local-only inputs)",
       "build/assemble-p2-rootfs-image.sh",
-      "build/inject-local-sensor-data.sh"
+      "build/inject-local-sensor-data.sh",
+      "build/flathub_local_proxy.py"
     ],
     "start": "copy of prepared P1 rootfs /home/xiany/oneplus-debian-phosh-work/p1/ubuntu-resolute-root (1092 installed packages before this pass)",
     "package_install": {
@@ -172,61 +174,67 @@
       "ota_default_for_public": "Oneplus OTA fetch remains installed; with ENABLE_OTA_FETCH=1 (default) it is enabled. Public/GitHub image path should use Nura's official OTA fetch rather than local proprietary files."
     },
     "validation": {
-      "flash_v2": "fastboot -S 256M flash debian .work/p2-clean/ubuntu-resolute-phosh.sparse.img (v2 sha e7e3001a...): 17/17 chunks OKAY, 72.223s; boot_a/dtbo unchanged; super/GPT/persist/Android b untouched.",
-      "boot_v2_first": "booted into active Phosh session (phoc/phosh/phosh-osk-stevia running); Windows PnP USB VID_1D6B&PID_0103 serial visible as postmarketOS variant, USB NCM adapter Up 172.16.42.2/24; USB SSH mobian@172.16.42.1 works. No failed units.",
-      "first_boot_sensors": "hexagonrpcd-sdsp and iio-sensor-proxy both active; /dev/fastrpc-sdsp present; writable registry seeded (608 files incl subdirs). ssccli readings at first boot: accelerometer ~0.81/0.50/9.80 m/s^2, light ~51.8 lux, proximity FAR, gyroscope values, magnetometer ~210/80/-39 uT, compass ~292 deg. /dev/iio* is not required for the libssc path (only PMIC adc iio devices exist).",
-      "first_boot_mobile": "oneplus-mobile-connect attempt1 unstable then attempt2 'mobile up and stable' at 10:58:40Z; mobile activated.",
-      "wifi": "clean image intentionally contains no WiFi credentials. After flash, the owner's saved NetworkManager profile was restored locally over USB SSH (not committed) and connected to Xiaomi Pad 5 at 192.168.7.146/24. After second cold boot WiFi auto-connected at 192.168.7.236/24.",
-      "qbootctl_first": "SLOT _a: already marked successful then SLOT _a: Marked boot successful (phone clock showed Apr 15 before NTP).",
-      "rootfs_grow_v2": "online resize2fs /dev/sda23 again after v2 flash: 2097152 -> 20971520 4K blocks, UUID unchanged, df 79G total / 4.1G used / 75G avail / 6%.",
-      "second_cold_boot_v2": "systemctl reboot via USB SSH at 11:05:10Z; booted normally; at 11:08:36 up 3 min, systemctl is-system-running=running, --failed empty. qbootctl 11:05:16: 'already marked successful' then 'Marked boot successful'. USB PnP POSTMARKETOS/USB NCM again OK; IP 172.16.42.2.",
-      "second_boot_sensors": "After cold boot both hexagonrpcd-sdsp and iio-sensor-proxy active automatically; ssccli readings: accelerometer X=0.837 Y=0.536 Z=9.797 m/s^2; light 159.1 lux; proximity FAR; gyroscope -0.933/0.321/0.773; magnetometer 193.57/71.62/-36.53 uT; compass 290.99 deg. These show devices produce values after reboot; dynamic light/proximity change and auto-rotate not re-tested this turn.",
-      "second_boot_mobile": "oneplus-mobile-connect logged 'mobile up and stable' at 11:07:47Z; nmcli mobile connected.",
-      "second_boot_wifi": "wlp1s0 WiFi connected Xiaomi Pad 5, 192.168.7.236/24, default route via WiFi; persisted profile worked after reboot.",
-      "second_boot_notify": "usb-moded-notify user unit active; journal Event: USB connected -> modes -> Current mode: developer_mode (same clean image; v2 user did not separately re-confirm the popup, v1 user did).",
-      "flathub_v2": {
-        "remote_list": "flatpak remote-ls --system --app --columns=name,application flathub returned apps (lm-studio, opencode, BlueBubbles, Cantara, chunker, comaps, calculator, etc). So remote summary/metadata works.",
-        "remote_url_restored": "final live repo config restored to https://mirror.sjtu.edu.cn/flathub (no http2 override); the boot ensure service already succeeds in setting this URL.",
-        "appstream_result": "NOT successful. systemd oneplus-flathub-appstream.service timed out at 300s. Manual verbose attempts on WiFi: 900s timeout on SJTU; 900s with IPv4 forced and --no-static-deltas stalled; 900s with http2=false (via repo config) at SJTU stalled after fetching/applying a 50MB delta and writing a commit; official URL with http2=false also stalled at delta part; fresh tmp/cache + --no-static-deltas still used delta and stalled. No appstream files created; flatpak search org.gnome.Calculator returns no matches. Possibly upstream Flathub/OSTree issue with specific indexed delta; not fixed in this turn.",
-        "not_tested": "actual Flathub app install/launch was not completed; GNOME Software UI not rechecked."
-      },
-      "hardware_not_revalidated_on_v2": [
-        "WiFi persistence was tested, but WPA3/802.1X/suspend WiFi not",
-        "audio/speaker/mic/camera/calls/SMS/suspend/GNSS/Bluetooth: earlier live evidence remains, not all re-tested on v2",
-        "fingerprint enrollment: TA present and loader service active; user did not re-enroll after flash"
+      "flash_v3": "fastboot -S 256M flash debian .work/p2-clean/ubuntu-resolute-phosh.sparse.img (v3 sha 510b72da...): 17/17 chunks OKAY, 72.639s; current-slot a; boot_a/dtbo unchanged; super/GPT/persist/Android b untouched.",
+      "first_boot_v3": "USB POSTMARKETOS + UsbNcm Host #34 OK, Windows 172.16.42.2/24, SSH over USB works; Phoc/phosh active. WiFi profile restored via USB after flash -> Xiaomi Pad 5 connected 192.168.7.16/24. qbootctl already marked successful + Marked boot successful. Online resize2fs again to 20971520 4K blocks, df 79G total / 4.2G used / 75G avail.",
+      "first_boot_sensors_v3": "hexagonrpcd-sdsp + iio-sensor-proxy active; ssccli light 149.5 lux, accelerometer 0.88/0.38/9.78 m/s^2. Same injected sensor data as v2.",
+      "wifi_restore": "Credentials NOT in image. The v3 image came with no WiFi profile; after flash restored locally over USB SSH to connect for first boot. After second cold boot WiFi auto-connected to 192.168.7.142/24 (profile persisted in rootfs after local restore).",
+      "second_cold_boot_v3": "systemctl reboot via USB SSH at 11:50:35Z; USB returned after 22s; wifi auto-connected; state polling reached systemctl is-system-running=running and mobile stable count 1 at ~11:53:16Z. uptime at 11:53:21Z = 2 min. --failed empty.",
+      "second_boot_sensors_v3": "hexagonrpcd-sdsp + iio-sensor-proxy active; ssccli after second cold boot: accelerometer X=0.867 Y=0.373 Z=9.782 m/s^2; light 149.5 lux; proximity FAR; gyroscope -0.933/0.321/0.773; magnetometer 86.79/91.32/-228.28 uT; compass 318.32 deg. Services auto-start, readings present. Dynamic gestures/auto-rotate not tested.",
+      "second_boot_usb": "Windows PnP: USB\\VID_1D6B&PID_0103\\POSTMARKETOS USB Composite OK and UsbNcm Host Device #34 OK; usb0 172.16.42.1/16 NM Developer; SSH mobian@172.16.42.1 works.",
+      "second_boot_mobile": "oneplus-mobile-connect became stable on second cold boot (wait script count 1; mobile attached). Earlier v2 boots had attempt2 stable both times.",
+      "second_boot_qbootctl": "qbootctl service active; SLOT _a: already marked successful then Marked boot successful.",
+      "second_boot_flathub": "Embedded AppStream cache -> flatpak search works; appstream timer service succeeded on second boot (log: libostree pull from flathub for appstream2/aarch64 complete; GPG summary+commit; system: Pulled appstream2/aarch64 from flathub; 11s); remote URL is SJTU; no proxy process. See flathub_bootstrap.",
+      "hardware_not_revalidated_on_v3": [
+        "audio/speaker/mic/camera/outgoing calls/SMS/suspend/GNSS/Bluetooth: earlier live evidence remains, not all retested on v3",
+        "fingerprint enrollment: TA present and loader service active; enrolled print not in image",
+        "actual Flathub app install/run and GNOME Software UI still not tested; only remote-ls/search/remote-info/appstream timer"
       ]
     },
     "honest_limits": [
-      "Still built from a prepared P1 probe rootfs (contains build/compiler tools); from-zero build and actual GitHub Actions run are not done yet. User requested that after sensor/Flathub work, retest from-zero.",
-      "Local proprietary sensor/video/TA/voice data came from the user's backup/dumps and is not committed. GitHub/public path is intended to use Nura's default oneplus-ota-fetch OTA service; ENABLE_OTA_FETCH default is 1, but the full remote OTA build path has not been executed here (local network cannot reach Google).",
-      "Flathub AppStream refresh remains unresolved: remote-ls works but AppStream service/verbose retries stall on Flathub delta download; no actual app install validated this turn.",
-      "WiFi credentials not in image; local test restored them manually after flash.",
-      "8GiB raw/zstd/sparse artifact; post-flash resize2fs still required (done twice on device). boot/dtbo unchanged."
+      "Still built from prepared P1 probe rootfs (contains build/compiler tools); full from-zero build and actual GitHub Actions run are not done yet. User requested retesting from-zero after sensor/Flathub work.",
+      "Local proprietary sensor/TA/voicecal data and WiFi profile come from the user's device/backups and are NOT committed. AppStream cache and flatpak repo state are stored in /var/lib/flatpak inside v3 (not in git); v3 initial cache commit 05bdb49..., live first-boot refresh moved to c27de8a..., second boot timer refresh succeeded.",
+      "Flathub AppStream was bootstrapped using the same successful Nura throwaway Range proxy workaround. This is local recovery, not a permanent service; actual Flathub app install/launch and GNOME Software UI remain untested.",
+      "GitHub/public path retains overlay ENABLE_OTA_FETCH default=1 for Nura's Google OTA; not executed in GitHub Actions locally. Local v3 explicitly used ENABLE_OTA_FETCH=0.",
+      "8GiB raw still needs post-flash resize2fs (done again on v3); boot/dtbo unchanged; rootfs apt-generated initrd not the embedded boot initrd."
     ],
-    "revision": "v2-sensor-local; supersedes v1 clean candidate in previous_clean_candidate_v1"
+    "revision": "v3-flathub-sensor; supersedes v2 in previous_clean_candidate_v2",
+    "flathub_bootstrap": {
+      "prior_success": "2026-12-25 on Nura (Alpine/Flatpak 1.18.6): installed flatpak + flatpak-systemd + gnome-software-plugin-flatpak + flatpak-xdg-utils; added official Flathub GPG via flatpakrepo then URL to USTC; plain appstream update stuck on uncached upstream objects, so used a throwaway localhost Range proxy. Old docs: D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md; old proxy code copied into this repo.",
+      "why_plain_retry_failed": "On Debian v2 with WiFi, plain flatpak update --appstream repeatedly timed out/stalled after writing a Flathub commit or fetching a delta part (also with official URL, http2=false, --no-static-deltas, clean staging).",
+      "proxy": "build/flathub_local_proxy.py is a throwaway HTTP relay bound only to phone 127.0.0.1:8899. Upstream is https://mirrors.ustc.edu.cn; USTC cache hits pass through (summary.idx etc), USTC 302 to official large objects are fetched by 16 workers x 512KB HTTP Range and concatenated to flatpak.",
+      "run_on_v2_live": "Successful local bootstrap: temporary flatpak remote URL http://127.0.0.1:8899/flathub. Proxy log: summary.idx 200 10001 B 0.3s; delta-index FASTDONE 500 B 9.9s; commitmeta FAST. flatpak update --appstream -y --ostree-verbose rc=0 in ~14s; created appstream.xml 50,267,111 B and appstream.xml.gz 11,094,417 B under appstream/flathub/aarch64/05bdb49b9f8c1090caf51b58aa9bba57ee2644ed5d527f5ca211f861f21ffbc8; flatpak search org.gnome.Calculator returned 51.1 flathub.",
+      "restore_and_image": "After success, remote URL restored to https://mirror.sjtu.edu.cn/flathub, proxy killed (no proxy process left). /var/lib/flatpak state (110MB) was archived from the live phone and embedded into the rootfs, then v3 was assembled.",
+      "v3_first_boot": "Embedded cache present: flatpak search worked from v3 image before using any proxy. Because the WiFi profile is not baked, first boot timer fired before WiFi was restored and logged no appstream ref; after restoring profile, sudo flatpak update --appstream -y returned 0 and updated AppStream cache to a new commit c27de8a9ab7f85fe5acddcbeea7f8ab06e5e7c3bc9fbfa258b42aa05693bd689 (xml 50,275,480 B, gz 11,095,939 B).",
+      "v3_second_cold_boot": "With WiFi profile persisted, wlp1s0 auto-connected (192.168.7.142/24). systemd running, --failed empty. oneplus-flathub-appstream.timer active; service journal this boot: libostree pull from flathub for appstream2/aarch64 complete; security GPG summary+commit; 'system: Pulled appstream2/aarch64 from flathub' (11s). flatpak search org.gnome.Calculator after reboot returned Flathub 51.1. Proxy was not running.",
+      "not_tested": "Actual flatpak install/launch of an app and GNOME Software UI list/install were not performed; only remote-ls/search/remote-info/appstream refresh and embedded cache verified. The proxy is a local bootstrap workaround, not kept running in the image.",
+      "sources": [
+        "D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md",
+        "D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/.box-agent/nura/flathub_local_proxy.py"
+      ]
+    }
   },
   "current_device_state": {
-    "date": "2026-12-26T19:08+08:00",
-    "state": "v2 sensor-local clean candidate flashed and cold-booted twice; sensors active with ssccli readings; WiFi(Xiaomi Pad 5) connected; USB POSTMARKETOS NCM OK; mobile stable; systemd running/0 failed",
-    "rootfs_sha256": "e7e3001a39bc07f799ac5a36296bab5828c829e1b3f487bfa8a67942be8f72e5",
-    "rootfs_raw_sha256": "11a01f689584068fa1b51a7f5dae5f7aad0e1c16b2ea55729eeb51b94133440e",
+    "date": "2026-12-26T19:54+08:00",
+    "state": "v3 flathub+sensor clean candidate flashed and second-cold-boot verified; systemd running/0 failed; sensors active/readings; Flathub AppStream search and boot timer pass",
+    "rootfs_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
+    "rootfs_raw_sha256": "d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe",
     "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
     "active_slot": "a",
-    "wifi": "wlp1s0 connected Xiaomi Pad 5; IP after second boot 192.168.7.236/24; credentials restored locally only",
-    "usb": "USB Composite Device USB\\VID_1D6B&PID_0103\\postmarketOS + UsbNcm Host Device #34 OK; Windows adapter 以太网 35 Up 172.16.42.2/24; SSH mobian@172.16.42.1",
+    "wifi": "wlp1s0 connected Xiaomi Pad 5 after second boot at 192.168.7.142/24; credentials restored locally only, not in image",
+    "usb": "Windows USB\\VID_1D6B&PID_0103\\POSTMARKETOS Composite OK + UsbNcm Host Device #34 OK; adapter 172.16.42.2/24; SSH mobian@172.16.42.1 works",
     "ext4_on_device": {
       "blocks": 20971520,
       "block_size": 4096,
-      "df": "79G total, 4.1G used, 75G avail",
+      "df": "79G total, 4.2G used, 75G avail",
       "resized_online": true
     },
     "systemd": "running; 0 failed units after second cold boot",
-    "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active after both boots; ssccli accelerometer/light/proximity/gyroscope/magnetometer/compass all produce values. Light 159.1 lux after second boot; proximity FAR; readings only, no dynamic gesture test.",
-    "mobile": "oneplus-mobile-connect stable at 10:58:40Z first boot and 11:07:47Z second boot; mobile connected.",
-    "qbootctl": "second boot 11:05:16Z: SLOT _a already marked successful + Marked boot successful",
-    "usb_notify": "user unit active; Event USB connected logged. v2 popup not separately user-confirmed; v1 same candidate lineage user confirmed notification.",
-    "flathub": "remote URL SJTU restored; remote-ls lists apps; AppStream refresh still stalls at delta download; no appstream cache, no search results.",
-    "known_gap": "Flathub AppStream still blocked; from-zero CI retest not run; audio/camera/calls/GNSS/BT etc not all retested on v2.",
+    "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active after both boots; v3 second boot ssccli: accel 0.867/0.373/9.782 m/s2, light 149.5 lux, proximity FAR, gyro -0.933/0.321/0.773, mag 86.79/91.32/-228.28 uT, compass 318.32 deg",
+    "mobile": "oneplus-mobile-connect reached mobile up and stable on v3 second boot (wait script count=1); earlier v2 both boots attempt2 stable",
+    "qbootctl": "v3 second boot: SLOT _a already marked successful + Marked boot successful",
+    "flathub": "embedded AppStream cache; flatpak search org.gnome.Calculator returns Flathub 51.1; second-boot appstream timer pulled appstream2/aarch64 (GPG OK) over WiFi in 11s; URL SJTU restored; proxy stopped. Actual app install not tested.",
+    "usb_notify": "usb-moded-notify user unit active/Event USB connected in logs; user visually confirmed popup on v1; v3 popup not separately user-confirmed.",
+    "known_gap": "from-zero GitHub Actions retest still pending; actual Flathub app install/GNOME Software UI not tested; older audio/camera/SMS/call etc not all retested on v3",
     "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md"
   },
   "previous_initial_candidate": {
@@ -316,13 +324,13 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
-    "This lock describes clean candidate v2 with local sensor data, flashed and cold-booted twice on 2026-12-26. v1 hashes are in previous_clean_candidate_v1; original first-Phosh candidate is previous_initial_candidate; old journey warnings are warnings_history.",
-    "v2 verification: USB POSTMARKETOS NCM + SSH, usb-moded-notify event, mobile autostable twice, qbootctl, ext4 online grow, WiFi persistence after second boot, and sensor values from accel/light/proximity/gyro/mag/compass all passed. See clean_candidate_rebuild.validation.",
-    "Flathub is only partially working: flatpak remote-ls lists apps, but AppStream refresh is still blocked by repeated stalls/timeouts in Flathub delta download (tried SJTU, official URL, IPv4 forced, HTTP2 disabled, no-static-deltas with fresh cache). No appstream cache or search results; actual app install not validated. Config left restored to SJTU.",
-    "Sensors are present only because local-only proprietary data was injected into v2. Proprietary data and WiFi profile are NOT committed. GitHub/public path keeps overlay default ENABLE_OTA_FETCH=1 so Nura's oneplus-ota-fetch can fetch from Google on first boot; the full public OTA path has not been executed here, and GitHub Actions from-zero retest is still pending per user.",
-    "Build still starts from prepared P1 probe rootfs, not from zero; no actual GitHub Actions full-candidate run. After this sensor/Flathub work the user asked to retest from-zero next.",
-    "Earlier live hardware validation (speaker/mic/camera/call/SMS/suspend/GNSS/BT/fingerprint enrollment) remains historical; not all was retested on v2. GNSS device was present; fingerprint TA loader active. WiFi was restored from local profile after flash (not baked).",
-    "Raw rootfs remains 8GiB; resize2fs /dev/sda23 was run again after v2 flash (20971520 blocks, 79G). boot/dtbo unchanged; rootfs /boot initrd regenerated by apt but boot embeds earlier tested initrd."
+    "This lock describes v3 clean candidate: local sensor data plus bootstrapped Flathub AppStream cache, flashed and second-cold-boot verified on 2026-12-26. Previous v2 hashes are in previous_clean_candidate_v2; v1 in previous_clean_candidate_v1; initial candidate in previous_initial_candidate.",
+    "v3 verified: v3 boot twice with USB POSTMARKETOS NCM + SSH, sensors active with ssccli readings, WiFi auto-connect after second boot, mobile stable, qbootctl, 80GiB resize, systemd running/no failed. AppStream search works from embedded cache; second-boot appstream timer pulled appstream2/aarch64 with GPG summary+commit in 11s. See clean_candidate_rebuild.validation and flathub_bootstrap.",
+    "Flathub bootstrap reused 2026-12-25 Nura successful localhost:8899 Range proxy (USTC passthrough; 302 official objects parallel 16x512KB ranges). It fetched appstream in 14s on Debian v2 live, then state was embedded in v3. Proxy was stopped; remote URL restored to SJTU. Actual app install/launch and GNOME Software UI remain untested.",
+    "Local proprietary sensor config/DSP/persist/TA/voicecal and WiFi profile are NOT committed. v3 image includes local sensor data and Flatpak AppStream cache; WiFi profile was restored after flash via local-only procedure, so first boot before restore had no WiFi (timer failed once then manual refresh succeeded); after second boot WiFi auto-connected and timer succeeded.",
+    "GitHub/public OTA path: overlay ENABLE_OTA_FETCH default=1 (oneplus-ota-fetch enabled). Local v3 explicitly passed 0 and uses user backups. This default split is implemented but full GitHub Actions from-zero build/OTA path has not run. User asked to retest from-zero next.",
+    "Earlier live hardware tests (audio, camera, calls/SMS, suspend, GNSS, Bluetooth, fingerprint enrollment) were not all re-tested on v3. Sensor readings cover only values and automatic service start, not dynamic gestures/auto-rotate.",
+    "v3 raw still 8GiB; after flashing, resize2fs /dev/sda23 was run (20971520 4K blocks, 79G total). boot.img/dtbo unchanged; rootfs apt initrd not used as embedded boot initrd."
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -330,5 +338,12 @@
     "raw_sha256": "706066b8cb1760074aa8271c8ea70caaeab2b3d2b58ea98d362c98fbc54b80ce",
     "zstd_sha256": "52e4405003352de0afbc057f1ab49f3223909abe9c8b0443bb0f6133be2e9da4",
     "validation": "v1 was flashed and cold-booted twice; USB serial fix/mobile/qbootctl passed, sensors absent."
+  },
+  "previous_clean_candidate_v2": {
+    "note": "v2 sensor-local candidate without embedded Flathub AppStream cache; superseded by v3",
+    "raw_sha256": "11a01f689584068fa1b51a7f5dae5f7aad0e1c16b2ea55729eeb51b94133440e",
+    "zstd_sha256": "8683b06d180dfb076c10530ca1f824dcd872fb766c360e64aa5d25567c864984",
+    "sparse_sha256": "e7e3001a39bc07f799ac5a36296bab5828c829e1b3f487bfa8a67942be8f72e5",
+    "validation": "v2 proved local sensors and USB/mobile after two cold boots; Flathub AppStream still blocked until the old Nura localhost Range proxy was reused on live v2."
   }
 }
