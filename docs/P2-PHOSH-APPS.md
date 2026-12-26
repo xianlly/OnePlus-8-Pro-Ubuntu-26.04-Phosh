@@ -50,7 +50,19 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get -y \
      `systemctl mask gdm3.service`。
    - 验证：`readlink -f` → `/usr/lib/systemd/system/greetd.service`，
      `greetd enabled`；当前 greetd 仍 active。
-   - **重启后必须再确认**：`systemctl is-active greetd`，`gdm3` 不运行。
+   - 第一次重启验证：greetd active、gdm3 inactive/masked，**但** `phosh-core` 推荐的
+     `phrog` 装了 `/usr/lib/systemd/system/greetd.service.d/phrog.conf`，把 greetd
+     改成 `--config /etc/greetd/phrog.toml`，启动的是 phrog 手机登录 greeter
+     （`phoc ... -E gnome-session --session=phrog`），不是原有 mobian 自动 Phosh。
+   - 一开始用 `/etc/systemd/system/greetd.service.d/90-oneplus-autologin.conf` 覆盖失败：
+     systemd 的 drop-in 按**文件名**排序，90-… 排在 phrog.conf 之前，最后仍是 phrog
+     的 ExecStart 生效。改用**同名** `/etc/systemd/system/greetd.service.d/phrog.conf`
+     后，`systemctl show greetd.service -p ExecStart` 确认是
+     `/usr/sbin/greetd --config /etc/greetd/config.toml`。
+   - 再次重启验证成功：greetd active，gdm3 inactive/masked，mobian 自动 Phosh；
+     进程为 `phoc ... /usr/share/phosh/phoc.ini -E gnome-session --session=phosh`、
+     `/usr/libexec/phosh`、`phosh-tour --run-once` 等；systemd 0 failed。
+   - 同名覆盖文件已加入仓库 overlay（`build/device-files/greetd-phrog.conf`）。
 2. **initrd 被 apt 触发更新**：某包触发 `update-initramfs -u -k 7.2.0`，
    `/boot/initrd.img-7.2.0` 从原 17,446,047 B 变成 **24,421,053 B gzip cpio**
    （日志：`W: No zstd in /usr/bin:/sbin:/bin, using gzip`）。当前 boot.img 的内嵌 initrd
@@ -60,13 +72,15 @@ sudo env DEBIAN_FRONTEND=noninteractive apt-get -y \
    它们的存在本身不冲突，但不要启动 gdm3。
 4. 安装没有改 `super`、boot_a/boot_b、dtbo 或 Android b 槽。
 
-## 待验收（重启后）
+## 重启验证结果（2026-12-26）
 
-- 重启 → 仍自动进 Phosh；`greetd` active，`gdm3` inactive/masked。
-- 在 Phosh app grid 里能看到并使用 Files、Terminal、Console、Calculator、Clocks、
-  Calendar、Contacts、Maps、Weather、Epiphany、Software、Image Viewer、Papers、
-  Showtime、Music、System Monitor 等。
-- 逐一尝试启动/打开文件；相机拍照（Snapshot）、电话/SMS、移动数据（`ctnet` bearer）、
-  音频、指纹登记、休眠等仍按 `P2-HARDWARE-VALIDATION.md` 的待办继续。
+- 已重启两次：最终 greetd active、gdm3 inactive/masked，自动进入 mobian 的 Phosh
+  session；desktop 项仍 103；systemd 0 failed。
+- 首次进 Phosh 时 `phosh-tour --run-once` 正在运行（新装的欢迎/介绍），属正常。
+- 应用已注册在 desktop database 中；**逐个启动/打开文件仍需用户目视验收**（Files、
+  Terminal、Console、Calculator、Clocks、Calendar、Contacts、Maps、Weather、Epiphany、
+  Software、Image Viewer、Papers、Showtime、Music、System Monitor 等）。
+- 相机拍照（Snapshot）、电话/SMS、移动数据（`ctnet` bearer）、音频、指纹登记、
+  休眠等仍按 `P2-HARDWARE-VALIDATION.md` 的待办继续。
 - 这些 app 安装目前只存在于实机 rootfs，**不在旧 raw/sparse 镜像里**；下次生成
   candidate 时需把此包清单加入 rootfs 构建（或确认可接受从备份动态安装）。

@@ -52,7 +52,8 @@
   },
   "notes": [
     "phosh/phoc stayed at the pre-installed 0.54.0-1; apt reported 0 upgraded / 0 removed. The meta packages are version 52.",
-    "apt installed gdm3/gnome-shell/ubuntu-session as dependencies and repointed /etc/systemd/system/display-manager.service to gdm3.service. This was repaired: display-manager.service now points to /usr/lib/systemd/system/greetd.service, greetd is enabled, and gdm3 is disabled and masked. Must be rechecked after A/B reboot.",
+    "apt installed gdm3/gnome-shell/ubuntu-session as dependencies and repointed /etc/systemd/system/display-manager.service to gdm3.service. Repaired to /usr/lib/systemd/system/greetd.service; greetd enabled; gdm3 disabled+masked. Verified after reboot: greetd active, gdm3 inactive/masked.",
+    "phosh-core recommends phrog, whose /usr/lib/systemd/system/greetd.service.d/phrog.conf drop-in switches greetd to the phrog mobile login screen. A differently named /etc/.../90-oneplus-autologin.conf lost because drop-ins apply in filename order (90-... before phrog.conf). Final fix: put the override at /etc/systemd/system/greetd.service.d/phrog.conf (same name; same config.toml phosh-session user mobian). After reboot verified greetd config.toml, phoc -session=phosh, /usr/libexec/phosh and phosh-tour --run-once running, gdm3 inactive/masked, systemd 0 failed.",
     "An apt trigger ran update-initramfs -u -k 7.2.0 and replaced /boot/initrd.img-7.2.0 with a 24,421,053-byte gzip cpio because zstd was not in PATH. The currently booted boot.img still embeds the old 17,446,047-byte initrd; the regenerated initrd has not been booted. Any future boot.img rebuild must account for this.",
     "These applications are installed only on the live rootfs after flashing; the raw/zst/sparse candidate image hashes in config/p2-candidate.lock.json do not include them. Rootfs generation will need an apt package-list stage or a refreshed image."
   ]

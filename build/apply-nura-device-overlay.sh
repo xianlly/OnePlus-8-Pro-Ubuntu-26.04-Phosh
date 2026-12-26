@@ -83,6 +83,12 @@ install -Dm755 "$BOOTMAC/bootmac" "$ROOTFS/usr/bin/bootmac"
 install -Dm644 "$BOOTMAC/systemd/bootmac@.service" "$ROOTFS/usr/lib/systemd/system/bootmac@.service"
 install -Dm644 "$BOOTMAC/bootmac-bluetooth.rules" "$ROOTFS/usr/lib/udev/rules.d/90-bootmac-bluetooth.rules"
 
+# phosh-core recommends phrog; its /usr greetd drop-in would switch to a mobile
+# login screen. Use the same drop-in filename in /etc so it replaces that file
+# (a differently named 90-*.conf is sorted before phrog.conf and loses) and
+# keeps our mobian automatic phosh-session config.
+install -Dm644 "$REPO/build/device-files/greetd-phrog.conf" "$ROOTFS/etc/systemd/system/greetd.service.d/phrog.conf"
+
 echo "== ALSA UCM + WirePlumber monitor rules"
 install -Dm644 "$UCM/OnePlus8Pro.conf" "$ROOTFS/usr/share/alsa/ucm2/conf.d/sm8250/OnePlus 8 Pro.conf"
 install -Dm644 "$UCM/HiFi.conf" "$ROOTFS/usr/share/alsa/ucm2/OnePlus8Pro/HiFi.conf"

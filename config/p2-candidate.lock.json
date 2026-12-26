@@ -127,7 +127,7 @@
       "apt_result": "rc=0, 465 new packages, 0 upgraded/removed, 321MB download, 970MB disk; desktop entries 20 -> 103",
       "lock_file": "config/phosh-apps.lock.json",
       "doc": "docs/P2-PHOSH-APPS.md",
-      "caveat": "apt installed gdm3 as a dependency and repointed display-manager to gdm3; repaired to greetd, gdm3 disabled+masked. Apt trigger replaced /boot/initrd.img-7.2.0 with a gzip cpio (24,421,053 B); currently booted boot.img initrd unchanged. Recheck after reboot."
+      "caveat": "apt installed gdm3 as a dependency and repointed display-manager to gdm3; repaired to greetd, gdm3 disabled+masked. phosh-core's phrog drop-in then switched greetd to the phrog login screen; fixed by a same-name /etc/systemd/system/greetd.service.d/phrog.conf override back to /etc/greetd/config.toml (a 90-*.conf override lost in filename ordering). Reboot verified mobian autologin Phosh, phoc --session=phosh, systemd 0 failed, desktop count 103. Apt trigger replaced /boot/initrd.img-7.2.0 with a gzip cpio (24,421,053 B); currently booted boot.img initrd unchanged."
     },
     "live_rootfs_modified_after_flash": true
   },

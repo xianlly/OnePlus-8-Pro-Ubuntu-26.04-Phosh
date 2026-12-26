@@ -530,3 +530,27 @@
   未启动验证，后续重打 boot 时注意。
 - 如旧 warning 所示，旧 raw/sparse image hashes 仍不含本次 465 包、app suite、后加
   runtime fixes；需要重打包。
+
+## 2026-12-26 — apps 首次重启后的 display-manager/phrog 修复
+
+- 第一次 reboot 后用 mDNS 得 DHCP 192.168.7.210，SSH 正常；greetd active、gdm3
+  inactive/masked、0 failed，desktop 103。但 `pgrep` 发现
+  `phoc ... /usr/share/phrog/phoc.ini -E gnome-session --session=phrog`，是 **phrog
+  登录 greeter**，不是 Phosh session。原因：install phosh-core 推荐包 phrog 写入
+  `/usr/lib/systemd/system/greetd.service.d/phrog.conf`，最后执行
+  `greetd --config /etc/greetd/phrog.toml`（_greetd user）。
+- 写入 `/etc/systemd/system/greetd.service.d/90-oneplus-autologin.conf` 后
+  daemon-reload，但 `systemctl cat` 顺序是 `/etc/90...` 后 `/usr/phrog.conf`，最后仍是
+  phrog ExecStart 生效。restart greetd 后出现 `greeter exited without creating a
+  session` / restart loop，SSH 一度 reset；随后手机自己重启（新 IP 192.168.7.128），
+  启动仍是 phrog。此路教训：drop-in 是按文件名排序，不是按 /etc 优先。
+- 最终修复：删 90 文件，写**同名** `/etc/systemd/system/greetd.service.d/phrog.conf`：
+  `[Service]\nExecStart=\nExecStart=/usr/sbin/greetd --config /etc/greetd/config.toml`。
+  daemon-reload 后 `systemctl show ExecStart` 确认 config.toml；reboot 后 mDNS 新 IP
+  192.168.7.142。
+- 重启后验证：greetd active，gdm3 inactive/masked，ExecStart config.toml；session
+  为 mobian；`phoc ... /usr/share/phosh/phoc.ini -E gnome-session --session=phosh`、
+  `/usr/libexec/phosh`、phosh-tour --run-once running；0 failed；desktop 103。
+- 已把同名 override 文件入仓库 `build/device-files/greetd-phrog.conf`，overlay 安装到
+  `/etc/systemd/system/greetd.service.d/phrog.conf`。app 逐个启动/拍照/音频/指纹登记/
+  移动数据待继续验收。
