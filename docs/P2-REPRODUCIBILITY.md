@@ -3,12 +3,15 @@
 日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
 **这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
 
-> **2026-12-26 19:54 更新（v3）**：在 v1 USB-fix candidate 基础上，本地备份注入
-> sensors 得 v2，再用 2026-12-25 Nura 成功的 localhost Range 代理引导 Flathub
-> AppStream 缓存得 **v3**（raw `d3fe37f0…`、sparse `510b72da…`；已刷机并第二次
-> 冷启动验证）。v3 新增跟踪的 `build/flathub_local_proxy.py` 作为一次性本地引导工具
-> （只绑手机 127.0.0.1:8899；USTC 缓存命中透传、302 官方大对象 16x512KB Range）。
-> `build/inject-local-sensor-data.sh` 在 v2 引入并保留；v1 已新增
+> **2026-12-26 21:45 更新（v4）**：v3 在 v2 本地 sensor 基础上用 2026-12-25 Nura
+> 成功的 localhost Range 代理引导 Flathub AppStream 缓存（`build/flathub_local_proxy.py`
+> 跟踪；只绑手机 127.0.0.1:8899；USTC 命中透传、302 官方大对象 16x512KB Range）；
+> **v4** 再补上相机修复：在 rootfs 中重编 PipeWire 1.6.12 `camera-spa`（只替换
+> `libspa-libcamera.so`），使其链接 libcamera 0.8，五个 tuning YAML 被实际加载
+> （231,808 B，sha `950c5c8e…`；用户确认颜色正常，两次冷启动日志一致）；同时给
+> `oneplus-flathub-appstream.service` 加 60s timeout 上限。v4 raw `93235dd7…`、
+> sparse `a97bfb36…`；已刷机并两次冷启动验证。`build/inject-local-sensor-data.sh`
+> 在 v2 引入并保留；v1 已新增
 > `build/install-phosh-runtime-packages.sh`、`build/configure-mobian-input-sources.sh`、
 > `build/inject-local-proprietary-data.sh`、`build/assemble-p2-rootfs-image.sh`，并修了
 > `build/p1-rootfs.sh`（跳过自定义非 apt 包 unudhcpd）和 `build/build-userland.sh`
@@ -17,8 +20,8 @@
 > 默认 OTA 服务 enable）；本地构建传 `ENABLE_OTA_FETCH=0` 后注入用户自己的备份。
 > 最新结果/限制见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**仍然不是从空
 > base tarball 到 image 的单命令 CI job**：起点是 P1 已编好的 prepared probe rootfs；
-> GitHub Actions from-zero 尚未实际执行。Flathub AppStream 已通过本地代理引导并在
-> v3 二次启动 timer GPG 成功，但实际 app install/UI 未测。
+> GitHub Actions from-zero 尚未实际执行。Flathub AppStream 已通过本地代理引导，
+> v4 两次 boot timer GPG 成功（17s/11s）且加了超时上限；实际 app install/UI 未测。
 
 ## 已入库
 

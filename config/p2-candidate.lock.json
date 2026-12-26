@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "status": "clean-candidate-v3-with-local-sensors-and-bootstrapped-flathub-appstream; flashed-and-second-cold-boot-verified; flathub-search-and-boot-appstream-timer-pass; usb-serial-fix-mobile-qbootctl-ext4-pass; from-zero-github-actions-not-yet-retested",
-  "date": "2026-12-26",
+  "status": "clean-candidate-v4-camera-spa0.8-sensors-flathub; flashed-cold-boot-verified-twice; camera-tuning-and-user-color-confirm-pass; flathub-search-timer-pass; usb-mobile-qbootctl-ext4-pass; from-zero-github-actions-not-yet-retested",
+  "date": "2026-12-26T21:45:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
-    "source_rootfs": "clean rebuilt candidate v3 from the prepared P1 Ubuntu resolute rootfs + tracked install/overlay/finalize scripts + local-only sensor data (vendor/odm config, dsp_a sdsp, persist proximity calibration) + bootstrapped Flathub AppStream cache. Still contains probe/build tools.",
-    "raw_file": "/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v3/ubuntu-resolute-phosh.img",
+    "source_rootfs": "clean rebuilt candidate v4 from the same prepared P1 Ubuntu resolute rootfs as v3 plus local-only sensor data, bootstrapped Flathub AppStream cache and the missing camera-spa fix: rebuilt PipeWire 1.6.12 libspa-libcamera.so linked to libcamera 0.8 (size 231808, sha 950c...); rootfs still contains probe/build tools.",
+    "raw_file": "/home/xiany/oneplus-debian-phosh-work/p2-clean/images-v4/ubuntu-resolute-phosh.img",
     "raw_location_note": "WSL Debian native ext4; not copied back to D: because the 8GiB raw copy would leave little free space. The sparse and zstd copies are in repo .work/p2-clean/.",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe",
+    "raw_sha256": "93235dd75081788f9121edd6d3a7b158130e63c9336253030abb438b451cc8e1",
     "compressed_file": ".work/p2-clean/ubuntu-resolute-phosh.img.zst",
-    "compressed_size_bytes": 1547846014,
-    "compressed_sha256": "7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5",
+    "compressed_size_bytes": 1547935246,
+    "compressed_sha256": "3308e619b9a955f204161c0a917b8428cf7e81a4fb114ad91f7cac8382ab5f60",
     "sparse_file": ".work/p2-clean/ubuntu-resolute-phosh.sparse.img",
-    "sparse_size_bytes": 4340953984,
-    "sparse_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
+    "sparse_size_bytes": 4341011328,
+    "sparse_sha256": "a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f",
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
-    "e2fsck": "clean (e2fsck -fn: 107020/524288 files, 1111865/2097152 blocks, 0.1% non-contiguous)",
-    "used_blocks": 1111865,
-    "free_blocks": 985287,
+    "e2fsck": "clean (e2fsck -fn: 107021/524288 files, 1111879/2097152 blocks, 0.1% non-contiguous)",
+    "used_blocks": 1111879,
+    "free_blocks": 985273,
     "total_blocks": 2097152,
     "inodes": 524288,
-    "inodes_used": 107020,
+    "inodes_used": 107021,
     "installed_packages": 1625,
     "desktop_files_counted": 105,
     "rootfs_initrd": {
@@ -35,7 +35,8 @@
     "temporary_password": "set locally to a throwaway value; not recorded in repository",
     "greetd_autologin": "phosh-session as mobian with XDG_CURRENT_DESKTOP=Phosh:GNOME etc. (tracked finalize script)",
     "rootfs_contains_local_sensor_data": true,
-    "rootfs_contains_flathub_appstream": true
+    "rootfs_contains_flathub_appstream": true,
+    "rootfs_contains_camera_spa0_8": true
   },
   "boot": {
     "file": ".work/p1/boot-ubuntu-probe-initrd.img",
@@ -107,8 +108,8 @@
     "ota_fetch_default": "ENABLE_OTA_FETCH default=1 in build/apply-nura-device-overlay.sh (oneplus-ota-fetch enabled for public/GitHub builds). Local v2 build explicitly used ENABLE_OTA_FETCH=0 with local backups."
   },
   "clean_candidate_rebuild": {
-    "date": "2026-12-26T19:54+08:00",
-    "result": "v3 rebuilt with local sensor data plus bootstrapped Flathub AppStream cache; flashed to debian/sda23; first boot and second cold boot passed. Flathub search works from embedded cache and second-boot timer pulled appstream2/aarch64 successfully (GPG summary+commit) over WiFi. Sensors remain active with all six ssccli readings. USB/mobile/qbootctl/resize/WiFi persistence pass. Remote left at SJTU, proxy stopped.",
+    "date": "2026-12-26T21:45:00+08:00",
+    "result": "v4 rebuild adds the rebuilt PipeWire 1.6.12 libspa-libcamera.so linked against libcamera 0.8 to v3's sensor data and Flathub AppStream cache; also bounds the best-effort appstream service to 60s via /usr/bin/timeout. Flashed v4 to debian/sda23, restored local WiFi profile, resized to 80GiB, and verified first boot + second cold boot: systemd running/0 failed, libcamera v0.8.0 loads all five Nura tuning YAMLs, user confirmed color normal after live hotfix (same plugin), sensors all six read, Flathub search works and timer succeeds under GPG, USB/mobile/qbootctl pass. Still not a from-zero CI build.",
     "build_scripts": [
       "build/install-phosh-runtime-packages.sh",
       "build/configure-mobian-input-sources.sh",
@@ -174,30 +175,22 @@
       "ota_default_for_public": "Oneplus OTA fetch remains installed; with ENABLE_OTA_FETCH=1 (default) it is enabled. Public/GitHub image path should use Nura's official OTA fetch rather than local proprietary files."
     },
     "validation": {
-      "flash_v3": "fastboot -S 256M flash debian .work/p2-clean/ubuntu-resolute-phosh.sparse.img (v3 sha 510b72da...): 17/17 chunks OKAY, 72.639s; current-slot a; boot_a/dtbo unchanged; super/GPT/persist/Android b untouched.",
-      "first_boot_v3": "USB POSTMARKETOS + UsbNcm Host #34 OK, Windows 172.16.42.2/24, SSH over USB works; Phoc/phosh active. WiFi profile restored via USB after flash -> Xiaomi Pad 5 connected 192.168.7.16/24. qbootctl already marked successful + Marked boot successful. Online resize2fs again to 20971520 4K blocks, df 79G total / 4.2G used / 75G avail.",
-      "first_boot_sensors_v3": "hexagonrpcd-sdsp + iio-sensor-proxy active; ssccli light 149.5 lux, accelerometer 0.88/0.38/9.78 m/s^2. Same injected sensor data as v2.",
-      "wifi_restore": "Credentials NOT in image. The v3 image came with no WiFi profile; after flash restored locally over USB SSH to connect for first boot. After second cold boot WiFi auto-connected to 192.168.7.142/24 (profile persisted in rootfs after local restore).",
-      "second_cold_boot_v3": "systemctl reboot via USB SSH at 11:50:35Z; USB returned after 22s; wifi auto-connected; state polling reached systemctl is-system-running=running and mobile stable count 1 at ~11:53:16Z. uptime at 11:53:21Z = 2 min. --failed empty.",
-      "second_boot_sensors_v3": "hexagonrpcd-sdsp + iio-sensor-proxy active; ssccli after second cold boot: accelerometer X=0.867 Y=0.373 Z=9.782 m/s^2; light 149.5 lux; proximity FAR; gyroscope -0.933/0.321/0.773; magnetometer 86.79/91.32/-228.28 uT; compass 318.32 deg. Services auto-start, readings present. Dynamic gestures/auto-rotate not tested.",
-      "second_boot_usb": "Windows PnP: USB\\VID_1D6B&PID_0103\\POSTMARKETOS USB Composite OK and UsbNcm Host Device #34 OK; usb0 172.16.42.1/16 NM Developer; SSH mobian@172.16.42.1 works.",
-      "second_boot_mobile": "oneplus-mobile-connect became stable on second cold boot (wait script count 1; mobile attached). Earlier v2 boots had attempt2 stable both times.",
-      "second_boot_qbootctl": "qbootctl service active; SLOT _a: already marked successful then Marked boot successful.",
-      "second_boot_flathub": "Embedded AppStream cache -> flatpak search works; appstream timer service succeeded on second boot (log: libostree pull from flathub for appstream2/aarch64 complete; GPG summary+commit; system: Pulled appstream2/aarch64 from flathub; 11s); remote URL is SJTU; no proxy process. See flathub_bootstrap.",
-      "hardware_not_revalidated_on_v3": [
-        "audio/speaker/mic/camera/outgoing calls/SMS/suspend/GNSS/Bluetooth: earlier live evidence remains, not all retested on v3",
-        "fingerprint enrollment: TA present and loader service active; enrolled print not in image",
-        "actual Flathub app install/run and GNOME Software UI still not tested; only remote-ls/search/remote-info/appstream timer"
-      ]
+      "flash_v4": "fastboot -S 256M flash debian .work/p2-clean/ubuntu-resolute-phosh.sparse.img (v4 sha a97bfb36...): 17/17 chunks OKAY, 73.281s; current-slot a; boot_a/dtbo_a unchanged; super/GPT/persist/Android b untouched.",
+      "first_boot_v4": "USB NCM + SSH OK; WiFi profile restored locally over USB SSH (192.168.7.1 initially); online resize2fs to 20971520 blocks; after boot during wait state=running, mobile stable count 1 at ~13:40:26Z. systemd --failed empty. qbootctl already marked successful + Marked boot successful. Camera: v0.8 / five tuning files. Sensors: hexagonrpcd-sdsp + iio-sensor-proxy active, light 85.8 lux, accel 0.981/0.306/9.787. Flathub search works; bounded appstream timer succeeded this boot (17s, 11.6MB).",
+      "second_cold_boot_v4": "systemctl reboot via USB SSH at 13:40:43Z; USB returned after 50s; stable poll reached running + mobile count 1 at ~13:44:49Z. state running, 0 failed; WiFi auto-connected to 192.168.7.100/24. Camera plugin still sha 950c..., ldd 0.8; logs both wireplumber & pipewire: libcamera v0.8.0 + Using tuning file s5k3m5/imx586/imx471/imx689/gc5035.yaml. Sensors all six read. Flathub timer succeeded again: libostree pull ... complete, GPG summary+commit, Pulled appstream2/aarch64 (11s); flatpak search Calculator → flathub 51.1; timer active, service inactive success. qbootctl service already marked successful + Marked boot successful.",
+      "camera_color_user_confirmation": "User confirmed 相机颜色正常 after hotfix (v3 live with the v4 plugin sha), and chose continue to flash v4. v4 boot logs confirm same plugin and all five tuning YAMLs; no separate user re-confirmation after v4 reboot.",
+      "usb_mobile_ext4": "USB fixed serial continues: Windows PnP POSTMARKETOS + Ncm #34, usb0 172.16.42.1, SSH works; WiFi auto 192.168.7.100 after second boot; 80GiB online grow; qbootctl pass."
     },
     "honest_limits": [
       "Still built from prepared P1 probe rootfs (contains build/compiler tools); full from-zero build and actual GitHub Actions run are not done yet. User requested retesting from-zero after sensor/Flathub work.",
-      "Local proprietary sensor/TA/voicecal data and WiFi profile come from the user's device/backups and are NOT committed. AppStream cache and flatpak repo state are stored in /var/lib/flatpak inside v3 (not in git); v3 initial cache commit 05bdb49..., live first-boot refresh moved to c27de8a..., second boot timer refresh succeeded.",
-      "Flathub AppStream was bootstrapped using the same successful Nura throwaway Range proxy workaround. This is local recovery, not a permanent service; actual Flathub app install/launch and GNOME Software UI remain untested.",
-      "GitHub/public path retains overlay ENABLE_OTA_FETCH default=1 for Nura's Google OTA; not executed in GitHub Actions locally. Local v3 explicitly used ENABLE_OTA_FETCH=0.",
-      "8GiB raw still needs post-flash resize2fs (done again on v3); boot/dtbo unchanged; rootfs apt-generated initrd not the embedded boot initrd."
+      "Local proprietary sensor/TA/voicecal data and WiFi profile come from the user's device/backups and are NOT committed. AppStream cache and flatpak repo state are stored in /var/lib/flatpak inside v4 (not in git). v4 embeds the previously bootstrapped AppStream cache; v4 first/second boot timer refreshed appstream2/aarch64 over WiFi with GPG summary+commit.",
+      "Camera color fix is a single rebuilt camera-spa .so (PipeWire 1.6.12, linked libcamera0.8) and five Nura tuning YAMLs plus libcamera0.8; user confirmed colors after live hotfix and v4 logs show all tuned files loaded both boots. Apt upgrade of libspa-0.2-libcamera may overwrite this .so later; rerun camera-spa. No dynamic range/low light tests; only color check.",
+      "Flathub AppStream was bootstrapped via the successful Nura throwaway Range proxy workaround. This is local recovery; actual Flathub app install/launch and GNOME Software UI remain untested. v4 bounds appstream service to avoid 300s timeout degradation; latest first boot (17s) and second boot (11s) timer refresh both succeeded.",
+      "GitHub/public path: overlay ENABLE_OTA_FETCH default=1 (oneplus-ota-fetch enabled). Local v4 explicitly passed 0 and uses backups. This default split is implemented but full GitHub Actions from-zero build/OTA path has not run. User asked to retest from-zero next.",
+      "Earlier live hardware tests (audio, camera full modes, calls/SMS, suspend, GNSS, Bluetooth, fingerprint enrollment) were not all re-tested on v4. Sensor readings cover values and automatic service start, not dynamic gestures/auto-rotate.",
+      "v4 raw still 8GiB; post-flash resize2fs /dev/sda23 done (20971520 4K blocks, 79G total). boot.img/dtbo unchanged; rootfs apt initrd not used as embedded boot initrd. The v3 previous artifacts are in previous_clean_candidate_v3; D .work now contains v4 copies."
     ],
-    "revision": "v3-flathub-sensor; supersedes v2 in previous_clean_candidate_v2",
+    "revision": "v4-camera-spa0.8-sensors-flathub; supersedes v3 in previous_clean_candidate_v3",
     "flathub_bootstrap": {
       "prior_success": "2026-12-25 on Nura (Alpine/Flatpak 1.18.6): installed flatpak + flatpak-systemd + gnome-software-plugin-flatpak + flatpak-xdg-utils; added official Flathub GPG via flatpakrepo then URL to USTC; plain appstream update stuck on uncached upstream objects, so used a throwaway localhost Range proxy. Old docs: D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md; old proxy code copied into this repo.",
       "why_plain_retry_failed": "On Debian v2 with WiFi, plain flatpak update --appstream repeatedly timed out/stalled after writing a Flathub commit or fetching a delta part (also with official URL, http2=false, --no-static-deltas, clean staging).",
@@ -210,17 +203,26 @@
       "sources": [
         "D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md",
         "D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/.box-agent/nura/flathub_local_proxy.py"
-      ]
+      ],
+      "v4_timer_fix": "A later v3 boot hit TimeoutStartSec=300 because flatpak appstream update hung; systemd became degraded. Updated oneplus-flathub-appstream.service to ExecStart=-/usr/bin/timeout --kill-after=5s 60s /usr/bin/flatpak update --appstream -y with TimeoutStartSec=90. Applied to v4 rootfs and tested live: service returned 0/inactive, systemd running, search still returns Calculator. v4 first boot timer succeeded (Pulled appstream2/aarch64, 17s, 11.6MB), v4 second cold boot timer succeeded again (GPG summary+commit, 1.1kB, 11s)."
+    },
+    "camera_spa": {
+      "problem": "v3 showed no color correction: /usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so was Ubuntu 1.6.2 package (133472 B, sha a8254a2d...) linked to libcamera.so.0.7. Journal: libcamera v0.7.0 and five cameras 'Configuration file ...yaml not found for IPA module simple, falling back to /usr/share/libcamera/ipa/simple/uncalibrated.yaml'. The Nura YAML files and libcamera 0.8 were present, but unused.",
+      "fix": "In v4 rootfs, ran build/build-userland.sh camera-spa with SKIP_DEPS=1 after copying .work/pipewire-1.6.12 into /root/probe-src; meson found libcamera 0.8; built/installed only libspa-libcamera.so (231808 B, sha 950c5c8e28beddcfa9d198db531cbe65b87383d260ce2e909941f85cfb37e46d); ldd shows libcamera.so.0.8 + libcamera-base.so.0.8. assemble cleanup removed probe-src/tmp.",
+      "live_hotfix_confirm": "Before flashing v4, copied just this .so to v3 live, restarted user pipewire+wireplumber; logs immediately showed libcamera v0.8.0 and Using tuning file imx586/imx471/s5k3m5/imx689/gc5035.yaml for both wireplumber and pipewire. User replied: 相机颜色正常. This confirms the visual fix; v4 contains the same plugin sha.",
+      "v4_first_boot": "After flashing v4, systemd running/0 failed (with bounded timer); plugin sha 950c..., ldd 0.8; logs show libcamera v0.8.0 and all five tuning files for both pipewire/wireplumber; no uncalibrated fallback in the recent log excerpt; light 85.8 lux and accel 0.981/0.306/9.787.",
+      "v4_second_cold_boot": "After systemctl reboot and state running, plugin sha 950c... still linked to 0.8; both wireplumber and pipewire again log libcamera v0.8.0 + all five tuning files; sensors all six read: accel 0.980/0.292/9.792 m/s2, light 82.6 lux, proximity FAR, gyro -0.944/0.336/0.777, mag 179.53/30.85/-33.30 uT, compass 280.04 deg.",
+      "previous_live_build_hash": "The earlier live-only build recorded in P2-CAMERA-TUNING was 08ac5d68... (231808 B). This fresh in-rootfs build is 950c5c8e... (same size and soname; not claimed byte-identical)."
     }
   },
   "current_device_state": {
-    "date": "2026-12-26T19:54+08:00",
-    "state": "v3 flathub+sensor clean candidate flashed and second-cold-boot verified; systemd running/0 failed; sensors active/readings; Flathub AppStream search and boot timer pass",
-    "rootfs_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
-    "rootfs_raw_sha256": "d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe",
+    "date": "2026-12-26T21:45:00+08:00",
+    "state": "v4 camera-spa0.8+sensor+Flathub candidate flashed, first boot + second cold boot verified; systemd running/0 failed; camera v0.8 loads five tuning YAMLs; Flathub search+timer pass; sensors all six read",
+    "rootfs_sha256": "a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f",
+    "rootfs_raw_sha256": "93235dd75081788f9121edd6d3a7b158130e63c9336253030abb438b451cc8e1",
     "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
     "active_slot": "a",
-    "wifi": "wlp1s0 connected Xiaomi Pad 5 after second boot at 192.168.7.142/24; credentials restored locally only, not in image",
+    "wifi": "after v4 second cold boot wlp1s0 auto-connected Xiaomi Pad 5 at 192.168.7.100/24; local profile only; first boot after flash restored profile over USB",
     "usb": "Windows USB\\VID_1D6B&PID_0103\\POSTMARKETOS Composite OK + UsbNcm Host Device #34 OK; adapter 172.16.42.2/24; SSH mobian@172.16.42.1 works",
     "ext4_on_device": {
       "blocks": 20971520,
@@ -228,14 +230,15 @@
       "df": "79G total, 4.2G used, 75G avail",
       "resized_online": true
     },
-    "systemd": "running; 0 failed units after second cold boot",
-    "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active after both boots; v3 second boot ssccli: accel 0.867/0.373/9.782 m/s2, light 149.5 lux, proximity FAR, gyro -0.933/0.321/0.773, mag 86.79/91.32/-228.28 uT, compass 318.32 deg",
+    "systemd": "running; 0 failed units after v4 first and second cold boot (bounded appstream timer fix included)",
+    "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active both boots; v4 second boot ssccli: accel 0.980/0.292/9.792 m/s2, light 82.6 lux, proximity FAR, gyro -0.944/0.336/0.777, mag 179.53/30.85/-33.30 uT, compass 280.04 deg",
     "mobile": "oneplus-mobile-connect reached mobile up and stable on v3 second boot (wait script count=1); earlier v2 both boots attempt2 stable",
     "qbootctl": "v3 second boot: SLOT _a already marked successful + Marked boot successful",
-    "flathub": "embedded AppStream cache; flatpak search org.gnome.Calculator returns Flathub 51.1; second-boot appstream timer pulled appstream2/aarch64 (GPG OK) over WiFi in 11s; URL SJTU restored; proxy stopped. Actual app install not tested.",
+    "flathub": "embedded AppStream cache; v4 first boot timer Pulled appstream2/aarch64 in 17s, second cold boot timer GPG summary+commit in 11s; flatpak search org.gnome.Calculator returns Flathub 51.1; URL SJTU; no proxy. Actual app install not tested.",
     "usb_notify": "usb-moded-notify user unit active/Event USB connected in logs; user visually confirmed popup on v1; v3 popup not separately user-confirmed.",
-    "known_gap": "from-zero GitHub Actions retest still pending; actual Flathub app install/GNOME Software UI not tested; older audio/camera/SMS/call etc not all retested on v3",
-    "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md"
+    "known_gap": "from-zero GitHub Actions retest pending; actual Flathub app install/GNOME Software UI not tested; earlier audio/camera modes/call/SMS/GNSS/Bluetooth/fingerprint enrollment not all retested on v4; dynamic sensor behavior untested",
+    "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md",
+    "camera": "v4 plugin /usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so is 231808 B sha 950c5c8e... linked libcamera.so.0.8; both boot logs show libcamera v0.8.0 and Using tuning file imx586/imx471/s5k3m5/imx689/gc5035; user confirmed camera color normal after v3 live hotfix with same plugin"
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -324,13 +327,13 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
-    "This lock describes v3 clean candidate: local sensor data plus bootstrapped Flathub AppStream cache, flashed and second-cold-boot verified on 2026-12-26. Previous v2 hashes are in previous_clean_candidate_v2; v1 in previous_clean_candidate_v1; initial candidate in previous_initial_candidate.",
-    "v3 verified: v3 boot twice with USB POSTMARKETOS NCM + SSH, sensors active with ssccli readings, WiFi auto-connect after second boot, mobile stable, qbootctl, 80GiB resize, systemd running/no failed. AppStream search works from embedded cache; second-boot appstream timer pulled appstream2/aarch64 with GPG summary+commit in 11s. See clean_candidate_rebuild.validation and flathub_bootstrap.",
-    "Flathub bootstrap reused 2026-12-25 Nura successful localhost:8899 Range proxy (USTC passthrough; 302 official objects parallel 16x512KB ranges). It fetched appstream in 14s on Debian v2 live, then state was embedded in v3. Proxy was stopped; remote URL restored to SJTU. Actual app install/launch and GNOME Software UI remain untested.",
-    "Local proprietary sensor config/DSP/persist/TA/voicecal and WiFi profile are NOT committed. v3 image includes local sensor data and Flatpak AppStream cache; WiFi profile was restored after flash via local-only procedure, so first boot before restore had no WiFi (timer failed once then manual refresh succeeded); after second boot WiFi auto-connected and timer succeeded.",
-    "GitHub/public OTA path: overlay ENABLE_OTA_FETCH default=1 (oneplus-ota-fetch enabled). Local v3 explicitly passed 0 and uses user backups. This default split is implemented but full GitHub Actions from-zero build/OTA path has not run. User asked to retest from-zero next.",
-    "Earlier live hardware tests (audio, camera, calls/SMS, suspend, GNSS, Bluetooth, fingerprint enrollment) were not all re-tested on v3. Sensor readings cover only values and automatic service start, not dynamic gestures/auto-rotate.",
-    "v3 raw still 8GiB; after flashing, resize2fs /dev/sda23 was run (20971520 4K blocks, 79G total). boot.img/dtbo unchanged; rootfs apt initrd not used as embedded boot initrd."
+    "This lock describes v4 clean candidate (camera-spa0.8 + sensors + bootstrapped Flathub AppStream) flashed and verified twice on 2026-12-26 21:45 CST. Previous v3 hashes in previous_clean_candidate_v3; v2 in previous_clean_candidate_v2; v1 in previous_clean_candidate_v1.",
+    "User reported camera had no color correction on v3. Root cause was Ubuntu libspa-libcamera.so linked libcamera 0.7, ignoring libcamera0.8 tuning YAMLs and falling back to uncalibrated.yaml. Fixed v4 rootfs with rebuilt PipeWire 1.6.12 camera-spa (231808B sha 950c5c8e..., ldd libcamera.so.0.8). Live v3 hotfix with same .so showed all five 'Using tuning file' and user confirmed color normal; v4 logs confirm both boots.",
+    "v3 later hit appstream timer timeout (300s) -> degraded; v4 bounds ExecStart with timeout 60s, TimeoutStartSec=90, dash-prefixed exit. v4 both boots timer refresh succeeded (17s then 11s, GPG summary+commit); systemd running/0 failed.",
+    "v4 verified: v3/v4 sensor local data preserved, sensors active six readings; USB POSTMARKETOS NCM/SSH; WiFi profile restored on first boot then auto-connect 192.168.7.100 after second; mobile stable; qbootctl; 80GiB resize. See validation.",
+    "Local proprietary sensor/TA/voicecal/WiFi profile are NOT committed. AppStream cache and flatpak repo state in /var/lib/flatpak are inside v4 (not git). v4 built from prepared P1 probe rootfs, not from-zero CI; GitHub/public from-zero is pending.",
+    "GitHub/public OTA path default ENABLE_OTA_FETCH=1; local v4 ENABLE_OTA_FETCH=0. Actual GitHub Actions from-zero/OTA not executed.",
+    "Flathub actual app install/GNOME Software UI still untested; camera color only (not all modes/dynamic range); other live hardware tests not all re-run on v4; sensor dynamic behavior untested."
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -345,5 +348,12 @@
     "zstd_sha256": "8683b06d180dfb076c10530ca1f824dcd872fb766c360e64aa5d25567c864984",
     "sparse_sha256": "e7e3001a39bc07f799ac5a36296bab5828c829e1b3f487bfa8a67942be8f72e5",
     "validation": "v2 proved local sensors and USB/mobile after two cold boots; Flathub AppStream still blocked until the old Nura localhost Range proxy was reused on live v2."
+  },
+  "previous_clean_candidate_v3": {
+    "note": "v3 embedded Flathub AppStream + local sensors; camera-spa was still Ubuntu libcamera0.7 plugin so camera used uncalibrated fallback. Superseded by v4 after rebuilding only libspa-libcamera.so against libcamera0.8.",
+    "raw_sha256": "d3fe37f0d7dc196b0e1b21a9c9a303273456421c8b092b857377d5eac46689fe",
+    "zstd_sha256": "7d335cee6a9cf078728892345e28b116e7ebc44f23bfcd0b4e1be57a8fc7c8b5",
+    "sparse_sha256": "510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04",
+    "validation": "v3 booted twice with embedded AppStream/search/timer and sensors; camera color was uncalibrated (libcamera0.7); fixed live with rebuilt camera-spa and superseded by v4."
   }
 }

@@ -5,24 +5,27 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **2026-12-26 19:54 当前状态（v3，传感器 + Flathub AppStream）**：v3 clean candidate
-> 已刷机并第二次冷启动验证。rootfs raw `d3fe37f0…`、sparse
-> `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`；手机已在线
+> **2026-12-26 21:45 当前状态（v4，相机色彩修复 + 传感器 + Flathub AppStream）**：
+> v4 clean candidate 已刷机并两次冷启动验证。rootfs raw `93235dd7…`、sparse
+> `a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f`；手机已在线
 > `resize2fs` 到 80GiB（79G 总 / 4.2G 用 / 75G 可用）。
-> **传感器通过**：本地备份注入 vendor/odm config、9 个 dsp_a sdsp、604 registry、
-> persist fac_cal；两次 boot 后 `hexagonrpcd-sdsp`、`iio-sensor-proxy` active，
-> ssccli 六类读数正常。
-> **Flathub 通过**：复用 2026-12-25 Nura 成功的 localhost Range 代理在 14s 内引导
-> AppStream（50MB xml），缓存嵌入 v3；`flatpak search org.gnome.Calculator` 返回
-> Flathub 51.1，第二次 boot 的 appstream timer 以 GPG summary+commit 成功拉取
-> appstream2/aarch64（11s）；SJTU URL 已恢复、代理已停。实际安装 app / GNOME Software
-> 界面未测。
+> **相机色彩已修复**：v3 实际用的是链接 libcamera0.7 的 Ubuntu `libspa-libcamera.so`，
+> 五个 Nura tuning YAML 被忽略并回退 uncalibrated。v4 在 rootfs 重编 PipeWire 1.6.12
+> camera-spa 链接 libcamera0.8（231,808 B，sha `950c5c8e…`）；v3 live 热替换后你确认
+> **颜色正常**，v4 两次冷启动均加载 libcamera v0.8.0 与 imx586/imx471/s5k3m5/imx689/gc5035
+> 五个 tuning file。
+> **传感器**：本地备份注入 vendor/odm config、9 个 dsp_a sdsp、604 registry、persist
+> fac_cal；两次 boot 后 `hexagonrpcd-sdsp`、`iio-sensor-proxy` active，六类 ssccli 有值。
+> **Flathub**：复用 2026-12-25 Nura 成功的 localhost Range 代理引导 AppStream cache；
+> v4 两次 boot 的 timer 都成功（17s / 11s，GPG summary+commit），`flatpak search`
+> 返回 Flathub 51.1，remote SJTU、无代理；v4 另将 timer 刷新限 60s 防止 300s 超时
+> degraded。实际安装 app / GNOME Software 界面未测。
 > USB POSTMARKETOS NCM + SSH、通知事件、移动数据自动重连、qbootctl、systemd running/
 > 0 failed、WiFi 自动连接（第二次 boot）均通过；详见
 > [`docs/P2-CLEAN-CANDIDATE.md`](docs/P2-CLEAN-CANDIDATE.md) 与
 > [`config/p2-candidate.lock.json`](config/p2-candidate.lock.json)。
 > `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=**1**（GitHub/公开用 Nura
-> 默认 Google OTA）；本地 v3 显式 0，用用户备份。**GitHub Actions from-zero 全链路
+> 默认 Google OTA）；本地 v4 显式 0，用用户备份。**GitHub Actions from-zero 全链路
 > 尚未实际复测**；WiFi profile 不入镜像，本地测试是刷机后手动恢复。
 > 下面的大段是此前 live 验证的历史记录（不代表当前镜像的全部复测范围）。
 

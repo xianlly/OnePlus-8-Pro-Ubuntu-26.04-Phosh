@@ -5,5 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=-/usr/bin/flatpak update --appstream -y
-TimeoutStartSec=300
+# Best-effort refresh: cached AppStream is already embedded in the candidate.
+# Keep a slow/offline WiFi boot from stalling 300s and leaving the boot degraded.
+ExecStart=-/usr/bin/timeout --kill-after=5s 60s /usr/bin/flatpak update --appstream -y
+TimeoutStartSec=90

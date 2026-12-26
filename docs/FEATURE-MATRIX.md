@@ -3,15 +3,15 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态（2026-12-26 19:54 更新，v3）**：本表是目标与验收判据。“当前”列记录的是
+**状态（2026-12-26 21:45 更新，v4）**：本表是目标与验收判据。“当前”列记录的是
 **先前 live rootfs 上的实机验证结果**，并已把 clean rebuilt candidate 的复测结果
-写在相关行。**v3**（sparse `510b72da…`）在 v2 本地 sensor 恢复（六类 ssccli 有值、
-自动启动）基础上，用 2026-12-25 Nura 成功的 localhost Range 代理引导了 Flathub
-AppStream 缓存并嵌入镜像；v3 两次冷启动：`flatpak search org.gnome.Calculator`
-返回 Flathub 51.1，第二次 boot 的 appstream timer 通过 GPG summary+commit 拉取
-appstream2/aarch64（11s）；USB Code10 修复/通知事件、移动数据自动重连、qbootctl、
-80GiB grow、WiFi 第二次 boot 自动连接均在 v2/v3 验证。实际 Flathub 安装/启动与
-GNOME Software UI 未测。
+写在相关行。**v4**（sparse `a97bfb36…`）修复了相机实际未用色彩调校的问题：
+重编 `libspa-libcamera.so` 链接 libcamera 0.8，两次启动日志加载五个 tuning YAML
+（imx586/imx471/s5k3m5/imx689/gc5035），用户确认颜色正常；同时保留本地 sensor
+六类 ssccli 值和 Flathub AppStream cache/search。两次冷启动的 appstream timer 成功
+（17s / 11s，GPG summary+commit）；v4 将 timer 刷新加上限，避免 300s 超时 degraded。
+USB Code10、通知、移动数据重连、qbootctl、80GiB grow、WiFi 第二次 boot 自动连接
+均通过。实际 Flathub 安装/启动与 GNOME Software UI 未测。
 未在新候选复测的旧 live 项目（完整音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等）
 不要当作当前镜像已复测。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。

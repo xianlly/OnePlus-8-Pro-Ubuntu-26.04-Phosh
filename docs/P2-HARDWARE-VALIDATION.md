@@ -4,14 +4,16 @@
 Android b 槽仍可启动。`super`、`boot_b`、`dtbo_b` 未改。前序首启记录见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。本文是之后通过 Wi‑Fi SSH 的实测。
 
-> **2026-12-26 19:54 更新（v3）**：手机现在运行的是 clean rebuilt candidate v3
->（sparse `510b72da…`），包含**本地备份恢复的传感器数据 + 用 Nura 旧 localhost Range
-> 代理引导并嵌入的 Flathub AppStream 缓存**。当前候选已复验：两次冷启动到 Phosh、
-> USB Code10 修复/SSH/通知事件、移动数据自动重连、qbootctl、80GiB grow、WiFi
-> （profile 本地恢复，第二次 boot 自动重连）、**传感器六类 ssccli 读数及自动 active**、
-> **Flathub search 与第二次 boot appstream timer（GPG summary+commit，11s）**。下面
-> 大部分其他硬件实测仍来自此前 live rootfs（音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹
-> 登记等未在 v3 全复测）。新证据见
+> **2026-12-26 21:45 更新（v4）**：手机现在运行的是 clean rebuilt candidate v4
+>（sparse `a97bfb36…`），含**本地 sensor + Flathub AppStream cache + 相机色彩修复**。
+> 新增相机实测：v3 日志为 libcamera v0.7 / uncalibrated（用户发现无颜色矫正）；
+> v4 重编 camera-spa 链接 libcamera 0.8，两次启动日志均加载五个 Nura tuning YAML
+> （imx586/imx471/s5k3m5/imx689/gc5035），用户确认颜色正常。当前候选两次冷启动到
+> Phosh、USB Code10/SSH、移动数据自动重连、qbootctl、80GiB grow、WiFi 第二次 boot
+> 自动连接、传感器六类读数 active、Flathub search 及两次 boot timer（17s/11s，
+> GPG summary+commit；v4 加 60s 上限避免 300s 超时）均通过。下面大部分其他硬件实测
+> 仍来自此前 live rootfs（音频/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v4 全复测）。
+> 新证据见
 > [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 ## 网络发现与访问

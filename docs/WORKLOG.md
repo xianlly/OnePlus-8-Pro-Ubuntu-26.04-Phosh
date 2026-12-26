@@ -1111,3 +1111,50 @@
   最终成功节、README、P2-CANDIDATE、P2-REPRODUCIBILITY、P2-HARDWARE-VALIDATION、
   P2-USB-NETWORK、FEATURE-MATRIX、CI.md、WORKLOG 与 lock（v3 + previous v2）。
   Flathub 实际 app install/UI 仍未测；from-zero GitHub Actions 仍待下一步。
+
+## 2026-12-26 21:11–21:45 — 用户发现相机无色彩矫正，camera-spa 修复 → v4
+
+- 用户先说想做 Android/系统切换工具；查旧仓库发现已有 `SwitchToLinux` APK
+  （ColorOS 厂商 `update_engine_client --oplus_switch_slot`，用户以前真机验证过 b→a）
+  和审计后禁用的通用 dualboot-switch（qbootctl -s 会改 GPT/XBL，0.2.2 有 GUID bug）。
+  现只能先做适配/安全方案，中途用户报告“手机相机没有做色彩矫正”，先暂停该工具。
+- 相机诊断：v3 rootfs 与 live 的
+  `/usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so` 是 Ubuntu 1.6.2
+  133,472 B sha a8254a2d…，ldd 指 libcamera.so.0.7。`/usr/share/libcamera/ipa/softisp/`
+  有 Nura imx689/imx586/imx471/s5k3m5/gc5035 YAML，libcamera0.8 也在，但 boot journal
+  为 `libcamera v0.7.0`，五个相机全报 yaml not found → uncalibrated。v3 漏了
+  `camera-spa` 修复（P2-CAMERA-TUNING 文档明确说 clean rootfs 仍需纳入）。
+- 修复：在 rootfs `/root/probe-src` 放回 .work/pipewire-1.6.12，chroot 中
+  `SKIP_DEPS=1 SRC_DIR=/root/probe-src BUILD_ROOT=/tmp/oneplus-userland-build-camera
+  build-build-userland.sh camera-spa`，meson libcamera found 0.8.0；仅编/装
+  libspa-libcamera.so 231,808 B sha 950c5c8e28beddcfa9d198db531cbe65b87383d260ce2e909941f85cfb37e46d，
+  ldd libcamera.so.0.8/libcamera-base.so.0.8。旧 P2-CAMERA-TUNING live build sha 08ac5d68…
+  （同为 231,808 B）；本次为 in-rootfs fresh build 950c…，不称字节相同。
+- 先 live v3 热替换该 .so（备份旧 /tmp/p96-libspa-libcamera.so.old），
+  `systemctl --user restart pipewire wireplumber`；日志立刻 libcamera v0.8.0 +
+  五个 Using tuning file imx586/imx471/s5k3m5/imx689/gc5035.yaml。用户确认相机颜色正常。
+- 另发现 v3 后来一次 boot 的 `oneplus-flathub-appstream.service` 卡满 300s→timeout→
+  degraded；改 `build/device-files/oneplus-flathub-appstream.service` 为
+  `ExecStart=-/usr/bin/timeout --kill-after=5s 60s /usr/bin/flatpak update --appstream -y`
+  + TimeoutStartSec=90；live 1.9s 返回（No such ref 时也 success）、systemd running、
+  search 仍可按内嵌 cache 用。一起纳入 v4。
+- 组装 v4：先删 WSL images-v3 腾空间（D 的 v3 副本仍在），assemble 得
+  raw sha 93235dd75081788f9121edd6d3a7b158130e63c9336253030abb438b451cc8e1
+  / zst 3308e619…（1,547,935,246 B）/ sparse a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f
+  （4,341,011,328 B）；e2fsck clean 107021 files / 1111879 blocks；删旧 D v3 zst/sparse
+  后 copy v4 到 .work/p2-clean。
+- 21:30 经由 WiFi SSH `systemctl --reboot-argument=bootloader reboot`，94s 后 fastboot；
+  `fastboot -S 256M flash debian` v4 sparse 17/17 OK，73.281s，current-slot a，其他分区未动。
+  fastboot reboot 后 USB 回；USB SSH 恢复本地 WiFi profile（不 baked）、resize2fs
+  到 20971520 blocks（79G/4.2G/75G）。首次 boot：running/0 failed；camera plugin 950c…
+  + v0.8 + 五个 tuning；sensor active light 85.8 lux/accel 0.981/0.306/9.787；
+  Flathub search 正常，bounded timer 成功 17s/11.6MB；qbootctl OK。
+- 第二次 cold boot（13:40:43Z 起，USB 50s 回，13:44:49Z running+mobile stable）：
+  WiFi 自动 192.168.7.100/24；plugin 仍 950c… ldd 0.8；wireplumber+pipewire 日志
+  libcamera v0.8.0 + 5 tuning；传感器六类 ssccli：accel 0.980/0.292/9.792、light
+  82.6 lux、proximity FAR、gyro -0.944/0.336/0.777、mag 179.53/30.85/-33.30 μT、
+  compass 280.04°；Flathub timer 成功 11s GPG summary+commit；search 仍 51.1；
+  systemd running/0 failed；qbootctl success。v4 两次 boot 均通过。
+- lock 更新 v4（previous_clean_candidate_v3 保留旧 hashes）；新增
+  clean_candidate_rebuild.camera_spa（根因/编译/用户确认/两次 boot），flathub_bootstrap
+  追加 timer timeout 修复；docs/README 全切到 v4。仍未 from-zero，仍未实际装 Flathub app。

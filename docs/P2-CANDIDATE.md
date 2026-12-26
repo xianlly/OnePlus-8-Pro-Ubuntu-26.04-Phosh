@@ -6,13 +6,15 @@
 蓝牙 bootmac、SDX55 MHI retry、指纹 TA、传感器与语音校准见
 [P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。
 
-> **最新（2026-12-26 19:54，v3）**：v3 在 v2（本地恢复 sensors）基础上嵌入
-> Flathub AppStream cache，并再次刷机/两次冷启动。v3 raw `d3fe37f0…`、sparse
-> `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`；USB Code10
+> **最新（2026-12-26 21:45，v4）**：v4 在 v3（本地 sensors + Flathub AppStream）
+> 基础上修复相机色彩：重编 `libspa-libcamera.so` 链接 libcamera 0.8（231,808 B，
+> sha `950c5c8e…`），五个 Nura tuning YAML 在两次 boot 日志中实际加载，用户在
+> live 热替换后确认颜色正常。v4 raw `93235dd7…`、sparse
+> `a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f`；USB Code10
 > 修复、通知、移动数据自动重连、qbootctl、80GiB grow、传感器六类 `ssccli` 读数
-> 均通过；**Flathub search 可用，第二次 boot 的 appstream timer 以 GPG 成功拉取
-> appstream2/aarch64（11s）**。实际 Flathub app 安装/GNOME Software UI 未测。
-> 完整结果与限制见
+> 均通过；Flathub search 可用，两次 boot 的 appstream timer 成功（17s / 11s，GPG），
+> 且 timer 刷新加了 60s 上限避免 300s 超时 degraded。实际 Flathub app 安装/
+> GNOME Software UI 未测。完整结果与限制见
 > [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**下面表格是历史首版第一次成功到
 > Phosh 的镜像**（早于后来实机修复），保留用于回退/对比；当前设备不是它。
 > 下文第 7–10 轮记录保留为首次启动前的准备历史。

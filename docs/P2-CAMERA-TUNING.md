@@ -68,5 +68,13 @@ warning；Nura docs 说明没有 manual colour temperature curve、AWB 自动 on
   `ldd` 链接 libcamera.so.0.8；不安装整个 PipeWire 1.6.12、不改变所有其他组件。
 - 原 apt `libspa-0.2-libcamera` 包文件被单个 .so 覆盖；未来 `apt upgrade` 可能
   重装旧插件，需重新运行 `build-camera-spa`。
-- **仍需在 clean rootfs 重建时把该步骤纳入并重新打包**；旧 raw/sparse 镜像的
-  hashes 不含这次修复。
+- **v4 已纳入并真机复验（2026-12-26 21:45）**：v3 的 clean rootfs 实际上没有带上
+  该插件（仍是 Ubuntu 1.6.2 + libcamera0.7，journal 回退 uncalibrated），用户发现
+  “相机没有色彩矫正”。先在 v3 live 重装用 `build/build-userland.sh camera-spa` 在
+  rootfs 中重编的 231,808 B `.so`（sha256 `950c5c8e…`，ldd libcamera.so.0.8），
+  日志出现 `libcamera v0.8.0` + 五个 `Using tuning file ...`，用户确认相机颜色正常；
+  随后组装 v4（sparse `a97bfb36…`）刷机并两次冷启动，日志两次均加载五个 tuning。
+  旧的 live-only 手工 build sha 是 `08ac5d68…`，本次 in-rootfs build 是 `950c5c8e…`，
+  大小同为 231,808 B；不声称逐字节相同。v4 已在 clean candidate 中持久化。
+- apt upgrade 可能重装 Ubuntu `libspa-0.2-libcamera`，以后要重新跑
+  `build/build-userland.sh camera-spa`。v4 只验证颜色矫正，夜景动态范围等未测。

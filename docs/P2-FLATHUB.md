@@ -1,11 +1,14 @@
 # P2 Flathub on Phosh（SJTU 镜像，2026-12-26）
 
-> **最终状态（2026-12-26 19:54，v3）：已解决。** 普通 `flatpak update --appstream`
+> **最终状态（2026-12-26 21:45，v4）：已解决，timer 加超时上限。** 普通 `flatpak update --appstream`
 > 在 WiFi 下仍会被 Flathub delta 卡住；后来复用了 **2026-12-25 Nura 上成功过的
-> localhost Range 代理**，AppStream 14 秒拉取成功，缓存嵌入 v3 镜像；第二次冷启动
+> localhost Range 代理**，AppStream 14 秒拉取成功，缓存嵌入 v3/v4 镜像；第二次冷启动
 > 的 appstream timer 自动成功拉取 `appstream2/aarch64`（GPG summary+commit）。
 > `flatpak search org.gnome.Calculator` 返回 Flathub 51.1；remote 已恢复 SJTU，代理已停。
-> 实际 Flathub 应用安装/GNOME Software 界面仍未测。详见文末“最终成功”。
+> v3 后续有一次 boot 的 timer 因 `flatpak update --appstream` 卡满 300s 而 degraded；
+> **v4 将 service 改为 `timeout --kill-after=5s 60s`、TimeoutStartSec=90、dash 前缀**，
+> v4 两次 boot timer 都成功（17s / 11s）且 `systemctl` running、0 failed。实际 Flathub
+> 应用安装/GNOME Software 界面仍未测。详见文末“最终成功”。
 
 ## 结果
 
@@ -183,6 +186,16 @@ USTC URL 并停止代理。没有实际安装 app。代理代码已复制为本�
   `libostree pull from 'flathub' for appstream2/aarch64 complete`、
   `security: GPG: summary+commit`、`system: Pulled appstream2/aarch64 from flathub`
   （11s）；search 仍正常；无代理进程；remote 仍 SJTU。
+- **v3 后续 boot 的 degraded 修复（进入 v4）**：有一次 WiFi 未就绪时
+  `flatpak update --appstream` 卡满 `TimeoutStartSec=300`，systemd 报 timeout/failed。
+  将 `build/device-files/oneplus-flathub-appstream.service` 改为
+  `ExecStart=-/usr/bin/timeout --kill-after=5s 60s /usr/bin/flatpak update --appstream -y`
+  且 `TimeoutStartSec=90`。live 测试 1.9s 返回、systemd running、search 仍正常。
+- **v4 两次冷启动**：第一次 boot timer 成功 `Pulled appstream2/aarch64`（17s、11.6MB）；
+  第二次 boot 成功 11s（GPG summary+commit）；`systemctl` running、0 failed；
+  `flatpak search org.gnome.Calculator` → Flathub 51.1；remote SJTU、无代理。
 
 **未做**：实际 `flatpak install` / `flatpak run` 一个 Flathub 应用，以及 GNOME
 Software UI 目视。代理是一次性引导，不常驻；镜像已内嵌完成后的 AppStream cache。
+`flatpak update --appstream` 的 timer 是 best-effort，v4 加了 60s 上限，避免慢网/
+离线 boot 再次把 systemd 拖成 degraded；内嵌 cache 本身仍可离线搜索。

@@ -373,8 +373,8 @@ Get-NetAdapter
 
 ### v2/v3（本地传感器 + Flathub cache）后的再次确认
 
-2026-12-26 19:54：v3 sparse `510b72da…` 也再次通过同样验证；先刷入的 v2
-sparse `e7e3001a…8f72e5` 时同样正常。USB 修复、NCM、USB SSH
+2026-12-26 21:45：v4 sparse `a97bfb36…` 与 v3/v2 均再次通过同样验证。USB
+修复、NCM、USB SSH
 仍同样正常：Windows PnP 显示 `USB\VID_1D6B&PID_0103\postmarketOS` + UsbNcm
 Host Device #34，IP 172.16.42.2/24；第二次冷启动后 `pnputil` 再次确认该
 POSTMARKETOS 实例/UsbNcm Host Device #34 正常，qbootctl 成功，`Event: USB connected`

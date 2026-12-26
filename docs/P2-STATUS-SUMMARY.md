@@ -1,112 +1,113 @@
-# P2 大总结 / 当前状态（2026-12-26 19:54 CST，v3）
+# P2 大总结 / 当前状态（2026-12-26 21:45 CST，v4）
 
-本页是截至此刻的总览。**v3** 在 v2 本地 sensor 恢复的基础上，复用了 **2026-12-25
-在 Nura 上成功的 localhost Range 代理** 引导 Flathub AppStream，并把缓存嵌入镜像；
-已再次刷机并两次冷启动验证。详版见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)，
-机器可读字段见 [`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)。
+**v4** 在 v3（本地 sensors + Flathub AppStream）基础上修复了用户发现的相机色彩问题：
+v3 的 PipeWire camera 插件仍链接 Ubuntu libcamera 0.7，导致 Nura tuning 全被忽略、
+回退 uncalibrated；v4 在 rootfs 中重编 `libspa-libcamera.so` 链接 libcamera 0.8。
+v4 已刷机并两次冷启动验证。详版见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)，
+lock 见 [`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)。
 
-## 0. 当前设备
+## 0. 当前设备（v4）
 
-- **v3 当前候选**：sparse `510b72daaf7e49056d2aa7fe36e99faeb487c18d6c34886932f1917e2fc16d04`
-  （4,340,953,984 B）；raw `d3fe37f0…`；zstd `7d335cee…`。8GiB ext4，UUID `89d1f32b…`。
-- 已刷入 `debian`（sda23），17/17 OK 72.639s；boot_a/dtbo 未换；未动 super/GPT/
-  persist/boot_b/dtbo。刷后在线上 `resize2fs` 再扩到 **20971520 4K 块**，df
-  79G/4.2G 用/75G 可用。
-- 第二次冷启动后：`systemctl is-system-running=running`，`--failed` 空；qbootctl
-  `already marked successful` + `Marked boot successful`；USB PnP
-  `USB\VID_1D6B&PID_0103\POSTMARKETOS` + UsbNcm Host Device #34 OK，172.16.42.2；
-  SSH 正常；WiFi 自动连接 Xiaomi Pad 5 `192.168.7.142/24`（profile 本地恢复，不入镜像）；
-  mobile stable；usb-moded-notify active、`Event: USB connected` 日志仍在（v1 用户已
-  目视确认通知，v3 未再次要用户确认）。
-- **传感器 active**：hexagonrpcd-sdsp、iio-sensor-proxy；第二次启动 ssccli：
-  accel `0.867/0.373/9.782 m/s²`、light `149.5 lux`、proximity `FAR`、gyro
-  `-0.933/0.321/0.773`、mag `86.79/91.32/-228.28 μT`、compass `318.32°`。
-- **Flathub 成功**：内嵌 AppStream cache，`flatpak search org.gnome.Calculator` →
-  Flathub 51.1；第二次 boot 的 `oneplus-flathub-appstream.service` 自动
-  `Pulled appstream2/aarch64 from flathub`（GPG summary+commit，11s）。remote URL
-  恢复 SJTU，代理已停止。**实际安装/启动 app 与 GNOME Software UI 未测。**
+- sparse `a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f`
+  （4,341,011,328 B）；raw `93235dd7…`；zstd `3308e619…`；8GiB ext4，UUID `89d1f32b…`。
+- 刷入 `debian`（sda23）17/17 OK，73.281s；boot_a/dtbo 未换；未动 super/GPT/persist/
+  boot_b/dtbo。刷后在线 resize 到 20971520 4K blocks，79G/4.2G 用/75G 可用。
+- 两次 boot 后：systemd **running**、`--failed` 空；qbootctl `already marked successful`
+  + `Marked boot successful`；USB POSTMARKETOS + UsbNcm #34 OK、SSH 正常；第二次 boot
+  WiFi 自动连 Xiaomi Pad 5 `192.168.7.100/24`；mobile stable；USB notify active。
+- **相机**：`/usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so`
+  231,808 B、sha256 `950c5c8e28beddcfa9d198db531cbe65b87383d260ce2e909941f85cfb37e46d`，
+  `ldd` 指向 libcamera.so.0.8；两次 boot 日志 `libcamera v0.8.0` 并加载五个 tuning：
+  imx586/imx471/s5k3m5/imx689/gc5035。用户在线热替换后确认**相机颜色正常**；v4
+  含同一插件 sha 且两次启动日志一致。
+- **传感器**：两次启动 `hexagonrpcd-sdsp`/`iio-sensor-proxy` active；v4 第二次 boot
+  ssccli：accel `0.980/0.292/9.792 m/s²`、light `82.6 lux`、proximity `FAR`、
+  gyro `-0.944/0.336/0.777`、mag `179.53/30.85/-33.30 μT`、compass `280.04°`。
+- **Flathub**：内嵌 AppStream cache，`flatpak search org.gnome.Calculator` 返回
+  Flathub 51.1；v4 第一次 boot timer 成功 17s/11.6MB，第二次 boot 成功 11s
+  （GPG summary+commit，`Pulled appstream2/aarch64`）；remote SJTU、无代理。
+  **实际安装/启动 app 与 GNOME Software UI 未测。**
 
-## 1. 传感器（v2 引入，v3 保留）
+## 1. 相机色彩修复（v4）
 
-- 用户要求：公开/GitHub 保持默认 OTA，本机用本地备份。本机注入数据全部不入 Git：
-  - vendor/odm sensor dumps（`.work/android-vendor-config` → `.work/p92-local-sensors`）
-  - `dsp_a` 只读导出的 sdsp（9 文件 1.7MB）
-  - `op8p-backup\phone-firmware.tar` 的 `stk2232...fac_cal` 406B
-- 新增 `build/inject-local-sensor-data.sh`：100 config JSON、604 源 registry、604
-  seeded `/var/lib` registry（含目录 608）、9 sdsp、fac_cal、AMD 软件运动检测启用。
-- **注意**：libssc 路径没有 `/dev/iio*` 是正常的（只有 PMIC adc iio）；验证看
-  `hexagonrpcd-sdsp`、`iio-sensor-proxy` active 和 `ssccli` 读数。v3 两次 boot 都 active。
-- 只验证有值，遮挡 near/far、自动旋转、指南针移动等动态行为未测。
+- 用户发现 v3 相机没有色彩矫正。v3 的 `/usr/share/libcamera/ipa/softisp/*.yaml`
+  和 libcamera 0.8 都在，但 `libspa-libcamera.so` 是 Ubuntu 1.6.2 包（133,472 B，
+  sha `a8254a2d…`）并链接 **libcamera.so.0.7**；journal 对五个 camera 都报
+  `Configuration file ...yaml not found ... uncalibrated.yaml`，即完全没用 Nura 调校。
+- 在 rootfs `/root/probe-src` 放 `.work/pipewire-1.6.12`，chroot 里
+  `SKIP_DEPS=1 build/build-userland.sh camera-spa`（仅编/装一个插件），meson 检测
+  libcamera 0.8.0；输出 231,808 B `950c5c8e…`，ldd 链接 `.so.0.8`。
+- 先热更新 live v3（备份旧 `.so` 到 `/tmp/p96...old`，`systemctl --user restart
+  pipewire wireplumber`），日志立刻 `libcamera v0.8.0` + 五个 `Using tuning file ...`；
+  **用户确认相机颜色正常**。然后组装 v4、刷机，日志同样加载调校两次 boot。
+- 旧 P2-CAMERA-TUNING 记的 live 构建 sha `08ac5d68…` 大小同为 231,808；本次 in-rootfs
+  build 为 `950c5c8e…`（不称逐字节相同），功能和 soname 已验。
+- apt 升级 `libspa-0.2-libcamera` 可能覆盖此 `.so`，以后要重跑 `build-userland.sh camera-spa`。
+- 训练文件在: `/usr/share/libcamera/ipa/softisp/{imx689,imx586,imx471,s5k3m5,gc5035}.yaml`；
+  libcamera 0.8 手工装在 `/usr/lib/aarch64-linux-gnu/libcamera*.so.0.8*`。
+- 只验证色彩矫正；夜景/动态范围/视频/全相机模式未测。
 
-## 2. OTA 默认 / 公开构建
+## 2. 传感器（v2 引入，v3/v4 保留）
 
-- `build/apply-nura-device-overlay.sh`：`ENABLE_OTA_FETCH` 默认=**1** → enable
-  `oneplus-ota-fetch.service`（Nura 默认 Google OTA，给 GitHub/public）。本地构建传
-  `ENABLE_OTA_FETCH=0`，当前手机该 unit disabled。
-- `build/assemble-p2-rootfs-image.sh` 不再删除 seeded sensor registry、不再断言 OTA
-  disabled，并打印实际 enabled/disabled。
-- **GitHub Actions 完整 from-zero 流程仍未实现/实际运行**；本轮只完成本地参数化与
-  prepared-rootfs 的 v3 重建/真机验证。用户要求的下一步是在上面两项完成后复测 from-zero。
+- `build/inject-local-sensor-data.sh` 以不入 Git 的本地输入（vendor/odm dump、
+  dsp_a sdsp 9 文件、`phone-firmware.tar` fac_cal 406B）注入 100 config JSON、604
+  源 registry + 604 seeded registry（含目录 608）、9 sdsp；构建时 chroot
+  `sscregistrygen -p MTP -s 356`。
+- libssc 路径没有 `/dev/iio*` 是正常现象（只有 PMIC adc iio）；判据是两服务 active
+  与 `ssccli` 六类有值。v3 六类读数已测，v4 第二次 boot 六类读数见上。
+- 动态遮挡/自动旋转/手势未测。
 
-## 3. Flathub：回顾 Nura 旧法并成功复刻
+## 3. Flathub（Nura 旧法成功复刻）
 
-**2026-12-25 在 Nura（Alpine，Flatpak 1.18.6）成功做法：**
+**Nura 2026-12-25 旧法**：Flatpak 1.18.6 + gnome-software 插件 + Flathub remote 指
+USTC；`remote-ls` 很快返回 3175 apps，但 `flatpak update --appstream` 卡在 USTC
+302 回源官方大对象。手机临时 `127.0.0.1:8899` Python 代理：USTC 命中透传，未命中
+官方对象用 **16 线程×512KB HTTP Range** 并行下载拼接；临时 remote 指向本地代理，
+完成后恢复 USTC 并停代理。旧代理代码现跟踪为
+[`build/flathub_local_proxy.py`](../build/flathub_local_proxy.py)；旧记录在旧仓库
+`docs/NURA-FLATPAK-2026-12-25.md`。
 
-1. `apk add flatpak flatpak-systemd gnome-software-plugin-flatpak flatpak-xdg-utils`；
-2. Flathub 官方 flatpakrepo 加 GPG/remote，再把 URL 指 USTC；
-3. `remote-ls` 返回 3175 apps，但 `flatpak update --appstream` 卡在 USTC 302 回源的
-   官方大对象；
-4. 在手机 `127.0.0.1:8899` 起一次性 Python 代理：USTC 命中透传，未命中的 302 大对象用
-   **16 线程 × 512KB HTTP Range** 并行下载再拼接；
-5. 临时把 remote 改为 `http://127.0.0.1:8899/flathub`，运行 appstream update；
-6. 完成后恢复 USTC URL，停止/清理代理。此前未实际安装 Flatpak app。
+**Debian v2/v3/v4**：v2 live 复刻代理 14s 成功，生成 50,267,111 B appstream.xml
++ 11,094,417 B gz，search 51.1；恢复 SJTU、停代理，把 110MB `/var/lib/flatpak`
+嵌入 rootfs 做 v3。v3 首次 boot 恢复 WiFi 后手动 refresh 更新 cache 到 c27de8a9…；
+第二次 boot timer 11s 成功（GPG summary+commit）。v3 后来一次 boot timer 卡满 300s
+导致 degraded；**v4 将 service 改为 `timeout --kill-after=5s 60s flatpak update ...`、
+TimeoutStartSec=90、dash 前缀**，live 测试 1.9s 返回且不 failed；v4 两次 boot timer
+均成功。**实际 Flathub app 安装/启动和 GNOME Software UI 未测。**
 
-原记录：`D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md`；
-代理代码已复制进本仓库 [build/flathub_local_proxy.py](../build/flathub_local_proxy.py)。
-
-**本轮 Debian v3：**
-
-- v2 WiFi 下普通重试仍卡（官方/SJTU、http2=false、--no-static-deltas 等，900s timeout）；
-  改用上述代理后 `flatpak update --appstream` **14s 成功**，生成 50,267,111 B
-  appstream.xml + 11,094,417 B gzip；search 返回 Flathub 51.1；随后恢复 SJTU、
-  停代理。将 live `/var/lib/flatpak` 110MB 嵌入 rootfs 并组装 **v3**。
-- v3 首次 boot 在恢复 WiFi 前 timer 失败一次；恢复 WiFi 后手动 refresh rc=0，cache
-  更新到 c27de8a9…。第二次 cold boot WiFi 自动连接后 timer 自带更新成功（11s，
-  `Pulled appstream2/aarch64 from flathub`，GPG summary+commit），`flatpak search`
-  仍正常。没有代理常驻。
-- 未做：实际 `flatpak install`/`flatpak run`、GNOME Software UI 目视。
-
-## 4. 历史/其他功能
+## 4. 历史/总表
 
 | 项目 | 状态 |
 |---|---|
-| 启动/greetd/Phosh | v1 用户两次确认；v2/v3 active Phosh 会话；systemd running/0 failed |
-| USB Code10/USB SSH/通知 | v1 两次、v2 两次、v3 两次通过；serial patch 0003；UsbNcm Host #34 OK |
-| 传感器六类 | v2/v3 本地注入后两次 boot active + ssccli 有值（v3 读数见上） |
-| 移动数据自动重连 | v1、v2 两次 cold boot attempt2 stable；v3 第二次 boot stable；旧 v1/v2 ping 223.5.5.5/HTTP 200 |
-| WiFi | v3 第二次 boot 自动连接 192.168.7.142；旧 WPA3/休眠保持未测 |
-| Flathub | **v3 AppStream/search/timer 通过**；实际 app install/UI 未测 |
-| 根分区 | v1/v2/v3 每次刷后都 resize2fs 到 80GiB |
-| qbootctl | 各次 boot 成功标记/已成功 |
-| Phosh apps/Stevia 0.58/UIM | 1625 包、105 desktop（v2 count）；gsettings 两次 boot 保持；中文候选为旧 live 用户确认，v2/v3 未重打 |
-| 音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹 | 旧 live 有证据；v3 注入 voicecal/TA，TA loader active；未在 v3 全复测 |
-| GitHub Actions 默认 OTA | 代码默认=1 已留，当前离线未执行；from-zero 待复测 |
+| 启动/greetd/Phosh | v1 用户确认；v2/v3/v4 active；v4 两次 boot systemd running/0 failed |
+| USB Code10/SSH/通知 | serial patch 0003；v1-v4 通过；Windows POSTMARKETOS + UsbNcm #34；USB 172.16.42.1 SSH |
+| 相机颜色 | v3 失败（uncalibrated）→ v4 camera-spa 0.8 修复；用户确认颜色正常，v4 两次 boot 加载 5 tuning |
+| 传感器六类 | v2 引入，v3/v4 两次 boot active + 六类读数（v4 值见上） |
+| Flathub | v3/v4 AppStream cache + search + timer 通过；v4 timer 有上限；实际 app install/UI 未做 |
+| 移动数据 | v1/v2 自动重连；v4 第二 boot wait mobile stable（旧 v1 ping/HTTP 200） |
+| WiFi | v4 第二 boot 自动 192.168.7.100；profile 本地恢复、不入镜像；WPA3/休眠未测 |
+| 根分区 | v4 刷后 resize2fs 到 80GiB |
+| qbootctl | v4 两 boot 已成功/Marked boot successful |
+| Phosh 组件/Stevia/UIM | 1625 包、105 desktop（v2）；gsettings 两 boot 保持；中文候选旧 live 用户确认，v3/v4 未重打 |
+| 音频/通话/SMS/休眠/GNSS/蓝牙/指纹登记 | 旧 live 有证据，v4 注入 TA/voicecal 且 loader active；未在 v4 全复测 |
+| GitHub Actions 默认 OTA | 默认=1 代码已留，当前离线未实跑；from-zero 待复测 |
 
-## 5. 尚未做 / 下一步
+## 5. 仍未做 / 下一步
 
-1. **完整 from-zero（用户指定下一步）**：从空 base rootfs → build-userland → kernel/
-   initramfs → overlay → 默认 OTA → images/artifacts 的本地/CI 流程尚未实际跑。
-   必须保持公开路径默认 `ENABLE_OTA_FETCH=1`，不能依赖本地备份/secret。
-2. 实际 Flathub 安装/启动 app + GNOME Software UI 目视；`remote-info` 本次输出未取出。
-3. 旧 live 的音频/相机/通话/SMS/休眠/GNSS/蓝牙等未在 v3 复测；传感器动态行为未测。
-4. 本地专有 sensor/DSP/persist/TA/voicecal 与 WiFi profile 不入库；AppStream cache
-   在 v3 rootfs `/var/lib/flatpak`（非 Git）。
-5. 8GiB raw/zstd/sparse，刷后需 resize；boot/dtbo 未变；rootfs apt initrd 未作为 boot。
+1. **完整 from-zero GitHub Actions**：v4 仍从 prepared P1 probe rootfs 重建；
+   空 base → build-userland → kernel/initramfs → overlay → 默认 OTA → 8GiB image
+   的单命令/CI 未跑。公开路径必须默认 `ENABLE_OTA_FETCH=1`，不能用本地备份替代。
+2. 实际 Flathub `install`/`run` 和 GNOME Software UI 目视未做。
+3. 相机色彩已用户确认；其它模式/夜景动态范围未测。旧 live 音频/通话/SMS/休眠/
+   GNSS/蓝牙等未在 v4 全复测；传感器动态行为未测。
+4. 专有本地 sensor/DSP/persist/TA/voicecal 与 WiFi profile 不入库；AppStream cache
+   在 v4 rootfs `/var/lib/flatpak`（非 Git）。
+5. 8GiB raw 仍要 resize；boot/dtbo 未重编；rootfs apt initrd 不是 embedded boot initrd。
 
-## 6. 锁/提交
+## 6. 锁/候选
 
-- v3 commit 见 git log；`config/p2-candidate.lock.json` 的 rootfs/clean_candidate_rebuild/
-  current_device_state 已切到 v3；`flathub_bootstrap` 记录 Nura 旧法与本轮 14s 成功；
-  v2/v1/初始候选 hashes 分别在 previous_clean_candidate_v2/v1/previous_initial_candidate。
-- 仍不能声称一键 from-zero 可复现/GitHub Actions 已跑绿：起点还是 prepared P1 probe
-  rootfs，Stevia 0.58 临时 stonking，专有数据本地注入，实际 CI 未执行。
+- 当前 v4 hashes 见上及 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)；lock 里
+  `previous_clean_candidate_v3/v2/v1` 保存前代。v4 新增
+  `clean_candidate_rebuild.camera_spa`，记录根因/编译/用户确认/两次 boot。
+- **仍然不能声称一键 from-zero 可复现或 GitHub Actions 已跑绿**：起点还是 prepared
+  P1 probe rootfs、Stevia 0.58 临时 stonking、专有数据本地注入，实际 CI 未执行。
