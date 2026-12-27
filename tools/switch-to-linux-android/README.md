@@ -1,8 +1,8 @@
 # Switch to Phosh — Android ColorOS b 槽 → Ubuntu Phosh a 槽
 
 这是从旧 `oneplus8pro-trixie/dualboot-switch/switch-to-linux-android` 适配到当前
-OnePlus 8 Pro **v4 Ubuntu Phosh** 的单向 Android 应用。旧应用/流程此前已由用户真机
-验证有效；2026-12-26 重新适配、构建并用当前 v4 真机走过完整往返测试。
+OnePlus 8 Pro **v5 from-zero Ubuntu Phosh** 的单向 Android 应用。旧应用/流程此前已由用户真机
+验证有效；2026-12-26 首次适配 v4，2026-12-27 为 v5 的新 boot hash 更新到 2.1 并再次真机往返通过。
 
 > **范围只有 Android → Phosh。** 它不调用 `qbootctl` / Android `bootctl`，不写
 > `/dev` 块设备。唯一的状态改动是 Magisk root 下执行 ColorOS 厂商自身
@@ -14,27 +14,27 @@ OnePlus 8 Pro **v4 Ubuntu Phosh** 的单向 Android 应用。旧应用/流程此
 
 - 源码：`tools/switch-to-linux-android/`
 - APK（构建产物在忽略目录）：
-  `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.0-debug.apk`
-- SHA-256：`3a3eb8b144b2b9a878689ca8f26519767202290c5f6c2180f86ebd5ab5081566`
+  `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.1-debug.apk`
+- SHA-256：`7f68a59019147e4cd7185d128154df2f48b2ceaa20366342a8ec4a95de6640b2`
   （20,978 B，debug 签名）
 - package：`org.oneplus8pro.switchtolinux`；label **Switch to Phosh**；
-  versionCode **2** / versionName **2.0**；minSdk 26，targetSdk 35
+  versionCode **3** / versionName **2.1**；minSdk 26，targetSdk 35
 - 截图：[docs/P2-SWITCH-TOOL-ANDROID.png](../../docs/P2-SWITCH-TOOL-ANDROID.png)
 
-## 当前 v4 适配改了什么
+## 当前 v5 适配改了什么
 
 旧源码的 preflight 绑定旧 trixie/Plasma 的 `boot_a` 前 22,831,104 字节哈希
-`e7f03b8d…`，不能用于现在的 Ubuntu Phosh。当前 v4 的只读实测值：
+`e7f03b8d…`，不能用于现在的 Ubuntu Phosh。当前 v5 from-zero 的只读实测值：
 
-| 项 | 当前 v4 值 |
+| 项 | 当前 v5 值 |
 |---|---|
-| `boot_a` 前 22,831,104 字节 SHA-256 | `6669623c0ec5bf77525899084206175ac4f143bd63a3a09048c9c4e410aca3d8` |
+| `boot_a` 前 22,831,104 字节 SHA-256 | `acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80` |
 | `dtbo_a` 整分区 SHA-256 | `e227e0c866d764bdc605ff4cd4f353b48b20b390d7d50531745e1d7bdbdf4d17` |
 | 型号 / build | `IN2020` / `IN2020_13.1.0.190(CN01)` |
 | Virtual A/B | `true` |
 | 当前 Android 槽 | `ro.boot.slot_suffix=_b` 且 `/proc/cmdline` 一致 |
 
-同时把标签/文案改为 Ubuntu Phosh，版本升到 2.0。**以后只要刷了不同的 `boot_a` 或
+同时把标签/文案改为 Ubuntu Phosh，v4 更新到 2.0，v5 from-zero 更新到 2.1。**以后只要刷了不同的 `boot_a` 或
 `dtbo_a` 镜像，必须重新计算这两个值并更新
 `app/src/main/assets/switch-to-linux.sh`，再重建/安装 APK；否则 preflight 会拒绝。**
 
@@ -68,7 +68,7 @@ sync; sleep 1; reboot
 已用同一 debug keystore 覆盖安装旧包（`adb install -r`，Success），启动后界面：
 
 ```text
-Switch to Phosh v2.0
+Switch to Phosh v2.1
 当前运行  Android · ColorOS 13.1.0.190(CN01) · Magisk root  SLOT B
 下一次启动  Linux · Ubuntu Phosh                         SLOT A
 [OK] Magisk root uid=0
@@ -90,11 +90,11 @@ PREFLIGHT_OK
 
 - ADB 在数秒内断开；
 - 约 8 秒后 USB NCM `172.16.42.1` 重新可达；
-- 进入的是 v4 Phosh：`systemctl is-system-running=running`、0 failed；current slot `_a`；
+- 进入的是当前 from-zero v5 Phosh：`systemctl is-system-running=running`、0 failed；current slot `_a`；
   qbootctl 日志 `SLOT _a: Marked boot successful`；
-- v4 修复仍正常：`libspa-libcamera.so` sha `950c5c8e…` 链接 libcamera 0.8，五个
+- v5 修复仍正常：`libspa-libcamera.so` sha `950c5c8e…` 链接 libcamera 0.8，五个
   tuning file 被使用，`flatpak search` 仍可用，sensor active；
-- 因此 **Android b → Ubuntu Phosh a 的 app 按钮方案在当前 v4 上验证成功**。
+- 因此 **Android b → Ubuntu Phosh a 的 app 按钮方案在当前 v5（以及之前的 v4）上验证成功**。
 
 ## 安装 / 重建设备前提
 
@@ -103,7 +103,7 @@ Magisk 已安装并授权了 USB ADB（首次装 App 后要在 Magisk 里给
 `Switch to Phosh` 超级用户授权；否则 UI 显示 `Root: 不可用或未授权`）。
 
 ```powershell
-adb install -r D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.0-debug.apk
+adb install -r D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.1-debug.apk
 adb shell am start -n org.oneplus8pro.switchtolinux/.MainActivity
 ```
 
@@ -112,7 +112,7 @@ adb shell am start -n org.oneplus8pro.switchtolinux/.MainActivity
 ```sh
 bash tools/switch-to-linux-android/tests/test_switch_helper.sh
 bash tools/switch-to-linux-android/build-apk.sh
-# 输出 out/switch-to-linux-android/SwitchToPhosh-2.0-debug.apk
+# 输出 out/switch-to-linux-android/SwitchToPhosh-2.1-debug.apk
 ```
 
 测试的切换/重启只在临时目录用 fake 命令，不碰真机。构建脚本手动 aapt2/javac/d8，

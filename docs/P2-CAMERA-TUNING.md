@@ -78,3 +78,10 @@ warning；Nura docs 说明没有 manual colour temperature curve、AWB 自动 on
   大小同为 231,808 B；不声称逐字节相同。v4 已在 clean candidate 中持久化。
 - apt upgrade 可能重装 Ubuntu `libspa-0.2-libcamera`，以后要重新跑
   `build/build-userland.sh camera-spa`。v4 只验证颜色矫正，夜景动态范围等未测。
+
+## v5 from-zero 再次确认
+
+2026-12-27 的 v5 from-zero 从干净 P1 rootfs 全量重编后，camera-spa 仍是 231,808 B、
+sha `950c5c8e…`，`libcamera.so.0.8` 链接正常；两次冷启动日志均加载五个 tuning
+YAML。用户确认颜色正常的记录仍是 v4 的同 sha 插件；v5 未另行拍照复验。详见
+[P2-FROM-ZERO.md](P2-FROM-ZERO.md)。

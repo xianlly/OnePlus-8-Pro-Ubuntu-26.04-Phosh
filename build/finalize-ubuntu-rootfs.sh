@@ -24,6 +24,18 @@ done
 if [ -n "${MOBIAN_PASSWORD:-}" ]; then printf '%s:%s\n' "$USER_NAME" "$MOBIAN_PASSWORD" | chpasswd; fi
 if [ -n "${ROOT_PASSWORD:-}" ]; then printf 'root:%s\n' "$ROOT_PASSWORD" | chpasswd; fi
 
+# The Nura hexagonrpcd package creates this system account in its Alpine
+# pre-install hook. Our source build installs the binaries/services without
+# APK's hook, so create it here (critical for sensor tmpfiles + services).
+if ! getent group fastrpc >/dev/null; then
+  groupadd --system fastrpc
+fi
+if ! id fastrpc >/dev/null 2>&1; then
+  useradd --system --gid fastrpc --no-create-home \
+    --home-dir /var/lib/fastrpc --shell /usr/sbin/nologin \
+    --comment 'FastRPC' fastrpc
+fi
+
 echo "$HOSTNAME_VALUE" > /etc/hostname
 cat > /etc/hosts <<EOF
 127.0.0.1 localhost

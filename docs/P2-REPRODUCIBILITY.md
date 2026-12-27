@@ -1,27 +1,28 @@
 # P2 构建可重复性：已入库的 rootfs overlay、finalize 与用户态构建脚本
 
 日期：2026-12-26。本轮把之前只在 `.work` 中运行过的设备集成步骤合并成仓库内脚本。
-**这不是完整干净 rootfs 的自动构建**，但消除了设备 overlay 只能靠手工复制的缺口。
+后续已补上 from-zero 驱动（2026-12-27）。
 
-> **2026-12-26 21:45 更新（v4）**：v3 在 v2 本地 sensor 基础上用 2026-12-25 Nura
-> 成功的 localhost Range 代理引导 Flathub AppStream 缓存（`build/flathub_local_proxy.py`
-> 跟踪；只绑手机 127.0.0.1:8899；USTC 命中透传、302 官方大对象 16x512KB Range）；
-> **v4** 再补上相机修复：在 rootfs 中重编 PipeWire 1.6.12 `camera-spa`（只替换
-> `libspa-libcamera.so`），使其链接 libcamera 0.8，五个 tuning YAML 被实际加载
-> （231,808 B，sha `950c5c8e…`；用户确认颜色正常，两次冷启动日志一致）；同时给
-> `oneplus-flathub-appstream.service` 加 60s timeout 上限。v4 raw `93235dd7…`、
-> sparse `a97bfb36…`；已刷机并两次冷启动验证。`build/inject-local-sensor-data.sh`
-> 在 v2 引入并保留；v1 已新增
-> `build/install-phosh-runtime-packages.sh`、`build/configure-mobian-input-sources.sh`、
-> `build/inject-local-proprietary-data.sh`、`build/assemble-p2-rootfs-image.sh`，并修了
-> `build/p1-rootfs.sh`（跳过自定义非 apt 包 unudhcpd）和 `build/build-userland.sh`
-> （usb-signaller 先 `cargo fetch --locked` 再 `--frozen` 编译）。
-> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=1（公开/GitHub 保留 Nura
-> 默认 OTA 服务 enable）；本地构建传 `ENABLE_OTA_FETCH=0` 后注入用户自己的备份。
-> 最新结果/限制见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)。**仍然不是从空
-> base tarball 到 image 的单命令 CI job**：起点是 P1 已编好的 prepared probe rootfs；
-> GitHub Actions from-zero 尚未实际执行。Flathub AppStream 已通过本地代理引导，
-> v4 两次 boot timer GPG 成功（17s/11s）且加了超时上限；实际 app install/UI 未测。
+> **2026-12-27 09:35 更新（v5 from-zero 已完成）**：新增
+> `build/p2-from-zero-build.sh`（总驱动）、`build/p2-rootfs-build.sh`（rootfs 阶段）、
+> `build/install-kernel-into-rootfs.sh`（modules + initramfs-tools）、
+> `build/build-boot-img.sh`、`build/build-dtbo.sh`。本机从**新的 mmdebstrap P1 tar**
+> （sha `b4bdae8c…`，2514.9s）+ 新编译内核（614 `.ko.zst`、401 DTB）+ 全量 userland
+> 构建出 v5；修复了 pipefail grep-q SIGPIPE、qsee installed path、NM multiarch wwan
+> path、fastrpc 账户等 clean-rootfs 缺口。v5 sparse `82d6140f…`、boot.img
+> `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
+> [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
+> `.github/workflows/build-full-candidate.yml` 但 GitHub 无 remote、**未远程运行**；
+> 本地使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；
+> public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
+
+> **v4 历史记录（2026-12-26，已被 v5 取代）**：v3 用本地 sensor + Nura localhost
+> Range 代理引导 Flathub cache；v4 重编 `camera-spa` 链接 libcamera 0.8（231,808
+> B，sha `950c5c8e…`），五个 tuning 实际加载，v4 raw `93235dd7…` / sparse
+> `a97bfb36…`、两次冷启动通过。v1/v2 导入的脚本
+> （`inject-local-sensor-data.sh`、`install-phosh-runtime-packages.sh`、
+> `configure-mobian-input-sources.sh`、`inject-local-proprietary-data.sh`、
+> `assemble-p2-rootfs-image.sh` 等）继续保留在 v5 流水线中。
 
 ## 已入库
 
@@ -136,25 +137,17 @@ libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
 （本轮 fetch 一度被 `gitlab.postmarketos.org` 重定向连接超时打断，随后从本地
 已验证 tar 恢复并改用直连 nura 镜像。）
 
-## 仍未脚本化的部分（诚实边界）
+## 仍未完成（诚实边界）
 
-以下条目写于更早一轮；clean candidate 更新后仍有部分成立，最新状态以
-[P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md) 与 lock 的 `clean_candidate_rebuild`
-为准。已经完成的：runtime packages/UIM 升级、gsettings、本地 TA/voicecal 注入、
-rootfs cleanup → 8GiB ext4 raw/zstd/sparse 的脚本化。
-
-- 组件没有生成 .deb，只是 meson install 到 rootfs。
-- 还没有一个 clean-rootfs job 把 base rootfs → kernel/modules/initramfs →
-  finalize → overlay → 8 GiB ext4 全流程自动串起来。
-- 内核/模块/initramfs 入 rootfs、ext4 打包、dtbo、rootfs image 压缩的流水线尚未
-  成为单个可复跑 CI job；目前本地 `.work` 脚本只是验证记录。
-- GitHub Actions 仍只会构建 base rootfs 和 kernel：没有调用新 overlay 的
-  full-image workflow，也没有远程仓库运行。
-- 所有服务/硬件均未真机验证。当前候选从 probe rootfs 产生（含编译工具）。
-
-## 下一步
-
-把这些脚本接到一个干净 Ubuntu 基线的 `p2-rootfs-build.sh`：apt 依赖 → 组件构建
-→ kernel/module 入 rootfs → `finalize-ubuntu-rootfs.sh` → `apply-nura-device-overlay.sh`
-→ initramfs → 8 GiB ext4（UUID 89d1…）→ boot.img；再由 GitHub Actions 在
-ubuntu-24.04-arm 上跑。
+- 组件仍只 meson install 到 rootfs，没有生成 .deb。
+- v5 from-zero 本地已跑通上述流水线，但新增 GitHub Actions
+  `build-full-candidate.yml` **尚未在远程运行**（无 git remote）；目前只有本地
+  WSL qemu 验证。
+- workflow 没有提供 `NURA_FIRMWARE_DIR` 的下载/提取；公开 OTA 路径
+  `ENABLE_OTA_FETCH=1` 未本地/CI 验证。本地 from-zero 使用了不入 Git 的 Nura
+  firmware 483 文件/273MB、owner voice/sensor 备份、Flatpak state seed、WiFi。
+- rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
+  含 build deps 的 8GiB 镜像。
+- v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记
+  没有全部在 v5 重测；实际 Flathub app install/GNOME Software UI 未测。
+- v5 boot.img 前缀 `acb245…` 与 v4 不同；Switch to Phosh 2.1 已更新，dtbo 未刷。

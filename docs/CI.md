@@ -37,11 +37,25 @@
 - 超时 240 分钟；linux runner 建议 arm64（native）。本地 x86 的 clang 19 交叉
   构建已验证，但 CI runner 的 clang 版本可能不同，`olddefconfig` 会适配并在日志中记录。
 
+### 4. `.github/workflows/build-full-candidate.yml`（workflow_dispatch）— from-zero 候选（未远程运行）
+
+- **2026-12-27 新增**；单 job 在 arm64 runner：安装 mmdebstrap/内核工具/dtc/
+  mkbootimg 等，下载锁定的 kernel/pmaports tarball，调用
+  `build/p2-from-zero-build.sh`，上传 rootfs zst/sparse + boot.img + dtbo.img +
+  SHA256SUMS/BUILD-INFO。
+- 脚本本地已从**新的 mmdebstrap P1 rootfs + 重编内核 + 全部 userland** 构建 v5，
+  并刷机两次冷启动 + Switch to Phosh 2.1 往返通过（详见 `P2-FROM-ZERO.md`）。
+- **workflow 本身尚未在 GitHub 运行**（仓库没有 remote）；本地验证用的是 WSL
+  x86_64+qemu，不是 arm64 runner。且本地 from-zero 用了 `NURA_FIRMWARE_DIR`
+  (Nura 483 文件 firmware)、本地 voice/sensor 备份、Flatpak state seed 和 WiFi
+  profile（`ENABLE_OTA_FETCH=0`）；workflow 未接 Nura firmware 获取步骤，public
+  `ENABLE_OTA_FETCH=1` 路径未验证。
+
 ## 目前未实现
 
-- 用户态 10 个 Nura fork 的自动化构建/打包 workflow（目前只有手工探针记录与源码）；
-  需要整理为 `packaging/` 并加进 CI。
-- initramfs、boot.img、dtbo.img 的 CI 产物打包/release 自动化。
+- 用户态组件仍 `meson install` 进 rootfs，没有自建 `.deb` 打包；from-zero workflow
+  已调用 `build-userland.sh`，但尚未远程跑。
+- from-zero 本地已生成 initramfs/boot.img/dtbo.img 并上传定义；未实际 GitHub run。
 - 发布 job：当前 workflow 只上传 Actions artifacts，不创建 GitHub Release。
 - 无 secret 使用：没有 WiFi/APN/SSH/账号凭据；这些不能进入仓库。
 
@@ -55,12 +69,10 @@
 - 本机离线路径才用 `ENABLE_OTA_FETCH=0` 加
   `build/inject-local-proprietary-data.sh` / `build/inject-local-sensor-data.sh`，
   数据来自用户自己的备份，不入仓库。
-- 目前 `.github/workflows/` 仍只有 base rootfs、kernel 和静态检查；还没有把
-  build-userland → overlay → finalize → OTA → 8GiB image 串成真正可跑的
-  full-candidate/from-zero workflow。v4 仍是 prepared P1 probe rootfs 上重建；
-  传感器（v2）、Flathub AppStream（v3，本地代理引导）和相机 camera-spa 0.8
-  （v4，用户确认颜色正常）已完成，按用户要求**下一步才**复测 from-zero。
-  flathub 的 localhost Range 代理是一次性本地引导，不应成为公开 build 的依赖。
+- 本地 from-zero v5 已完成：新 P1 tar → build-userland → overlay → initramfs →
+  8GiB image，见 `P2-FROM-ZERO.md`。`.github/workflows/build-full-candidate.yml`
+  已添加但**未在 GitHub 上实际运行**；public OTA 路径与 firmware 获取尚未验证。
+  flathub localhost Range 代理只是一次性本地引导，不是公开 build 依赖。
 
 ## 运行前检查清单（首次远程）
 

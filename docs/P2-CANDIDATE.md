@@ -6,7 +6,11 @@
 蓝牙 bootmac、SDX55 MHI retry、指纹 TA、传感器与语音校准见
 [P2-HARDWARE-VALIDATION.md](P2-HARDWARE-VALIDATION.md)。
 
-> **最新（2026-12-26 21:45，v4）**：v4 在 v3（本地 sensors + Flathub AppStream）
+> **当前最新（2026-12-27，v5 from-zero）**：已从新的 mmdebstrap P1 rootfs + 重新
+> 编译的内核 + 全量 userland 构建出 v5，并刷机、两次冷启动 + Switch to Phosh 2.1
+> 往返通过。详见 [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。
+>
+> **v4 历史（2026-12-26 21:45）**：v4 在 v3（本地 sensors + Flathub AppStream）
 > 基础上修复相机色彩：重编 `libspa-libcamera.so` 链接 libcamera 0.8（231,808 B，
 > sha `950c5c8e…`），五个 Nura tuning YAML 在两次 boot 日志中实际加载，用户在
 > live 热替换后确认颜色正常。v4 raw `93235dd7…`、sparse

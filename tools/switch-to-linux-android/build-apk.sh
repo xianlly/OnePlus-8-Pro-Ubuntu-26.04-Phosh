@@ -23,7 +23,7 @@ mkdir -p "$BUILD/res" "$BUILD/classes" "$BUILD/dex" "$OUT"
     -I "$PLATFORM" --manifest "$SRC/AndroidManifest.xml" -A "$SRC/assets" \
     "$BUILD/res.zip" --java "$BUILD/gen" \
     --min-sdk-version 26 --target-sdk-version 35 \
-    --version-code 2 --version-name 2.0 -o "$BUILD/base.apk"
+    --version-code 3 --version-name 2.1 -o "$BUILD/base.apk"
 find "$SRC/java" "$BUILD/gen" -name '*.java' > "$BUILD/sources.list"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options \
     -classpath "$PLATFORM" -d "$BUILD/classes" @"$BUILD/sources.list"
@@ -37,7 +37,7 @@ if [ ! -f "$KEYSTORE" ]; then
         -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
         -validity 10000 -dname 'CN=DualBoot Switch Debug,O=OnePlus8Pro' >/dev/null 2>&1
 fi
-APK="$OUT/SwitchToPhosh-2.0-debug.apk"
+APK="$OUT/SwitchToPhosh-2.1-debug.apk"
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias androiddebugkey \
     --ks-pass pass:android --key-pass pass:android --out "$APK" "$BUILD/aligned.apk"
 "$BT/apksigner" verify --verbose --print-certs "$APK" > "$OUT/apksigner-verify.txt"

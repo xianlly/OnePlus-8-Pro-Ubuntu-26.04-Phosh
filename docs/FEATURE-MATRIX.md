@@ -3,22 +3,21 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态（2026-12-26 21:45 更新，v4）**：本表是目标与验收判据。“当前”列记录的是
-**先前 live rootfs 上的实机验证结果**，并已把 clean rebuilt candidate 的复测结果
-写在相关行。**v4**（sparse `a97bfb36…`）修复了相机实际未用色彩调校的问题：
-重编 `libspa-libcamera.so` 链接 libcamera 0.8，两次启动日志加载五个 tuning YAML
-（imx586/imx471/s5k3m5/imx689/gc5035），用户确认颜色正常；同时保留本地 sensor
-六类 ssccli 值和 Flathub AppStream cache/search。两次冷启动的 appstream timer 成功
-（17s / 11s，GPG summary+commit）；v4 将 timer 刷新加上限，避免 300s 超时 degraded。
-USB Code10、通知、移动数据重连、qbootctl、80GiB grow、WiFi 第二次 boot 自动连接
-均通过。实际 Flathub 安装/启动与 GNOME Software UI 未测。
-**Android 系统切换工具**：适配并重建了 Switch to Phosh 2.0 APK（`org.oneplus8pro.switchtolinux`，
-ColorOS b → v4 Phosh a）；Magisk root 授权后 PREFLIGHT_OK，真机点按钮切换成功回到 slot a，
+**状态（2026-12-27 09:35 更新，v5 from-zero）**：本表是目标与验收判据。“当前”列记录的是
+实机验证结果，并已把 clean from-zero candidate 的复测结果写在相关行。
+**v5**（sparse `82d6140f…`，boot.img `547fc213…`）由全新 mmdebstrap P1 + 新编译
+内核 7.2.0 #114 + 全量重编 userland 构建并刷机。两次冷启动：`libcamera v0.8.0` +
+五个 tuning YAML、六类 ssccli、Flathub search+timer、USB Code10/SSH、mobile stable、
+qbootctl、80GiB grow、WiFi 第二次 boot 自动连接均通过；systemd running/0 failed。
+实际 Flathub 安装/启动与 GNOME Software UI 未测。
+**Android 系统切换工具**：重建了 Switch to Phosh **2.1** APK（`org.oneplus8pro.switchtolinux`，
+ColorOS b → v5 Phosh a）；Magisk root 授权后 PREFLIGHT_OK，真机点按钮切换成功回到 slot a，
 相机/sensor/Flathub 均仍正常。该工具只做 Android→Phosh 单向；Linux→Android 仍走外部
 fastboot `set_active b`，未启用有 GPT/XBL 风险的 `qbootctl -s`。详见
 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md)。
-未在新候选复测的旧 live 项目（完整音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等）
-不要当作当前镜像已复测。总览见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)、
+未在 v5 复测的旧 live 项目（完整音频/相机/通话/SMS/休眠/GNSS/蓝牙/指纹登记等）
+不要当作当前镜像已复测。总览见 [P2-FROM-ZERO.md](P2-FROM-ZERO.md)、
+[P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)（v4 历史）、
 [P2-STATUS-SUMMARY.md](P2-STATUS-SUMMARY.md)。
 
 Nura README 的总体状态是：除明确列出的限制外，显示、触摸、GPU、声音、Wi-Fi、

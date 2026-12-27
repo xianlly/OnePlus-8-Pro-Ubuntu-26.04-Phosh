@@ -1190,3 +1190,70 @@
 - 新增 `docs/P2-SWITCH-TOOL.md` 与 tracked 截图；README/status-summary/lock 记录。
   Linux→Android 仍 external fastboot set_active b；没有启用机内 qbootctl -s，无完整
   双向手机端工具。首次 APK 需 Magisk 授权；以后 boot_a/dtbo_a 变化必须更新 preflight hash。
+
+## 2026-12-26 22:02–2026-12-27 09:35 — 真正 from-zero：新 P1 + 新内核 + 全 userland → v5
+
+- 用户要求“更新表单，更新仓库，我们继续下一步”。先把 FEATURE-MATRIX 补到 v4
+  相机/切换并提交 d5e6eeb；随后开始 from-zero。
+- 新跟踪脚本：`build/p2-from-zero-build.sh`（总驱动：缺 P1 时跑 p1-rootfs，缺
+  kernel 时跑 build-kernel，解包 P1→p2-rootfs-build→build-boot-img→build-dtbo→
+  assemble）、`build/p2-rootfs-build.sh`（finalize→runtime-tools→runtime-packages→
+  build-userland→overlay→local data→kernel/initramfs，带 step markers）、
+  `build/install-kernel-into-rootfs.sh`、`build/build-boot-img.sh`、`build/build-dtbo.sh`；
+  新增 `.github/workflows/build-full-candidate.yml`（未远程跑）。
+- 新 P1：`wsl ... OUTDIR=/home/.../from-zero/p1 MODE=root TMPDIR=... p1-rootfs.sh
+  ubuntu-resolute phosh`。第一次 22:05 失败：默认 /tmp 是 3.4G tmpfs，80 包新清单
+  安装时 No space left；设 TMPDIR=ext4（from-zero/tmp）后重跑，2514.9107s 成功，
+  tar 3,116,572,160 B sha b4bdae8c3fb62fa4a56b169725da2cbff8e4eb6888ed4dfa545d6f38c236db1c。
+  from-zero 驱动现在默认 export TMPDIR=WORK_DIR/tmp。
+- 新内核：build-kernel.sh 从 raw tar 重做 100 pmaports + 232 kernel patches，
+  olddefconfig，-j4 编译，614 .ko.zst/401 dtb；kernelrelease 7.2.0，新 vmlinuz
+  15,254,549 B sha 83e74e95…（旧 v4 7a0f…），config e96d210c…。uname 新：7.2.0 #114
+  Sat Dec 26 22:47:22 CS 2026。
+- userland 全量重编（从 .work/src 已验证 source cache）：libssc→iio→libqmi→
+  ModemManager→libcamera→camera-spa→hexagonrpc→libfprint→81voltd→qsee→
+  usb-signaller→NetworkManager。发现并修：
+  1) pipefail 下 `strings|grep -q` 等导致 SIGPIPE exit141（编译已成功）→重定向文件后 grep，grep|head→sed；
+  2) qsee 实际安装 /usr/sbin，检查原写 /usr/bin → 修；
+  3) NetworkManager wwan 插件在 /usr/lib/aarch64-linux-gnu/NetworkManager/1.58.0/ → 修；
+  4) Nura hexagonrpcd.pre-install 才创建 fastrpc 用户/组；source build 没有 → finalize-ubuntu-rootfs.sh 加强制创建，sensor tmpfiles 成功（604 seeded）；
+  5) 本地 source cache 缺 pipewire-1.6.12（已补）、一次 git fetch 因 drvfs safe.directory 失败清空 libssc，从锁定 commit 0cf77b93 恢复 172 files；
+  6) D:/from-zero 输出 `img2simg` 在 drvfs 卡 5min 0 字节 → 输出改 WSL 原生 ext4，再复制；D 旧 v4 copies 删除释放空间。
+  `usb-signaller` 4,307,736 B sha 2b30…，camera-spa 231,808 B sha 950c…，与 v4 验证一致。
+- 本地 from-zero 专有输入（不入 Git）：从 validated Nura rootfs raw debugfs 提取
+  /usr/lib/firmware 483 files/273MB（a650_zap/gmu/sqe/adsp/slpi）；本地 voicecal/TA/
+  sensor 注入（13 voice, gfp9608 7,033,563 B sha5467…，604 registry/100 JSON/9 sdsp/
+  fac_cal）；从 v4 本地 rootfs seed 110MB /var/lib/flatpak。/tmp 的 Nura p2 ext4 已
+  提取；本地 Nura fw dir=/home/.../from-zero/nura-firmware/firmware。ENABLE_OTA_FETCH=0。
+- 新产物（WSL native from-zero/images；zst/sparse/boot/dtbo 拷到 D out/from-zero）：
+  raw 8GiB sha f143bb90…；zst 1,554,438,068 B sha b623ba4a…；sparse 4,354,343,808 B
+  sha 82d6140f…；boot.img 41,115,648 B sha 547fc213…（header v2，kernel 15,254,549，
+  ramdisk 25,701,536 sha d8247195…，dtb 148,942，cmdline slot _a/root UUID；前缀
+  acb245aabd…）；dtbo 272 B 78af…（生成，未刷）；e2fsck clean 110276 files /
+  1114930 blocks。
+- 刷机 2026-12-27 01:14Z：fastboot flash debian 17/17 OK 73.150s；flash boot_a
+  boot.img OK（总 194s）；不碰 boot_b/dtbo/super/GPT/persist。重启 -> USB NCM
+  ping 8s 回；systemd 到 running/mobile stable；WiFi 恢复（192.168.7.190），
+  resize 到 20971520 blocks。第一次 boot：uname 7.2.0 #114 2026-12-26 22:47:22；
+  boot_a 前缀 acb245…；camera v0.8 五 tuning；six sensor active；Flathub search
+  可用；timer 在 WiFi 恢复前 no such ref（不 failed），恢复后手动 timer GPG 成功
+  7s/11.7MB；qbootctl _a。
+- 第二次 cold boot（01:24:13Z）：USB 19s 回；running/0 failed；WiFi 自动；timer
+  自动成功；camera 五 tuning；六 sensors accel 0.739/-1.532/9.691、light91.8、
+  FAR、gyro -0.933/0.421/0.773、mag262.94/64.65/28.42、compass285.04；Flathub
+  search51.1；qbootctl _a。
+- Switch to Phosh 更新：新 boot 前缀 acb245…（旧 6669623c… 失效），重建 2.1
+  （versionCode3，APK 20978 B sha 7f68a590…，同 debug key/package），helper tests
+  pass。fastboot set_active b -> Android b，用户再次允许 USB debugging 后安装 2.1，
+  PREFLIGHT_OK（新 boot hash 全 OK）；点确认→ADB 消失/USB ping10s回→v5 slot a
+  running/mobile stable；uname #114，boot prefix acb245…，dtbo e227…；camera/
+  sensor/Flathub 仍正常；timer over WiFi 拉取成功。v5 留在 slot a。
+- lock 更新 v5-from-zero（previous v4 hashes）：rootfs,boot,dtbo note,clean_candidate_
+  rebuild.from_zero, validation from-zero first/second/roundtrip, android_switch_tool
+  2.1, warnings；新增 docs/P2-FROM-ZERO.md；更新 README/STATUS/CLEAN banner/REPRO/
+  CI/FEATURE-MATRIX/CAMERA-TUNING/SWITCH-TOOL/tool README/WORKLOG。
+- **仍限**：GitHub Actions full-candidate 未远程跑；本地 from-zero 依赖 local-only
+  firmware/voice/sensor/flatpak/WiFi；public ENABLE_OTA_FETCH=1 路径未验证；
+  workflow 没接 NURA_FIRMWARE_DIR 获取；rootfs 仍含 build deps（1635 packages）；
+  旧 live 音频/相机模式/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v5 全复测；
+  Flathub app install/UI 与 sensor 动态行为未测。

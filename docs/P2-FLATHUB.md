@@ -1,6 +1,7 @@
 # P2 Flathub on Phosh（SJTU 镜像，2026-12-26）
 
-> **最终状态（2026-12-26 21:45，v4）：已解决，timer 加超时上限。** 普通 `flatpak update --appstream`
+> **v4 历史成功（2026-12-26 21:45；v5 from-zero 已保留同一缓存/服务与验证）**：
+> 已解决，timer 加超时上限。普通 `flatpak update --appstream`
 > 在 WiFi 下仍会被 Flathub delta 卡住；后来复用了 **2026-12-25 Nura 上成功过的
 > localhost Range 代理**，AppStream 14 秒拉取成功，缓存嵌入 v3/v4 镜像；第二次冷启动
 > 的 appstream timer 自动成功拉取 `appstream2/aarch64`（GPG summary+commit）。

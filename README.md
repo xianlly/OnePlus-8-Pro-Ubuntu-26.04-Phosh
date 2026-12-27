@@ -5,34 +5,33 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **2026-12-26 21:45 当前状态（v4，相机色彩修复 + 传感器 + Flathub AppStream）**：
-> v4 clean candidate 已刷机并两次冷启动验证。rootfs raw `93235dd7…`、sparse
-> `a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f`；手机已在线
-> `resize2fs` 到 80GiB（79G 总 / 4.2G 用 / 75G 可用）。
-> **相机色彩已修复**：v3 实际用的是链接 libcamera0.7 的 Ubuntu `libspa-libcamera.so`，
-> 五个 Nura tuning YAML 被忽略并回退 uncalibrated。v4 在 rootfs 重编 PipeWire 1.6.12
-> camera-spa 链接 libcamera0.8（231,808 B，sha `950c5c8e…`）；v3 live 热替换后你确认
-> **颜色正常**，v4 两次冷启动均加载 libcamera v0.8.0 与 imx586/imx471/s5k3m5/imx689/gc5035
-> 五个 tuning file。
-> **传感器**：本地备份注入 vendor/odm config、9 个 dsp_a sdsp、604 registry、persist
-> fac_cal；两次 boot 后 `hexagonrpcd-sdsp`、`iio-sensor-proxy` active，六类 ssccli 有值。
-> **Flathub**：复用 2026-12-25 Nura 成功的 localhost Range 代理引导 AppStream cache；
-> v4 两次 boot 的 timer 都成功（17s / 11s，GPG summary+commit），`flatpak search`
-> 返回 Flathub 51.1，remote SJTU、无代理；v4 另将 timer 刷新限 60s 防止 300s 超时
-> degraded。实际安装 app / GNOME Software 界面未测。
-> USB POSTMARKETOS NCM + SSH、通知事件、移动数据自动重连、qbootctl、systemd running/
-> 0 failed、WiFi 自动连接（第二次 boot）均通过；详见
-> [`docs/P2-CLEAN-CANDIDATE.md`](docs/P2-CLEAN-CANDIDATE.md) 与
-> [`config/p2-candidate.lock.json`](config/p2-candidate.lock.json)。
-> `apply-nura-device-overlay.sh` 的 `ENABLE_OTA_FETCH` 默认=**1**（GitHub/公开用 Nura
-> 默认 Google OTA）；本地 v4 显式 0，用用户备份。**GitHub Actions from-zero 全链路
-> 尚未实际复测**；WiFi profile 不入镜像，本地测试是刷机后手动恢复。
-> **Android → Phosh 切换工具已可用并真机验证**：适配旧 `SwitchToLinux` 的
-> **Switch to Phosh 2.0** APK（`org.oneplus8pro.switchtolinux`）改为校验当前 v4
-> `boot_a` 哈希，实际从 Android b 一键切回 v4 Phosh 成功；它只用 ColorOS 厂商
-> `update_engine_client --oplus_switch_slot`，不用有 GPT/XBL 写入风险的 `qbootctl -s`。Linux →
-> Android 仍走 fastboot `set_active b`。见 [docs/P2-SWITCH-TOOL.md](docs/P2-SWITCH-TOOL.md)。
-> 下面的大段是此前 live 验证的历史记录（不代表当前镜像的全部复测范围）。
+> **2026-12-27 09:35 当前状态（v5，from-zero 已真机验证）**：本地真正从
+> **新 mmdebstrap Ubuntu Phosh P1 + 新编译内核 + 全量重建 userland** 产出并刷入；
+> 两次冷启动 + Switch to Phosh 2.1 往返通过。rootfs raw `f143bb90…`、sparse
+> `82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3`；rootfs 已
+> `resize2fs` 到 80GiB（79G /4.3G/75G）。boot.img `547fc213…`（41,115,648 B）已刷
+> boot_a，`boot_a` 前缀 `acb245…`；文档详见 [P2-FROM-ZERO.md](docs/P2-FROM-ZERO.md)。
+> **from-zero 构建链**：`build/p2-from-zero-build.sh` → `p2-rootfs-build.sh` →
+> `build-boot-img.sh` / `build-dtbo.sh` / `assemble-p2-rootfs-image.sh`。本轮新 P1 tar
+> `b4bdae8c…`（3.116GB，2514.9s）；新内核 614 .ko.zst/401 DTB；全部 12 个 userland
+> 组件重编（camera-spa `950c5c8e…`、usb-signaller `2b30d95f…`）。修了 pipefail
+> SIGPIPE、qsee /usr/sbin、NM multiarch wwan 路径、fastrpc 账户缺失、TMPDIR 和 D 盘
+> img2simg 卡住等问题，详见 P2-FROM-ZERO。
+> **相机**：v5 两次 boot 均 `libcamera v0.8.0` + 五个 tuning YAML；颜色用户确认来自
+> v4 的同 sha 插件（v5 未另行重拍）。**传感器**：v5 第二 boot 六类读数正常（accel
+> 0.739/-1.532/9.691、light 91.8 lux、FAR、gyro -0.933/0.421/0.773、mag
+> 262.94/64.65/28.42 μT、compass 285.04°）。**Flathub**：search 51.1 可用；v5 第一 boot
+> 在 WiFi 恢复前 timer no-ref、恢复后手动成功 7s，第二 boot 自动 timer 成功。
+> **Switch to Phosh 2.1**：new boot hash `acb245…`，`PREFLIGHT_OK` 后按钮切回 v5 a 槽
+> 真机成功；旧 2.0 会正确拒绝。Linux→Android 仍外部 fastboot `set_active b`；无
+> qbootctl -s。见 [docs/P2-SWITCH-TOOL.md](docs/P2-SWITCH-TOOL.md)。
+> **仍未验证**：新增的 GitHub Actions
+> [`.github/workflows/build-full-candidate.yml`](.github/workflows/build-full-candidate.yml)
+> 未在 GitHub 上运行（无 remote）；本地 from-zero 用了不入库的 Nura firmware 483
+> 文件/273MB、本地 voice/sensor 备份、Flatpak 状态 seed、WiFi profile（`ENABLE_OTA_FETCH=0`）。
+> public OTA=1 路径与 GitHub runner 未复测；from-zero rootfs 仍含 build deps（1635 包），
+> 实际 Flathub app 安装/UI、旧 live 的音频/通话/休眠/GNSS/蓝牙/指纹登记等未在 v5 全复测。
+> 下面的大段是此前 live 记录（不代表当前镜像的全部复测范围）。
 
 > **历史状态（clean candidate 之前）：P2 候选已于 2026-12-26 在真机 OnePlus 8 Pro（IN2020）首次启动到
 > Phosh 图形界面。** rootfs 写在专用 `debian` 分区（80 GiB），A 槽启动；
@@ -216,7 +215,9 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/CI.md`](docs/CI.md) | GitHub Actions 使用方式、runner 要求与未完成项 |
 | [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |
 | [`docs/P2-REPRODUCIBILITY.md`](docs/P2-REPRODUCIBILITY.md) | 已脚本化的设备 overlay 与仍未脚本化的构建边界 |
-| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.0 APK、预检与真机验证（反向仍用 fastboot） |
+| [`docs/P2-FROM-ZERO.md`](docs/P2-FROM-ZERO.md) | v5 from-zero 本地构建/刷机/两次冷启动实测与剩余限制 |
+| [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
+| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5 boot hash）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检

@@ -78,7 +78,7 @@ build_iio() {
 build_libqmi() {
     meson_phase libqmi "$SRC_DIR/libqmi-master" -Dman=false -Dbash_completion=false \
         -Dintrospection=false -Dgtk_doc=false -Dfirmware_update=false -Dudev=false
-    grep -n 'QMI_WDS_PDP_TYPE_NON_IP' /usr/include/libqmi-glib/qmi-enums-wds.h | head -3
+    grep -n 'QMI_WDS_PDP_TYPE_NON_IP' /usr/include/libqmi-glib/qmi-enums-wds.h | sed -n '1,3p'
 }
 build_modemmanager() {
     meson_phase modemmanager "$SRC_DIR/modemmanager-src" -Db_lto=true \
@@ -112,7 +112,10 @@ build_camera_spa() {
         -Dexamples=disabled -Dtests=disabled -Dsession-managers=
     ninja -C "$b" -j"$JOBS" spa/plugins/libcamera/libspa-libcamera.so
     install -Dm755 "$b/spa/plugins/libcamera/libspa-libcamera.so" "$so"
-    ldd "$so" | grep -q 'libcamera\.so\.0\.8'
+    # Do not pipe into `grep -q`: with pipefail, an early grep exit can give
+    # the upstream command SIGPIPE (141) and abort an otherwise good build.
+    ldd "$so" > "$b/ldd.txt"
+    grep -q 'libcamera\.so\.0\.8' "$b/ldd.txt"
     echo "camera spa plugin linked to libcamera 0.8"
 }
 build_hexagonrpc() {
@@ -128,7 +131,8 @@ build_hexagonrpc() {
 build_libfprint() {
     meson_phase libfprint "$SRC_DIR/libfprint-src" -Ddrivers=goodixoplus -Dgtk-examples=false \
         -Ddoc=false -Dudev_hwdb=disabled -Dudev_rules=disabled -Dinstalled-tests=false
-    strings /usr/lib/aarch64-linux-gnu/libfprint-2.so.2.0.0 | grep -q goodixoplus
+    strings /usr/lib/aarch64-linux-gnu/libfprint-2.so.2.0.0 > "$b/strings.txt"
+    grep -q goodixoplus "$b/strings.txt"
     echo "goodixoplus driver present"
 }
 build_81voltd() {
@@ -140,7 +144,10 @@ build_qsee() {
     make clean >/dev/null 2>&1 || true
     make -j"$JOBS"
     make DESTDIR=/ install-bin install-systemd install-doc
-    ls -l /usr/bin/qsee-supplicant /usr/bin/qsee-app-loader
+    # qsee's Makefile installs the helper binaries under /usr/sbin (the
+    # supplied systemd units also use /usr/sbin). The old /usr/bin check was
+    # wrong and aborted an otherwise successful build under `set -e`.
+    ls -l /usr/sbin/qsee-supplicant /usr/sbin/qsee-app-loader
 }
 build_usb_signaller() {
     cd "$SRC_DIR/usb-signaller-src"
@@ -174,7 +181,10 @@ build_networkmanager() {
     install -Dm644 "$SRC_DIR/networkmanager-patches/networkmanager.conf" /etc/NetworkManager/NetworkManager.conf
     install -Dm644 "$SRC_DIR/networkmanager-patches/networkmanager.rules" /usr/share/polkit-1/rules.d/01-org.freedesktop.NetworkManager.settings.modify.system.rules
     ldconfig
-    ls -l /usr/sbin/NetworkManager /usr/lib/NetworkManager/1.58.0/libnm-device-plugin-wwan.so
+    # Ubuntu's multiarch meson installs the modem plugin under
+    # /usr/lib/aarch64-linux-gnu/NetworkManager (not /usr/lib/NetworkManager).
+    ls -l /usr/sbin/NetworkManager \
+        /usr/lib/aarch64-linux-gnu/NetworkManager/1.58.0/libnm-device-plugin-wwan.so
 }
 
 if [ "${SKIP_DEPS:-0}" != "1" ]; then install_deps; fi

@@ -1,0 +1,79 @@
+name: build-full-candidate
+
+# Explicit/manual full from-zero candidate: fresh Phosh rootfs + locked kernel
+# + userland build + overlay + initramfs + ext4/sparse/zstd + boot/dtbo.
+# This workflow has not been run remotely (the repo has no remote configured
+# yet); local from-zero evidence is tracked in docs/P2-FROM-ZERO.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-full-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-candidate:
+    runs-on: ${{ vars.ARM64_RUNNER || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 600
+    env:
+      WORK_DIR: ${{ github.workspace }}/.work/from-zero
+      OUT_DIR: ${{ github.workspace }}/out/from-zero
+      JOBS: "4"
+      ENABLE_OTA_FETCH: "1"
+      UBUNTU_MIRROR: ${{ vars.UBUNTU_MIRROR || 'http://ports.ubuntu.com/ubuntu-ports/' }}
+      KERNEL_TAR: ${{ github.workspace }}/inputs/linux-sm8250-7.2.0_git20261010.tar.gz
+      PMAPORTS_TAR: ${{ github.workspace }}/inputs/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install from-zero build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang lld llvm make flex bison bc pahole \
+            libssl-dev libelf-dev libdw-dev python3 git patch cpio kmod \
+            zstd lz4 xz-utils ca-certificates curl \
+            meson ninja-build pkg-config \
+            mmdebstrap fakeroot e2fsprogs device-tree-compiler \
+            android-sdk-libsparse-utils
+          # mkbootimg/unpack_bootimg live in a separate package on some releases
+          # and in android-sdk-build-tools on others.
+          sudo apt-get install -y --no-install-recommends mkbootimg || \
+            sudo apt-get install -y --no-install-recommends android-sdk-build-tools
+          command -v mkbootimg
+          command -v img2simg
+          command -v dtc
+
+      - name: Fetch locked kernel and pmaports archives
+        run: |
+          mkdir -p inputs
+          curl -fL --retry 3 -o "$KERNEL_TAR" \
+            https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/archive/sm8250-7.2.0_git20261010/linux-sm8250-7.2.0_git20261010.tar.gz
+          curl -fL --retry 3 -o "$PMAPORTS_TAR" \
+            https://gitlab.postmarketos.org/postmarketOS/pmaports/-/archive/435205da9604633a7691d3cb9489f3aa89262c82/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
+
+      - name: Build full candidate from clean P1 rootfs and kernel tarballs
+        run: |
+          sudo --preserve-env=WORK_DIR,OUT_DIR,JOBS,ENABLE_OTA_FETCH,UBUNTU_MIRROR,KERNEL_TAR,PMAPORTS_TAR \
+            bash build/p2-from-zero-build.sh
+
+      - name: Upload full candidate artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oneplus-phosh-full-candidate-${{ github.run_number }}
+          path: |
+            out/from-zero/ubuntu-resolute-phosh.img.zst
+            out/from-zero/ubuntu-resolute-phosh.sparse.img
+            out/from-zero/SHA256SUMS
+            out/from-zero/e2fsck.log
+            out/from-zero/boot.img
+            out/from-zero/dtbo.img
+            out/from-zero/BUILD-INFO.txt
+          if-no-files-found: error

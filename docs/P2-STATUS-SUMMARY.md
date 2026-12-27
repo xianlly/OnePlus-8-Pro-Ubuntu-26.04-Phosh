@@ -1,32 +1,51 @@
-# P2 大总结 / 当前状态（2026-12-26 21:45 CST，v4）
+# P2 大总结 / 当前状态（2026-12-27 09:35 CST，v5 from-zero）
 
-**v4** 在 v3（本地 sensors + Flathub AppStream）基础上修复了用户发现的相机色彩问题：
-v3 的 PipeWire camera 插件仍链接 Ubuntu libcamera 0.7，导致 Nura tuning 全被忽略、
-回退 uncalibrated；v4 在 rootfs 中重编 `libspa-libcamera.so` 链接 libcamera 0.8。
-v4 已刷机并两次冷启动验证。详版见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)，
-lock 见 [`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)。
+**v5 = 真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
+7.2.0 内核（614 个 `.ko.zst`、401 DTB）+ 全量 userland 重编 + overlay/firmware/
+local data/Flatpak cache + fresh Ubuntu initramfs + 8GiB ext4 + fresh boot.img。
+已刷 `debian` 和 `boot_a`，两次冷启动及 Switch to Phosh 2.1 往返通过。当前 **slot a
+v5 正在运行**。详版 [P2-FROM-ZERO.md](P2-FROM-ZERO.md)，机器可读 lock 见
+[`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)。
 
-## 0. 当前设备（v4）
+## 0. 当前设备（v5 from-zero）
 
-- sparse `a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f`
-  （4,341,011,328 B）；raw `93235dd7…`；zstd `3308e619…`；8GiB ext4，UUID `89d1f32b…`。
-- 刷入 `debian`（sda23）17/17 OK，73.281s；boot_a/dtbo 未换；未动 super/GPT/persist/
-  boot_b/dtbo。刷后在线 resize 到 20971520 4K blocks，79G/4.2G 用/75G 可用。
-- 两次 boot 后：systemd **running**、`--failed` 空；qbootctl `already marked successful`
-  + `Marked boot successful`；USB POSTMARKETOS + UsbNcm #34 OK、SSH 正常；第二次 boot
-  WiFi 自动连 Xiaomi Pad 5 `192.168.7.100/24`；mobile stable；USB notify active。
-- **相机**：`/usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so`
-  231,808 B、sha256 `950c5c8e28beddcfa9d198db531cbe65b87383d260ce2e909941f85cfb37e46d`，
-  `ldd` 指向 libcamera.so.0.8；两次 boot 日志 `libcamera v0.8.0` 并加载五个 tuning：
-  imx586/imx471/s5k3m5/imx689/gc5035。用户在线热替换后确认**相机颜色正常**；v4
-  含同一插件 sha 且两次启动日志一致。
-- **传感器**：两次启动 `hexagonrpcd-sdsp`/`iio-sensor-proxy` active；v4 第二次 boot
-  ssccli：accel `0.980/0.292/9.792 m/s²`、light `82.6 lux`、proximity `FAR`、
-  gyro `-0.944/0.336/0.777`、mag `179.53/30.85/-33.30 μT`、compass `280.04°`。
-- **Flathub**：内嵌 AppStream cache，`flatpak search org.gnome.Calculator` 返回
-  Flathub 51.1；v4 第一次 boot timer 成功 17s/11.6MB，第二次 boot 成功 11s
-  （GPG summary+commit，`Pulled appstream2/aarch64`）；remote SJTU、无代理。
-  **实际安装/启动 app 与 GNOME Software UI 未测。**
+- sparse `82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3`
+  （4,354,343,808 B）；raw `f143bb9079…`；zstd
+  `b623ba4a37003f5f0b862c4cc4bbca6ecdc3e65c8117da0ea5b2eba94d3455b0`
+  （1,554,438,068 B）；8GiB ext4，UUID `89d1f32b…`。e2fsck clean 110276 files /
+  1114930 blocks。
+- boot.img `547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7`
+  （41,115,648 B）已刷 `boot_a`；boot_a 前缀 **`acb245…`**。dtbo_a 实际仍为
+  e227…（未刷 from-zero 生成的 78af… 272B dtbo）。刷 debian sparse 17/17 OK
+  73.150s；boot_a flash OK；未动 boot_b/super/GPT/persist/dtbo。resize2fs →
+  20971520 blocks（79G/4.3G 用/75G 可用）。
+- 两次 cold boot：systemd **running**、`--failed` 空；USB POSTMARKETOS + UsbNcm #34
+  OK/SSH 正常；qbootctl `_a`；mobile stable。WiFi 首次恢复后 192.168.7.190，第二次
+  自动；2.1 往返后 192.168.7.72。`uname -a`：7.2.0 #114-postmarketos-qcom-sm8250
+  SMP PREEMPT Sat Dec 26 22:47:22 CS 2026 aarch64。
+- **相机**：camera-spa 231,808 B sha `950c5c8e…`，libcamera 0.8；v5 两次 boot 均加载
+  五个 tuning（imx586/imx471/s5k3m5/imx689/gc5035）。用户颜色确认来自 v4 的同 sha
+  插件，v5 未另行拍照确认。
+- **传感器**：v5 第二 boot 六类读数：accel `0.739/-1.532/9.691 m/s²`、light
+  `91.8 lux`、proximity FAR、gyro `-0.933/0.421/0.773`、mag
+  `262.94/64.65/28.42 μT`、compass `285.04°`。fastrpc 账户存在，604 registry seeded。
+- **Flathub**：search `org.gnome.Calculator` 返回 51.1；第一次 boot 在 WiFi 恢复前
+  timer no-ref，恢复后手动 timer 成功 7s/11.7MB；第二 boot timer 自动成功。
+  **实际 Flathub app 安装/GNOME Software UI 未测。**
+- **Switch to Phosh 2.1**：APK sha `7f68a590…`，versionCode 3；预检新 boot hash
+  `acb245…`；在 Android b 显示 PREFLIGHT_OK，点按钮后 10s USB ping 回、v5 slot a
+  running/mobile stable，camera/sensor/Flathub 仍正常。旧 2.0 会正确拒绝。
+- **仍未验证**：GitHub Actions full-candidate workflow 没远程跑；本地 from-zero 用了
+  不入 Git 的 Nura firmware 483文件/273MB、voice/sensor 备份、Flatpak state seed、
+  WiFi profile（`ENABLE_OTA_FETCH=0`）；public OTA=1 未测；rootfs 仍含 build deps
+  （1635 packages）；旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记等未在 v5 全复测。
+
+## 0.1 上一个 v4（历史，已被 v5 from-zero 取代）
+
+v4 在 v3（本地 sensors + Flathub AppStream）基础上修复相机色彩：重编
+`libspa-libcamera.so` 链接 libcamera 0.8。v4 sparse `a97bfb36…`、boot `60d58973…`，
+详见 [P2-CLEAN-CANDIDATE.md](P2-CLEAN-CANDIDATE.md)；其 hashes 保留在 lock
+`previous_clean_candidate_v4`。以下 v4 段保留作历史/对比。
 
 ## 1. 相机色彩修复（v4）
 
