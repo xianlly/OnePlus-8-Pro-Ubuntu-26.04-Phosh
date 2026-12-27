@@ -120,3 +120,21 @@ rootfs/boot 镜像、本地大 tarball。首次启动脚本从使用者自己的
 数据，或从官方 OTA 按哈希下载。有关许可证与署名，参考 Nura README 的 License
 段：每个补丁保留所作用项目的许可证；README 说明为 CC0。我们的新增文件在
 `LICENSE` 说明；不改变上游各项许可证。
+
+## 6. Waydroid 本地镜像（2026-12-27 安装，未入 Git）
+
+用户指定本地目录
+`C:\Users\xiany\Downloads\oneplus-instantnoodlep-nura-unofficial-main` 的两个 Waydroid
+release zip，按原样用于 in-vivo 安装，不进入本仓库 Git、也不属于上述 Nura source
+manifest：
+
+| 文件 | 大小（B） | 本地计算的 SHA-256 |
+|---|---:|---|
+| `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` | 912,267,974 | `5fb8179ed4455f45919c5a2bfbfdd1591619295994ad321217f03bb1dcfc53a7` |
+| `lineage-20.0-20260927-MAINLINE-waydroid_arm64-vendor.zip` | 147,678,746 | `20a49c11961a5ac7295320f578764eeab3c982b217f1bfde7473adfc22e747ae` |
+
+原目录 `SHA256SUMS` 只列 Nura install/update tar/update.sh，不覆盖这两个 zip；上表为
+主机端实测。传上手机后比对相等，`unzip -t` 均 OK；解出
+`system.img` sha256 `ba4da288...`、`vendor.img` sha256 `c5371756...`，装到手机
+`/etc/waydroid-extra/images` 后供 Waydroid init 离线使用。安装详见
+[P2-WAYDROID.md](P2-WAYDROID.md)。

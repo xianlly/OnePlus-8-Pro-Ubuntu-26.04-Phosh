@@ -96,6 +96,12 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | X01 | Android ColorOS b 槽 → Ubuntu Phosh a 槽 | `tools/switch-to-linux-android/` 的 Switch to Phosh 2.0 APK；只调用 ColorOS 厂商 `update_engine_client --oplus_switch_slot`，随后重启 | preflight 全 [OK]；点确认后回到 v4 Phosh；保留 fastboot 恢复 | **v4 真机通过**：从 Android b 启动，Magisk 授权后显示 PREFLIGHT_OK，点击切换 → 回 v4 slot a/running/mobile stable/qbootctl 成功；相机、sensor、Flathub 仍正常。APK debug 签名，当前 v4 boot_a hash 已适配 |
 | X02 | Linux → Android 与机内双向切换 | 外部 fastboot `set_active b` 已验证；`qbootctl -s` 因旧审计的 GPT/XBL/Type GUID 风险禁用 | 能安全回到 Android b 并恢复 | **外部 fastboot 路径通过**（本轮用它进 Android）；**未做**机内一键 Linux→Android，未启用 qbootctl -s，不声称双向 app。详见 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) |
 
+## F3. Waydroid Android 容器（2026-12-27 本地镜像安装）
+
+| ID | 能力 | 参考/实现 | 验收 | 当前 |
+|---|---|---|---|---|
+| W01 | Android 13 Waydroid 容器 | 用户指定本地 Nura 目录中的 `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` + `MAINLINE...vendor.zip`；官方 `waydroid 1.6.3` | 用本地镜像初始化（无 OTA 下载）；Session/Container RUNNING；Android boot completed；UI 可见；Android 内网络可用 | **通过（live v6）**：镜像 SHA-256/zip 校验 → `/etc/waydroid-extra/images`，`waydroid init -f` rc0 且 `system_ota=None vendor_ota=None`；Session/Container RUNNING、Android13、`sys.boot_completed=1`、`eth0 192.168.240.112`、ping 8.8.8.8 + curl 成功；Phosh 截图见 [P2-WAYDROID-APPS.png](P2-WAYDROID-APPS.png)。未做安装后 reboot 复验；无 GAPPS；Waydroid 相机无直通（截图 toast），且该安装在 live rootfs，D 盘 v6 镜像本身不含。 |
+
 ## G. Nura 明确的限制（不要求超过）
 
 - **指纹**：Phosh 里 `fprintd` 注册/验证可用；没有屏幕指纹解锁/设置界面（那是

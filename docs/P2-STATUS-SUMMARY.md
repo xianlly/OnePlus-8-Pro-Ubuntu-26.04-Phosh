@@ -17,6 +17,14 @@ hash `5997222b…`。C 可用 46.17→51.68GB，D 可用 6.74→50.40GB；本地
 （`.work/src`、sensor/ODM 数据、Nura firmware、Flatpak seed、手机备份）保留。
 见 [P2-STORAGE-CLEANUP.md](P2-STORAGE-CLEANUP.md)。
 
+**Waydroid（2026-12-27 12:05，live v6）**：按用户指定的本地 Nura 目录安装官方
+`waydroid 1.6.3`，使用本地 VANILLA system + MAINLINE vendor 镜像
+（`system_ota=None vendor_ota=None`，无 OTA 下载）。Session/Container RUNNING，
+Android 13、`sys.boot_completed=1`、IP `192.168.240.112`，Android 内 ping/curl 成功；
+截图确认 Phosh 中可见 Android 锁屏和应用抽屉。当前安装只在手机 live rootfs，
+**D 盘 v6 镜像不含 Waydroid**；VANILLA 无 GAPPS、Waydroid 无相机直通；安装前手机
+rootfs 已在线扩到79G（7.6G used /72G free）。详见 [P2-WAYDROID.md](P2-WAYDROID.md)。
+
 **上一版 v5 = 首次真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
 7.2.0 内核（614 个 `.ko.zst`、401 DTB）+ 全量 userland 重编 + overlay/firmware/
 local data/Flatpak cache + fresh Ubuntu initramfs + 8GiB ext4 + fresh boot.img。

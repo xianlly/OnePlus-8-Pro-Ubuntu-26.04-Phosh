@@ -28,6 +28,17 @@
 > `.work/src`、本地 sensor/ODM 数据、Nura firmware/flatpak seed 与手机备份；详见
 > [P2-STORAGE-CLEANUP.md](docs/P2-STORAGE-CLEANUP.md)。
 >
+> **2026-12-27 12:05 Waydroid 已安装（当前手机 live v6，不含在已交付的 v6 镜像里）**：
+> 按用户指定本地目录安装官方 `waydroid 1.6.3`，使用 Nura 本地
+> `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` 与
+> `...MAINLINE...vendor.zip`（SHA-256 已验证）。镜像解压到
+> `/etc/waydroid-extra/images`，`waydroid init -f` 识别预装镜像、`system_ota=None`
+> `vendor_ota=None`（无下载）。当前 Session/Container **RUNNING**，Android 13，
+> `sys.boot_completed=1`，IP `192.168.240.112`，Android 内能 ping 8.8.8.8 与 curl。
+> 截图验证锁屏/应用抽屉。注意：VANILLA 无 GAPPS；Waydroid 没有相机直通；
+> **重刷 v6 rootfs 会丢 Waydroid**，且安装前需再次 `resize2fs` 到79G。
+> 详见 [P2-WAYDROID.md](docs/P2-WAYDROID.md)。
+>
 > **上一版 v5（2026-12-27 09:35，from-zero 首次；已被上面的 v6 取代）**：本地真正从
 > **新 mmdebstrap Ubuntu Phosh P1 + 新编译内核 + 全量重建 userland** 产出并刷入；
 > 两次冷启动 + Switch to Phosh 2.1 往返通过。rootfs raw `f143bb90…`、sparse
@@ -241,6 +252,7 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/P2-FROM-ZERO.md`](docs/P2-FROM-ZERO.md) | v5 from-zero 本地构建/刷机/两次冷启动实测与剩余限制 |
 | [`docs/P2-STANDBY-POWER.md`](docs/P2-STANDBY-POWER.md) | v6 待机耗电修复：SDX55 wakeup 中止 s2idle 的根因、239 秒自动休眠实测、取舍与最终 hashes |
 | [`docs/P2-STORAGE-CLEANUP.md`](docs/P2-STORAGE-CLEANUP.md) | 2026-12-27 清理：保留最新 v6 与重建输入，删除旧候选/中间树/重复副本；D/C 空间释放记录 |
+| [`docs/P2-WAYDROID.md`](docs/P2-WAYDROID.md)、[本地截图](docs/P2-WAYDROID-APPS.png) | 用 C 盘本地 Nura system/vendor 镜像在 v6 live 安装 Waydroid 1.6.3：步骤、hash、运行验证与限制 |
 | [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
 | [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5/v6 相同 boot hash）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |

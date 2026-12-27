@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free)",
-  "date": "2026-12-27T11:40:00+08:00",
+  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
+  "date": "2026-12-27T12:05:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
@@ -322,7 +322,7 @@
     }
   },
   "current_device_state": {
-    "date": "2026-12-27T11:20:00+08:00",
+    "date": "2026-12-27T12:05:00+08:00",
     "state": "v6 from-zero power-fix candidate on slot a, running/mobile stable; modem-wakeup-off + battery-only auto-suspend persisted; final cold boot wakeups disabled",
     "rootfs_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
     "rootfs_raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
@@ -347,7 +347,9 @@
     "camera": "v5 source-built camera-spa 231808 B sha 950c5c8e... linked libcamera 0.8; both cold boot logs show five tuning files for pipewire+wireplumber; user color confirmation was on the same plugin in v4; v5 not separately re-photographed.",
     "last_android_roundtrip": "fastboot set_active b -> ColorOS b (ADB + Magisk); installed Switch to Phosh 2.0; PREFLIGHT_OK; clicked app switch -> vendor --oplus_switch_slot -> reboot -> v4 a; state running/mobile stable.",
     "boot_a_prefix_22831104": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
-    "power": "v6 final: battery auto-suspend timeout=900s type suspend; AC timeout=0; modem-wakeup-off enabled, After oneplus-mhi-retry/bootstrap/ModemManager; mhi0/mhi1/modem PCI wakeups all disabled after stable cold boot."
+    "power": "v6 final: battery auto-suspend timeout=900s type suspend; AC timeout=0; modem-wakeup-off enabled, After oneplus-mhi-retry/bootstrap/ModemManager; mhi0/mhi1/modem PCI wakeups all disabled after stable cold boot.",
+    "waydroid": "Waydroid 1.6.3 on live v6, local Nura Lineage20 VANILLA system + MAINLINE vendor (no OTA); Session/Container RUNNING, Android13 boot_completed=1, IP192.168.240.112, network/UI verified; not in D v6 image artifact",
+    "rootfs_size": "resize2fs to 79G; 7.6G used / 72G free after Waydroid install and staging cleanup"
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -436,6 +438,7 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
+    "Waydroid live install 2026-12-27 12:05: official waydroid1.6.3 from repo.waydro.id resolute + python3-gbinder/lxc; local user-specified Nura zips sha5fb8179e.../20a49c11... extracted to /etc/waydroid-extra/images; init -f rc0 OTA None; Session/Container RUNNING Android13 boot_completed1 network verified. This is LIVE-ONLY (not in D v6 image); reflash loses it; rootfs had to be resized7.8G->79G first. VANILLA no GAPPS; no camera passthrough; no post-install reboot test. Details docs/P2-WAYDROID.md.",
     "Storage cleanup 2026-12-27 11:40 CST: only final v6 delivery remains in D out/from-zero (zstd/sparse/boot/dtbo + manifests). WSL raw8GiB and old build trees removed; zstd verified to reproduce raw hash5997222b... before deletion. D free 6.74->50.40GB; C free 46.17->51.68GB. WSL v6 kernel-out/nura-firmware/flatpak-state and D .work source/local backups kept; old external snapshots and phone backup untouched. See docs/P2-STORAGE-CLEANUP.md.",
     "Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
     "User-reported v4 overnight drain midnight 67% -> 08:00 6% (~61% / 8h / 7.6 per hour). v4 journal was overwritten by flashing v5; attribution is strong inference from matching config + old trixie SLEEP.md + v5 reproduction. Root cause: SDX55 MHI/PCIe wakeup every 2-4s aborts s2idle; AC auto-suspend=900 also produced EBUSY attempts while charging. Not normal usage drain.",
@@ -574,5 +577,57 @@
     "deleted_C": "C:/Users/xiany/OnePlus8Pro-Phosh-v6-artifacts duplicate (7 files, 5.54GB) after every file hash matched D copy; deleted entire folder.",
     "wsl_vhdx_after": "Logical ~147.68GB sparse VHDX; fstrim -av then wsl --shutdown released host blocks. D free gain reported above is after shutdown.",
     "left_untouched": "D:/oneplus8pro-snapshots 27.6GB old external reference snapshot (not this repo scratch); C:/ backup phone-firmware.tar; user apps/data."
+  },
+  "waydroid_local_install": {
+    "date": "2026-12-27T04:02:00Z",
+    "doc": "docs/P2-WAYDROID.md",
+    "state": "installed live on phone v6; not part of out/from-zero v6 images (reflash loses it)",
+    "local_source_dir": "C:\\Users\\xiany\\Downloads\\oneplus-instantnoodlep-nura-unofficial-main",
+    "package_source": "https://repo.waydro.id/ resolute main (official waydroid repo); key /usr/share/keyrings/waydroid.gpg; source /etc/apt/sources.list.d/waydroid.list",
+    "packages": {
+      "waydroid": "1.6.3",
+      "python3-gbinder": "1.3.1",
+      "libgbinder": "1.1.45",
+      "libglibutil": "1.0.80",
+      "lxc": "1:6.0.6-1"
+    },
+    "install_command": "apt-get install -y --no-install-recommends waydroid (7 packages; plus grim1.4.0 only for screenshot)",
+    "zips": {
+      "system": {
+        "file": "lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip",
+        "size_bytes": 912267974,
+        "sha256": "5fb8179ed4455f45919c5a2bfbfdd1591619295994ad321217f03bb1dcfc53a7",
+        "member": "system.img"
+      },
+      "vendor": {
+        "file": "lineage-20.0-20260927-MAINLINE-waydroid_arm64-vendor.zip",
+        "size_bytes": 147678746,
+        "sha256": "20a49c11961a5ac7295320f578764eeab3c982b217f1bfde7473adfc22e747ae",
+        "member": "vendor.img"
+      }
+    },
+    "phone_extracted_sha256": {
+      "system.img": "ba4da2882999bc09a63eab5f2b02a77cdce13df0b72b98fea58a4d7ccb125f4d",
+      "vendor.img": "c5371756f0f97ca56c0d114de14b352eaf926e81c4664d2b3e9862a0ab47642d",
+      "path": "/etc/waydroid-extra/images",
+      "total_du": "2.3G"
+    },
+    "transfer": "both zips verified sha256sum + unzip -t on phone; USB NCM was used after WiFi transfer was too slow/aborted; staging /home/mobian/waydroid-local deleted",
+    "init": "waydroid init -f rc=0; preinstalled_images_paths detected /etc/waydroid-extra/images; cfg images_path=/etc/waydroid-extra/images, vendor_type=MAINLINE, system_ota=None, vendor_ota=None, binder_protocol=aidl3, suspend_action=freeze",
+    "kernel": "7.2.0 #114; CONFIG_ANDROID_BINDER_IPC=y, CONFIG_ANDROID_BINDER_DEVICES=binder,hwbinder,vndbinder; no binderfs/ashmem; Waydroid startup chmod666 on nodes and probeAshmem/memfd path worked",
+    "verification": {
+      "service": "waydroid-container.service enabled/active; lxc-start process present",
+      "status": "Session RUNNING; Container RUNNING; Vendor MAINLINE; IP 192.168.240.112; session user mobian(1000); Wayland display wayland-0",
+      "android": "sys.boot_completed=1; ro.build.version.release=13; ro.product.model=OnePlus 8 Pro; LOG 'Android with user 0 is ready'",
+      "network": "eth0 192.168.240.112/24; ping gateway 192.168.240.1 and 8.8.8.8 OK; Android curl HEAD http://example.com returned Cloudflare response headers. 1.1.1.1 ICMP was filtered (not a network failure).",
+      "ui": "grim screenshot displays Android13 lock screen then app drawer in Phosh; screenshots docs/P2-WAYDROID.png sha256 2fafd80cb1b0b3fba8f0ea6dd3628ab9145f19582f3b76030c119af76adf663f and docs/P2-WAYDROID-APPS.png sha256 610b8c88632366e1d6df3a48c1807567fb440de1fe8695b1af7562dd95659544",
+      "rootfs": "v6 rootfs was still 7.8G (2.6G free) after final flash; before Waydroid we ran resize2fs /dev/sda23 -> 79G. After Waydroid and staging cleanup: 79G size, 7.6G used, 72G free."
+    },
+    "limits": [
+      "VANILLA system has no GAPPS/Play Store; local images only (no OTA download).",
+      "Waydroid has no camera passthrough; screenshot includes a toast after accidentally tapping camera app.",
+      "Session was started via SSH setsid in mobian's Phosh Wayland session; no post-install reboot test. waydroid-container.service enabled; opening Waydroid launcher after reboot should start the session.",
+      "Waydroid is only on live v6 rootfs; D v6 artifact does not contain it and reflash loses it. No boot.img/kernel change was needed."
+    ]
   }
 }

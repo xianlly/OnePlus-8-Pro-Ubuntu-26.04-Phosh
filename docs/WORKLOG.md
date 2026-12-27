@@ -1339,3 +1339,44 @@
   新增 docs/P2-STORAGE-CLEANUP.md；README/STATUS/FROM-ZERO/STANDBY顶部；lock
   rootfs.raw_file=null + raw_recovery + storage_cleanup + warnings，prev v4/v5标记
   artifacts removed。待提交。
+
+## 2026-12-27 11:40–12:05 — 用本地 Nura 文件安装 Waydroid（live v6）
+
+- 用户要求按本地目录 `C:\Users\xiany\Downloads\oneplus-instantnoodlep-nura-unofficial-main`
+  安装 Waydroid。目录含 `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip`(912,267,974B)
+  与 `...MAINLINE...vendor.zip`(147,678,746B)，SHA-256 分别 5fb8179e…/20a49c11…；
+  原 SHA256SUMS 不含这两个，本地实算记录在 PROVENANCE §6。zip 内分别 system.img/vendor.img。
+- 连接：WiFi DHCP IP 变动，先 mDNS 找；后来用 USB。USB NCM 重新枚举/使用前需
+  usb-signaller Developer mode；本次 USB 连上后 Ping172.16.42.1、SSH 可用。首次 WiFi
+  scp 624MB system zip 太慢后取消；改用 USB scp 传完两包并手机端 sha256sum/unzip -t 通过。
+- **先发现 rootfs 只有7.8G/2.6G可用**（v6 最终刷后未运行 resize）：`resize2fs /dev/sda23`
+  →79G(20971520块)，72G可用后才安装。
+- 添加官方 repo.waydro.id key `/usr/share/keyrings/waydroid.gpg` + source
+  `/etc/apt/sources.list.d/waydroid.list` 的 `resolute main`；apt update 后
+  `apt-get install -y --no-install-recommends waydroid` = waydroid1.6.3官方repo、
+  python3-gbinder1.3.1、libgbinder1.1.45、libglibutil1.0.80、lxc1:6.0.6-1（7包）。
+  首次写 source 用 echo|sudo tee 被封装 sudo 吃掉 stdin，文件不正确；改用临时文件
+  printf+sudo install 修正。Ubuntu自带apt无waydroid包。
+- 解压两 img 到 `/etc/waydroid-extra/images`（2.3G；system sha ba4da288…、vendor
+  sha c5371756…），`sudo waydroid init -f` rc=0，因预装路径被识别，配置
+  images_path=/etc/waydroid-extra/images、vendor_type=MAINLINE、system_ota=None、
+  vendor_ota=None、binder_protocol=aidl3；无 OTA 下载。内核7.2 binder IPC y + binder
+  devices、PSI/MEMCG/NS均有；无 binderfs/ashmem，但启动时会 chmod666 binder节点并
+  memfd 路径工作。System/Container先重启 container service再启动session。
+- 测试的 `timeout12 waydroid session start` 确实启动LXC RUNNING但12s后超时被查杀，
+  status回STOPPED；改用 setsid 后台常驻后：Session RUNNING / Container RUNNING /
+  Vendor MAINLINE / IP192.168.240.112 / session user mobian / Wayland wayland-0；
+  session log “Android with user 0 is ready”；sys.boot_completed=1、Android13、
+  model OnePlus 8 Pro、lxc-start pid12371。Phoc 曾提示 Could not find application for
+  app-id 'waydroid.android'（desktop app-id匹配警告，不妨碍显示）。
+- `waydroid show-full-ui` 在 mobian环境执行后 grim(apt装1.4.0，15KB)截图：先 Android13
+  锁屏(P2-WAYDROID.png)，swipe解锁后应用抽屉(P2-WAYDROID-APPS.png，含误点相机产生
+  “未发现设备上的相机” toast—Waydroid无相机直通，正常限制)。pkg配置 VANILLA无GAPPS。
+  截图存docs并复制到主机；手机暂存zip与截图清理，rootfs79G用7.6G/剩72G。
+- 网络：Android eth0 192.168.240.112/24；ping 192.168.240.1 OK、ping8.8.8.8 OK
+  (113ms)；curl -I http://example.com 返回 Cloudflare 响应头（1.1.1.1 ICMP过滤，不是
+  网络故障）。waydroid-container.service enabled/active，lxc进程。
+- 限：**安装只在live v6 rootfs，不在D盘v6镜像**；重刷会丢，需重跑 docs/P2-WAYDROID.md。
+  未做安装后reboot复验；session是用SSH setsid启动，正常可从Phosh Waydroid.desktop打开。
+  没改boot/kernel。新增docs/P2-WAYDROID.md、两张截图、README/STATUS/FEATURE-MATRIX
+  F3/WORKLOG/PROVENANCE/lock waydroid_local_install+current_device_state+warning。
