@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "2026-12-27 19:28: user reported glmark2 exiting after its first scene. /usr/bin/glmark2 was the glmark2-x11 flavor; its 2023.01 NativeStateX11 treats any X ClientMessage as a window-delete event, and Phoc's XWayland sends other ClientMessages (upstream glmark2 issue #207; PR #224 atom-check fix unmerged). Installed glmark2-wayland 2023.01+dfsg-3 on the live phone and added /usr/local/bin/glmark2 wrapper -> /usr/bin/glmark2-wayland. Fresh-shell wrapper ran the full default suite: 33 benchmark scenes, rc=0, Score 1126, 19:22:02->19:27:35, no kernel GPU faults. Original x11 package/binary untouched; hardware/boot/drivers unchanged. Live-only benchmark config; not in from-zero images. 2026-12-27 14:55 post-closeout camera focus-jitter fix: v6 from-zero power-fix + AMS678 resolution switcher remain current; the rebuilt initrd's extra qcom_q6v5_pas probe failed before DSP firmware was visible, leaving SLPI offline and the main-camera OIS without its gyroscope stream. Fixed rootfs-only via dsp-firmware.service ExecStartPost -> oneplus-remoteproc-retry (unload/reload qcom_q6v5_pas). Final cold boot 50302a26... brought slpi/cdsp/adsp all running, hexagonrpcd-sdsp/iio-sensor-proxy/ois-gyro active, accel/gyro readable; user opened the camera after cold boot and confirmed no problem. Boot/initrd/kernel/dtb/cmdline/Switch APK were NOT changed (boot still 720a9e6d...). Fix is live rootfs + repo overlay only; D zst/sparse rootfs artifacts unchanged. AF continuous-mode rescan log lines remained but physical violent shake is gone; AF tuning was not changed. v6 from-zero power-fix + user-requested post-closeout AMS678 resolution switcher: Phosh GTK4 app/helper/initrd hook implemented and live-verified; boot.img rebuilt as 720a9e6d... (41,365,504 B, boot_a prefix e7dadde3...; kernel/dtb/cmdline unchanged, ramdisk 81507372...), flashed to boot_a and read back; real reboots verified 1080x2376@120+scale2, 1080x2376@60 keeps scale2, 1440x3168@60+scale3, restore to mode3 1440x3168@120+scale3, all 0 failed units. Switch to Phosh updated to versionCode 4/2.2 APK sha d24635b6..., installed by ADB, PREFLIGHT_OK and real button switch back to Phosh slot a. App/helper/hook are in live v6 rootfs and repo overlay only; D v6 zst/sparse rootfs artifacts are unchanged and do not include them. Waydroid camera remains not pursued. Original closeout context: CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
-  "date": "2026-12-27T19:28:00+08:00",
+  "status": "2026-12-27 21:22: user-attached Trust HDH Webcam USB (145f:02ec) and AR9271 (0cf3:9271) on a USB hub. Original 7.2.0 config disabled MEDIA_USB_SUPPORT, USB_VIDEO_CLASS and ATH9K_HTC and had no AR9271 firmware. Built only six matching modules from the locked kernel source/config and installed them under /lib/modules/7.2.0/extra/p103 plus firmware-ath9k-htc 1.4.0-108-gd856466+dfsg1-1.4. Boot/kernel/DTB/cmdline/initrd untouched (out/from-zero/boot.img still 720a9e6d...). UVC direct at 480M: uvcvideo bound automatically, GNOME Snapshot selected HDH Webcam USB (V4L2) and held HDH Webcam USB:capture_1 active; ffmpeg captured a 1280x720 JPEG and formats go up to 1920x1080. AR9271 direct at 480M: firmware 1.4 loaded, wiphy lists monitor; switched to monitor at 2437 MHz and captured 6494 raw radiotap frames / 467535 B in 8 s (231 beacons, 17 BSSIDs), then restored managed. Current Genesys hub runs at full-speed 12M: UVC limited to 160x120 and ath9k_htc probe rejected (endpoint layout); direct AR9271 also had repeated error -71 disconnects and qcom typec vbus vsafe5v fail. Recommended powered 480M hub / better cable. Two cold boots verified module files survive; uvcvideo autoloaded on hotplug and at second boot. The first reboot exposed a separate user-side apt dist-upgrade (19:55-20:01) having repointed display-manager to masked gdm3; restored live alias to greetd and second cold boot auto-started greetd/phoc/phosh with system-level running and 0 failed units (user manager degraded only for pre-existing calls-daemon `--daemon` mismatch). Repo changes: build/build-kernel.sh enables the three config symbols before olddefconfig with assertions; config/packages/phosh.list adds firmware-ath9k-htc. No full kernel/rootfs rebuild, no reflash; existing v6 zst/sparse/boot artifacts unchanged. Details in docs/P2-USB-UVC-AR9271.md. Prior status: 2026-12-27 19:28: user reported glmark2 exiting after its first scene. /usr/bin/glmark2 was the glmark2-x11 flavor; its 2023.01 NativeStateX11 treats any X ClientMessage as a window-delete event, and Phoc's XWayland sends other ClientMessages (upstream glmark2 issue #207; PR #224 atom-check fix unmerged). Installed glmark2-wayland 2023.01+dfsg-3 on the live phone and added /usr/local/bin/glmark2 wrapper -> /usr/bin/glmark2-wayland. Fresh-shell wrapper ran the full default suite: 33 benchmark scenes, rc=0, Score 1126, 19:22:02->19:27:35, no kernel GPU faults. Original x11 package/binary untouched; hardware/boot/drivers unchanged. Live-only benchmark config; not in from-zero images. 2026-12-27 14:55 post-closeout camera focus-jitter fix: v6 from-zero power-fix + AMS678 resolution switcher remain current; the rebuilt initrd's extra qcom_q6v5_pas probe failed before DSP firmware was visible, leaving SLPI offline and the main-camera OIS without its gyroscope stream. Fixed rootfs-only via dsp-firmware.service ExecStartPost -> oneplus-remoteproc-retry (unload/reload qcom_q6v5_pas). Final cold boot 50302a26... brought slpi/cdsp/adsp all running, hexagonrpcd-sdsp/iio-sensor-proxy/ois-gyro active, accel/gyro readable; user opened the camera after cold boot and confirmed no problem. Boot/initrd/kernel/dtb/cmdline/Switch APK were NOT changed (boot still 720a9e6d...). Fix is live rootfs + repo overlay only; D zst/sparse rootfs artifacts unchanged. AF continuous-mode rescan log lines remained but physical violent shake is gone; AF tuning was not changed. v6 from-zero power-fix + user-requested post-closeout AMS678 resolution switcher: Phosh GTK4 app/helper/initrd hook implemented and live-verified; boot.img rebuilt as 720a9e6d... (41,365,504 B, boot_a prefix e7dadde3...; kernel/dtb/cmdline unchanged, ramdisk 81507372...), flashed to boot_a and read back; real reboots verified 1080x2376@120+scale2, 1080x2376@60 keeps scale2, 1440x3168@60+scale3, restore to mode3 1440x3168@120+scale3, all 0 failed units. Switch to Phosh updated to versionCode 4/2.2 APK sha d24635b6..., installed by ADB, PREFLIGHT_OK and real button switch back to Phosh slot a. App/helper/hook are in live v6 rootfs and repo overlay only; D v6 zst/sparse rootfs artifacts are unchanged and do not include them. Waydroid camera remains not pursued. Original closeout context: CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
+  "date": "2026-12-27T21:22:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
@@ -364,7 +364,8 @@
     "closeout": "original goal was closed 2026-12-27; user then requested and accepted the scope for this one AMS678 resolution-switcher follow-up, now implemented; no blanket reopening of other features/written-camera work",
     "resolution_switcher": "live-installed: /usr/bin/ams678-resolution-switcher, /usr/libexec/ams678-mode-helper, /etc/sudoers.d/ams678-mode, initramfs hook/local-bottom, /usr/share/ams678-mode-switcher/ams678-defer.conf; history shows user applied mode1 scale2 at 13:47 and current /etc/ams678-mode=1, /etc/phosh/phoc.ini scale=2 (previous 13:21 restore-to-mode3 record was superseded by that user action); backup+history retained",
     "camera_focus_jitter_fix": "rootfs-only: /usr/local/sbin/oneplus-remoteproc-retry + /etc/systemd/system/dsp-firmware.service.d/10-remoteproc-retry.conf; final cold boot retry logs at 14:44:53-54; 0 failed units at 14:55; boot hash unchanged",
-    "glmark2": "glmark2-wayland 2023.01+dfsg-3 installed live; /usr/local/bin/glmark2 (0755, 283 B, sha256 63b415547b1958ed2137fb4a894b1c4dcdf194c96b7f0ac614201988bc9d8b35) execs /usr/bin/glmark2-wayland. Full default run 19:22:02->19:27:35 rc=0, 33 benchmark lines, Score1126. /usr/bin/glmark2 is still the glmark2-x11 2023.01 binary and still has the XWayland early-exit bug; existing terminal shells need hash -r or a new terminal. --validate is not all-pass and was not fixed by this workaround."
+    "glmark2": "glmark2-wayland 2023.01+dfsg-3 installed live; /usr/local/bin/glmark2 (0755, 283 B, sha256 63b415547b1958ed2137fb4a894b1c4dcdf194c96b7f0ac614201988bc9d8b35) execs /usr/bin/glmark2-wayland. Full default run 19:22:02->19:27:35 rc=0, 33 benchmark lines, Score1126. /usr/bin/glmark2 is still the glmark2-x11 2023.01 binary and still has the XWayland early-exit bug; existing terminal shells need hash -r or a new terminal. --validate is not all-pass and was not fixed by this workaround.",
+    "usb_uvc_ar9271_support": "Live modules-only UVC + AR9271 monitor support installed; camera 480M verified with Snapshot active and ffmpeg 720p; AR9271 monitor captured 6494 frames/8s; see docs/P2-USB-UVC-AR9271.md and top-level usb_uvc_ar9271_support. boot unchanged."
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -465,7 +466,8 @@
     "Final v6 flash: one 256M-chunk USB transfer failed at chunk10/17 AdbWriteEndpointSync (22) and fastboot command endpoint hung until user key reboot to bootloader; -S128M retry flashed debian 33/33 OK 78.596s. boot_a/dtbo/super/GPT/persist untouched. Intermediate v6 rebuild hashes 832b.../bba... are superseded by final 5997.../8dbd...; do not deliver them.",
     "Still limited: GitHub Actions build-full-candidate workflow unrun; local from-zero uses non-git Nura firmware (483files/273MB), local voice/sensor/Flatpak cache, WiFi profile; public OTA unverified; rootfs contains build deps 1635 packages; actual Flathub install/UI and full audio/camera modes/calls/SMS/suspend-GNSS-BT-fingerprint retest on v6 not done. Previous v5 hashes retained in previous_clean_candidate_v5.",
     "POST-CLOSEOUT CAMERA FOCUS-JITTER FIX 2026-12-27 14:55: rebuilt AMS678 initrd's extra qcom_q6v5_pas caused early probe -2 before DSP firmware visible; SLPI offline -> no SSC QMI/gyro -> main-camera OIS shake. Rootfs-only fix: dsp-firmware ExecStartPost -> oneplus-remoteproc-retry reloads qcom_q6v5_pas; final cold boot slpi/cdsp/adsp running, accel/gyro readable, user confirmed camera OK. Boot/initrd/APK hashes unchanged (720a9e6d.../Switch2.2). Live rootfs + repo overlay only; D zst/sparse unchanged and do not include the fix; AF still logs small threshold rescan messages. See docs/P2-CAMERA-FOCUS-JITTER.md",
-    "2026-12-27 19:28 glmark2 diagnosis: /usr/bin/glmark2 was glmark2-x11; glmark2 2023.01 treats any X ClientMessage as close under Phoc/XWayland (upstream issue #207, PR #224 unmerged), so only the first scene runs. Installed live glmark2-wayland + /usr/local/bin/glmark2 wrapper -> native Wayland binary. Full default run 33 scenes, rc=0, Score1126, no GPU faults. Existing terminal needs hash -r. /usr/bin/glmark2 unchanged; live-only, not in from-zero images. --validate still reports many failures (separate, not fixed). See docs/P2-GLMARK2.md"
+    "2026-12-27 19:28 glmark2 diagnosis: /usr/bin/glmark2 was glmark2-x11; glmark2 2023.01 treats any X ClientMessage as close under Phoc/XWayland (upstream issue #207, PR #224 unmerged), so only the first scene runs. Installed live glmark2-wayland + /usr/local/bin/glmark2 wrapper -> native Wayland binary. Full default run 33 scenes, rc=0, Score1126, no GPU faults. Existing terminal needs hash -r. /usr/bin/glmark2 unchanged; live-only, not in from-zero images. --validate still reports many failures (separate, not fixed). See docs/P2-GLMARK2.md",
+    "2026-12-27 21:22 USB UVC + AR9271 monitor: original 7.2.0 kernel lacked MEDIA_USB_SUPPORT/USB_VIDEO_CLASS/ATH9K_HTC and firmware. Installed six matching modules-only .ko plus firmware-ath9k-htc without touching boot (720a9e6d...). 480M direct UVC + Snapshot active + 1280x720 capture; AR9271 monitor confirmed by 8s 6494-frame capture. Current hub is only full-speed 12M: camera 160x120 and AR9271 rejected; direct NIC link also unstable/error -71 -> powered 480M hub recommended. Two cold boots confirmed autoload. First reboot exposed apt dist-upgrade repointing display-manager to masked gdm3; restored greetd alias and second boot clean. No full rootfs/kernel rebuild. See docs/P2-USB-UVC-AR9271.md"
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -963,5 +965,126 @@
     "residual": "glmark2-wayland --validate enumerates all 33 scenes but many texture/shading/etc. entries report Validation: Failure (some Unknown). That is separate from the early-exit complaint and was not changed or investigated to completion; no claim that --validate is all-pass. Normal full default benchmark completed.",
     "scope": "live-only installation of glmark2-wayland and /usr/local/bin/glmark2 wrapper; no code/overlay/image change, no boot/kernel/DTB/cmdline/initrd/Switch APK change; glmark2 is not a from-zero dependency. Repo records docs/P2-GLMARK2.md plus README/STATUS/WORKLOG/lock only. On reflash reinstall glmark2-wayland and recreate wrapper.",
     "unrelated_untracked": "Magisk-v31.1.apk in repo root (created 2026-12-27 16:56, before this investigation) was left untouched and not committed"
+  },
+  "usb_uvc_ar9271_support": {
+    "date": "2026-12-27T21:22:00+08:00",
+    "doc": "docs/P2-USB-UVC-AR9271.md",
+    "request": "user asked whether the AR9271 on the USB2 hub supports monitor mode and, if not, to add that together with USB video kernel support",
+    "status": "supported and hardware-verified on live 7.2.0 with matched modules-only additions; boot/kernel/DTB/cmdline/initrd not rebuilt or flashed",
+    "device_ids": {
+      "camera": "145f:02ec Trust HDH Webcam USB, UVC 1.00",
+      "wifi": "0cf3:9271 Qualcomm Atheros AR9271 UB91",
+      "hub": "05e3:0606 Genesys Logic / D-Link DUB-H4 (actually full-speed 12M on this link)"
+    },
+    "config_before": [
+      "CONFIG_MEDIA_USB_SUPPORT is not set",
+      "CONFIG_USB_VIDEO_CLASS unavailable; no uvcvideo.ko",
+      "CONFIG_ATH9K_HTC is not set; no ath9k_htc/hw/common modules",
+      "/lib/firmware/ath9k_htc absent; CONFIG_MAC80211=m and CFG80211=m already present",
+      "CONFIG_MODULE_SIG=y/SIG_ALL=y but SIG_FORCE unset; CONFIG_MODVERSIONS unset"
+    ],
+    "config_after": {
+      "MEDIA_USB_SUPPORT": "y",
+      "USB_VIDEO_CLASS": "m",
+      "USB_VIDEO_CLASS_INPUT_EVDEV": "y",
+      "UVC_COMMON": "m",
+      "VIDEOBUF2_VMALLOC": "m",
+      "ATH9K_HTC": "m",
+      "ATH9K_HW": "m",
+      "ATH9K_COMMON": "m"
+    },
+    "why_modules_only": "Avoid a 30-minute full kernel rebuild and any boot image change; the prepared source/config is the same locked 7.2.0 tree, module vermagic matches and signature is not forced. Future kernel bumps must rebuild modules.",
+    "installed_dir": "/lib/modules/7.2.0/extra/p103",
+    "modules": [
+      {
+        "path": "uvc/uvcvideo.ko",
+        "size": 2986112,
+        "sha256": "76eef6735d919c10a29a55deacadd7e69274c6fa5f06f7e9f02e79fd88e89de9"
+      },
+      {
+        "path": "uvc/uvc.ko",
+        "size": 140904,
+        "sha256": "34d46b1b1f894b08c59ea6b6020998d12fb2686fcbd3102b04a208108558f5d5"
+      },
+      {
+        "path": "videobuf2/videobuf2-vmalloc.ko",
+        "size": 325784,
+        "sha256": "f760b28b7a95809fe9abd1564737c1efe01b68b85877507d860b764661386241"
+      },
+      {
+        "path": "ath9k/ath9k_hw.ko",
+        "size": 8953824,
+        "sha256": "1f18e96482ca1f70d7d79b6dbacd972b3cc8dd0851f37672854c65a38d976452"
+      },
+      {
+        "path": "ath9k/ath9k_common.ko",
+        "size": 1312944,
+        "sha256": "3f8b757de4893b00a5671d0be807311c9fea7dda902fb3ac7d06085391113bf0"
+      },
+      {
+        "path": "ath9k/ath9k_htc.ko",
+        "size": 3742736,
+        "sha256": "28220a735e9446e17bb9b7c9be3d476fc01ede2fde812f1ecfc7f39ec7f80104"
+      }
+    ],
+    "vermagic": "7.2.0 SMP preempt mod_unload aarch64",
+    "taint": "modules unsigned and out-of-tree -> /proc/sys/kernel/tainted=12288 (0x3000); not rejected because CONFIG_MODULE_SIG_FORCE is unset",
+    "firmware": {
+      "package": "firmware-ath9k-htc 1.4.0-108-gd856466+dfsg1-1.4 install ok installed",
+      "files": "/lib/firmware/ath9k_htc/htc_9271-1.4.0.fw (51008 B) and htc_7010-1.4.0.fw"
+    },
+    "uvc": {
+      "hub_12m": "uvcvideo bound; /dev/video16 capture + video17 metadata; ffmpeg only 160x120 YUYV/MJPEG; UVC non-compliance reduced payload to 956; one 160x120 JPEG captured",
+      "high_speed": "lsusb -t Driver=uvcvideo,480M; formats MJPEG and YUYV up to 1920x1080 incl 1280x720; ffmpeg -input_format mjpeg -video_size 1280x720 rc=0, valid 1280x720 JPEG 12184 B then 11127 B after second boot; content very dark but valid",
+      "snapshot": "GNOME Snapshot 50.0 was run live with HDH Webcam USB (V4L2); wpctl showed input_1 < HDH Webcam USB:capture_1 [active]> owned by org.gnome.Snapshot; GSettings last-camera-id later set/persisted as HDH Webcam USB (V4L2); after first reboot Snapshot could not be visually retested because session was locked, and it was not left running"
+    },
+    "ar9271_monitor": {
+      "support": "supported; wiphy Supported interface modes includes monitor",
+      "why_no_driver_patch": "ath9k_htc interface_modes omits MONITOR but net/mac80211/main.c adds BIT(NL80211_IFTYPE_MONITOR) unconditionally at registration; no driver source changed",
+      "iw_phy_observed": "phy2 info listed: IBSS, managed, AP, AP/VLAN, monitor, P2P-client, P2P-GO, OCB",
+      "commands": "nmcli dev set wlx24ec99a71e4d managed no; ip link set ... down; iw dev ... set type monitor rc=0; ip link set ... up rc=0; iw dev ... set freq 2437 rc=0",
+      "state": "type monitor, wiphy 5, channel 6 (2437 MHz) width 20 MHz no HT, /sys/class/net/wlx24ec99a71e4d/type=803",
+      "capture": {
+        "method": "standalone root Python AF_PACKET SOCK_RAW htons(3) bound to the monitor interface while built-in wlp1s0 was connected on channel 6 and ping generated traffic",
+        "window": "2026-12-27 21:07:58-21:08:06 +08:00",
+        "seconds": 8,
+        "frames": 6494,
+        "bytes": 467535,
+        "bad_radiotap": 0,
+        "beacons": 231,
+        "distinct_beacon_bssids": 17,
+        "types": "includes management beacons/probes, data/QoS/null and CTS/RTS/BlockAck/ACK control frames; sample radiotap header len 36 and version 0"
+      },
+      "restored": "ip link down; iw dev set type managed rc=0; ip link up; nmcli dev set managed yes rc=0; iw info type managed, nmcli disconnected, module/interface stayed alive until reboot"
+    },
+    "hardware_limits": "Current hub actually enumerates full-speed 12M (both camera and NIC): UVC limited to 160x120; ath9k_htc probe returned 'Device endpoint numbers are not the expected ones' because full-speed EP4 is bulk vs expected interrupt-in. Direct high-speed AR9271 was physically unstable: repeated descriptor error -71, 'Cannot enable. Maybe the USB cable is bad?', firmware init failures, USB disconnects, and qcom pmic-typec 'vbus vsafe5v fail'; one stable window allowed full capture. Not a missing monitor driver feature. Recommend a powered 480M hub or reliable short cable; cannot use both devices through the current full-speed hub at high speed.",
+    "reboot_verification": {
+      "first": {
+        "requested": "2026-12-27T21:08:29+08:00",
+        "boot_id": "42741a42-84c5-4539-8718-5c87d47d5996",
+        "ip": "192.168.7.131",
+        "result": "six module files and hashes persisted; udev autoloaded ath9k_htc early in boot (usbcore registered + firmware transfers); NIC link kept dropping; after camera hotplug uvcvideo autoloaded and bound /dev/video16 at 480M, 1280x720 capture succeeded"
+      },
+      "second": {
+        "requested": "2026-12-27T21:16:29+08:00",
+        "boot_id": "6c316bc6-4db2-4b58-b654-5b9d2401cb27",
+        "ip": "192.168.7.234",
+        "result": "camera attached at boot: dmesg shows uvcvideo Found UVC 1.00 and usbcore registered; modules as above; ffmpeg 1280x720 rc=0 again at 21:20; greetd/phoc/phosh and wayland-0 auto-started; system-level running, 0 failed units; user manager degraded only for calls-daemon gnome-calls --daemon mismatch (pre-existing, unrelated)"
+      },
+      "artifacts": "boot not modified; out/from-zero/boot.img sha256 720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241; live extra/p103 files still all six above sha256 after cold boots"
+    },
+    "display_manager_incident": {
+      "cause": "After the first reboot no graphical session. /etc/systemd/system/display-manager.service pointed to /lib/systemd/system/gdm3.service (mtime 2026-12-27 20:01:12) while gdm3.service has been masked to /dev/null since 2026-12-26 23:24. apt history shows a user-side apt dist-upgrade 19:55:56-20:01:37, not this round's 20:51:25 firmware-only install.",
+      "fix": "live ln -sfn /usr/lib/systemd/system/greetd.service /etc/systemd/system/display-manager.service; systemctl daemon-reload; systemctl start display-manager.service; greetd/phoc/phosh active",
+      "verified": "second cold boot auto-started greetd/phoc/phosh with wayland-0; grim screenshot succeeded; GSettings last-camera-id persisted",
+      "note": "Future apt dist-upgrade may overwrite again; from-zero install scripts already repair mask; not a tracked change from this work"
+    },
+    "repo_changes": [
+      "build/build-kernel.sh: select MEDIA_USB_SUPPORT=y, USB_VIDEO_CLASS=m, ATH9K_HTC=m before olddefconfig and assert resolved UVC/ATH symbols",
+      "config/packages/phosh.list: add firmware-ath9k-htc",
+      "docs/P2-USB-UVC-AR9271.md added; README/STATUS/WORKLOG/lock updated"
+    ],
+    "not_done": "No full kernel rebuild with the modified build script and no from-zero rootfs rebuild/reflash; live modules-only path was the verified artifact. Existing out/from-zero rootfs images do not contain these modules or firmware. User-owned untracked Magisk-v31.1.apk untouched.",
+    "rollback": "Boot/kernel/DTB/cmdline/initrd were not changed, so no boot restore/flash is needed. Unplug devices; modprobe -r uvcvideo ath9k_htc when unused (if uvcvideo is held by PipeWire/Snapshot close it, or reboot after deleting files); delete only /lib/modules/7.2.0/extra/p103 containing the six listed modules; depmod -a 7.2.0; firmware-ath9k-htc may be kept harmlessly or purged. Reboot returns Linux to original no-UVC/no-ath9k_htc behavior. Do not revert the unrelated greetd display-manager live repair. Repo rollback is a revert of this commit only. Rollback was not executed because verification passed."
   }
 }

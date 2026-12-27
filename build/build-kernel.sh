@@ -87,8 +87,23 @@ if [ "${PREPARE_ONLY:-0}" = "1" ]; then
     exit 0
 fi
 
+# P2: user-requested USB webcam class and AR9271 monitor-mode support. The
+# postmarketOS config leaves both disabled. Select them as loadable modules so
+# the kernel/DTB/boot image identity is unchanged; olddefconfig resolves their
+# dependencies (uvc/uvcvideo/videobuf2-vmalloc and ath9k-hw/common/ath9k_htc).
+# The live verification used a matching modules-only build of this same tree;
+# see docs/P2-USB-UVC-AR9271.md.
+scripts/config --enable MEDIA_USB_SUPPORT
+scripts/config --module USB_VIDEO_CLASS
+scripts/config --module ATH9K_HTC
+
 echo "[4/7] olddefconfig (host clang may be older than Nura's clang 23)"
 make ARCH=arm64 LLVM=1 olddefconfig > "$OUT/olddefconfig.log" 2>&1 || die "olddefconfig failed"
+for want in CONFIG_MEDIA_USB_SUPPORT=y CONFIG_USB_VIDEO_CLASS=m CONFIG_UVC_COMMON=m \
+            CONFIG_VIDEOBUF2_VMALLOC=m CONFIG_ATH9K_HTC=m CONFIG_ATH9K_HW=m \
+            CONFIG_ATH9K_COMMON=m; do
+    grep -qx "$want" .config || die "requested USB/UVC/AR9271 config was not resolved: $want"
+done
 make ARCH=arm64 LLVM=1 -s kernelrelease > "$OUT/kernelrelease.txt"
 [ "$(cat "$OUT/kernelrelease.txt")" = "7.2.0" ] || die "unexpected kernelrelease: $(cat "$OUT/kernelrelease.txt")"
 

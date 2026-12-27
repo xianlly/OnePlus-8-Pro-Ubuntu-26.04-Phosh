@@ -5,6 +5,22 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
+> **2026-12-27 21:20 外接 USB：UVC 相机已可用，AR9271 监听模式已真机抓包**：
+> 原 7.2.0 内核同时关闭了 `MEDIA_USB_SUPPORT`/`USB_VIDEO_CLASS`/`ATH9K_HTC`，且缺
+> AR9271 固件。已用同一源码/配置只编译安装 6 个匹配模块并安装
+> `firmware-ath9k-htc`（boot 未改，产物仍 `720a9e6d…`）。**480 Mbit/s 直连相机**
+> 时 `uvcvideo` 自动绑定，GNOME Snapshot 以 `HDH Webcam USB (V4L2)` 建流
+> （`wpctl` 见 active），`ffmpeg` 取到 1280×720，格式最高 1920×1080。
+> **AR9271 高速直连**时 wiphy 列出 `monitor`；切为 monitor、2437 MHz 后 8 秒
+> 抓到 6,494 个 radiotap 帧 / 467,535 B（231 beacon、17 BSSID），再恢复 managed。
+> 但**当前“USB 2.0 hub”只跑 12 Mbit/s 全速**：相机只剩 160×120，AR9271 probe 被拒；
+> 直连 AR9271 也有反复 error -71 断链/typec `vbus vsafe5v fail`，建议用带供电的
+> 480M 高速 hub 或可靠线缆。另：重启时发现 19:55–20:01 的 `apt dist-upgrade`
+> 已把 live `display-manager.service` 重指到已 mask 的 gdm3（USB 工作前即发生），
+> 已恢复 greetd 并经第二次冷启动确认 Phosh 自动起来；相机与模块冷启动自动加载
+> 也已验证。新内核配置与固件包已写入 from-zero 构建，**现有 v6 rootfs/boot
+> 产物未重打**。详见 [P2-USB-UVC-AR9271.md](docs/P2-USB-UVC-AR9271.md)。
+>
 > **2026-12-27 项目收尾（用户确认目标完成）**：最终交付为 **v6（from-zero + 待机修复）**，
 > 当前手机运行同一个 v6 live rootfs（另有仅 live 安装的 Waydroid 1.6.3）。项目进入
 > 等待设备反馈的维护状态：不主动继续功能开发，用户报告问题后再修复、验证并更新仓库。

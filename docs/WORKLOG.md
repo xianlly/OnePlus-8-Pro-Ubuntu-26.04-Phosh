@@ -1534,3 +1534,64 @@
 - 不改 boot/内核/驱动/镜像；glmark2 是 live 基准工具，apt包和 wrapper 不在 from-zero
   rootfs/overlay。新增 docs/P2-GLMARK2.md；更新 README/STATUS/WORKLOG/lock。
   仓库根目录用户另放的未跟踪 `Magisk-v31.1.apk` 未纳入本次提交。
+
+## 2026-12-27 20:35–21:22 — 外接 USB 相机 UVC 与 AR9271 monitor 支持
+
+- 用户插入 Trust HDH Webcam USB（145f:02ec，UVC 1.00）和 USB hub 下的
+  Qualcomm AR9271（0cf3:9271，UB91）。当前 7.2.0 原内核
+  `# CONFIG_MEDIA_USB_SUPPORT is not set`、`# CONFIG_ATH9K_HTC is not set`，
+  无 uvcvideo/ath9k_htc 模块，也无 htc_9271 固件；不是 App/iw 用法问题。
+- 用户侧 hub 05e3:0606 实际全速 12M（相机和网卡下游均 full-speed）。该链路下
+  UVC 可绑定但 `ffmpeg` 只报 160x120（UVC non-compliance 将 payload 降到
+  956）；AR9271 probe 报 `Device endpoint numbers are not the expected ones`
+  （全速 EP4 为 bulk，不是高速配置的 interrupt）。直连 480M 后两者都正常枚举。
+- 采用模块-only 不改 boot：用仓库锁定 tar/232 补丁 PREPARE_ONLY=1 展开，保留原
+  `.config.before-p103`；启用 `MEDIA_USB_SUPPORT=y`、`USB_VIDEO_CLASS=m`、
+  `ATH9K_HTC=m`，olddefconfig 解析出 `UVC_COMMON=m`、
+  `VIDEOBUF2_VMALLOC=m`、`ATH9K_HW=m`、`ATH9K_COMMON=m`。只加载了这些缺失 .ko
+  到 `/lib/modules/7.2.0/extra/p103/`（未覆盖其它 videobuf2），`depmod -a 7.2.0`，
+  `modprobe -R` 可解析。六个 sha256：uvcvideo 76eef673…；uvc 34d46b1b…；
+  videobuf2-vmalloc f760b28b…；ath9k_hw 1f18e964…；ath9k_common 3f8b757d…；
+  ath9k_htc 28220a73…（完整值见 docs/P2-USB-UVC-AR9271.md）。未签名但
+  SIG_FORCE 未开，taint=12288；以后更新内核需重新编译匹配模块。
+- 已 apt 安装 firmware-ath9k-htc 1.4.0-108-gd856466+dfsg1-1.4，含
+  htc_9271-1.4.0.fw 51008B。高速直连时 FW Version1.4、HTC 33 credits、
+  `ieee80211 phy…: Atheros AR9271 Rev:1`。源码未改：ath9k_htc 的
+  interface_modes 自身没写 monitor，但 mac80211 `net/mac80211/main.c`
+  注册时无条件加 BIT(NL80211_IFTYPE_MONITOR)，wiphy info 实际列出 monitor。
+- UVC：12M 下 Snapshot 已选 `HDH Webcam USB (V4L2)`，wpctl 见
+  `org.gnome.Snapshot` 的 `HDH Webcam USB:capture_1 [active]`；ffmpeg 160x120
+  JPEG。480M 直连时 `/dev/video16` 枚举 MJPEG/YUYV 最高 1920x1080，取到
+  1280x720 MJPEG（rc0，12184B；重测 11127B），画面极暗但文件有效。
+- Monitor 真机验证：`nmcli managed no` → down → `iw dev wlx24ec99a71e4d set
+  type monitor` rc0 → up → set freq 2437 rc0；iw 显示 monitor/channel6，
+  `/sys/class/net/.../type=803`。独立 AF_PACKET raw socket 21:07:58–21:08:06
+  8 秒抓到 **6494 帧 / 467535B，bad_radiotap=0，231 beacon、17 BSSID**（并有
+  data/CTS/RTS/BlockAck 等），然后恢复 managed rc0。此前 `iw phy phy2 info`
+  的 Supported interface modes 明列 monitor。抓包脚本见 ignored .work。
+- 链路不稳：直接插 AR9271 除成功窗口外多次 error -71/`Cannot enable. Maybe
+  the USB cable is bad?`/`Failed to initialize the device`，并见 qcom pmic-typec
+  `vbus vsafe5v fail`；两次重启期间网卡掉线。不是缺 monitor 补丁；建议带供电
+  的 480M 高速 hub（当前 12M hub 不够）。
+- 冷启动 1（21:08:29 发出，boot id 42741a42…，IP .131）：六模块哈希保留；
+  udev 启动时自动加载 ath9k_htc 并传固件（网卡反复掉）。随后插相机，
+  uvcvideo 热插拔自动加载、绑定 /dev/video16、480M 取 720p 成功。
+- **重启暴露独立桌面问题并已恢复**：boot1 无 Phosh，查
+  `/etc/systemd/system/display-manager.service -> /lib/systemd/system/gdm3.service`
+  （mtime20:01:12），而 gdm3 自 12-26 23:24 已 mask。apt history 显示
+  19:55:56–20:01:37 用户侧 `apt dist-upgrade`（不是本轮 20:51:25 的固件安装）
+  重指了别名，原 greetd 一直运行至该次重启。已 `ln -sfn
+  /usr/lib/systemd/system/greetd.service …` + daemon-reload + start，phoc/phosh
+  恢复；第二次冷启动（21:16:29 发出，boot id 6c316bc6…，IP .234）确认
+  greetd/phoc/phosh/wayland-0 自动起来，system-level running/0 failed。
+  systemd --user 仍 degraded 唯一 calls-daemon 因 gnome-calls 不认 --daemon
+  （既有版本不匹配，D-Bus 已正常激活 org.gnome.Calls，本轮未改）。
+- 第二次冷启动相机仍在 480M 口：启动 dmesg 见 uvcvideo Found UVC 1.00/
+  usbcore registered；`lsmod` 与六模块 sha 不变；21:20 再取 1280x720 rc0。
+  GSettings last-camera-id 已再次设为 `HDH Webcam USB (V4L2)` 并通过
+  `grim` 确认可截屏（锁屏待用户输入密码）；未解锁，未留 Snapshot 进程。
+- 仓库持久化只改 build/build-kernel.sh（olddefconfig 前启用三符号 + 解析断言）
+  和 config/packages/phosh.list（firmware-ath9k-htc）。没有重跑全量内核或
+  from-zero rootfs；live 是同源模块-only 验证。原有 v6 zst/sparse/boot 未重打；
+  `out/from-zero/boot.img` 仍 sha 720a9e6d…。新增 docs/P2-USB-UVC-AR9271.md；
+  更新 README/STATUS/WORKLOG/lock；未动用户未跟踪 Magisk-v31.1.apk。

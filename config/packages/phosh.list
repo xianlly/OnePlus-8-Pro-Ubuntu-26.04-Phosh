@@ -114,3 +114,8 @@ qbootctl
 flatpak
 gnome-software
 gnome-software-plugin-flatpak
+
+# P2 user-attached USB devices: the AR9271 firmware for ath9k_htc built as a
+# module by build-kernel.sh. UVC webcams need no firmware package. Without this
+# the driver probes but request_firmware() fails (no htc_9271-1.4.0.fw).
+firmware-ath9k-htc

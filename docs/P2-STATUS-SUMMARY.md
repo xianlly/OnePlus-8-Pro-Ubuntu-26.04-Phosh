@@ -35,6 +35,20 @@
 > 内核/GPU 驱动/boot/镜像；旧 terminal 需 `hash -r`。详见
 > [P2-GLMARK2.md](P2-GLMARK2.md)。
 
+> **2026-12-27 21:20 外接 USB：UVC 相机 + AR9271 监听（已真机验证）**。原内核
+> 关闭 `MEDIA_USB_SUPPORT`、`USB_VIDEO_CLASS`、`ATH9K_HTC` 且缺固件。用锁定源码
+> 同配置只编译安装 6 个匹配模块到 live 的 `extra/p103` 并装
+> `firmware-ath9k-htc`；boot/内核/DTB/cmdline/initrd 未改（仍 `720a9e6d…`）。
+> 480M 直连时 uvcvideo 自动绑定，Snapshot 以 `HDH Webcam USB (V4L2)` 建流，
+> ffmpeg 1280×720 取帧成功、最高 1920×1080；AR9271 固件 1.4 成功，wiphy 含
+> monitor，切换到 monitor/2437MHz 后 8 秒抓 6494 帧（231 beacon/17 BSSID），
+> 恢复 managed。当前 hub 只有 12M 全速：相机限 160×120，AR9271 probe 被拒；
+> 直连网卡另有供电/线缆型 error -71 断链，建议带供电的 480M hub。已两次冷启动
+> 验证模块保留、相机自动加载；另恢复被用户侧 apt dist-upgrade 指到 gdm3 的
+> display-manager → greetd（第一次重启暴露，第二次冷启动 greetd/phoc 自动启动）。
+> build-kernel.sh 与 phosh.list 已写入 from-zero 配置，但现有 v6 镜像未重打；
+> 详见 [P2-USB-UVC-AR9271.md](P2-USB-UVC-AR9271.md)。
+
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
 且 GNOME 的 AC 自动挂起=900s 在充电时 EBUSY。v6 在 v5 的 fresh P1 + 新内核上加入
