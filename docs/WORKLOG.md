@@ -1595,3 +1595,26 @@
   from-zero rootfs；live 是同源模块-only 验证。原有 v6 zst/sparse/boot 未重打；
   `out/from-zero/boot.img` 仍 sha 720a9e6d…。新增 docs/P2-USB-UVC-AR9271.md；
   更新 README/STATUS/WORKLOG/lock；未动用户未跟踪 Magisk-v31.1.apk。
+
+## 2026-12-27 21:40 — 换新 Type-C USB 转接头：AR9271 直连稳定，GNOME 设置可选
+
+- 用户反馈已换新的 Type-C USB 转接头直连，要求复查。21:40:16 首查：
+  `lsusb -t` 为 `Driver=ath9k_htc, 480M`（Bus003 Dev006），dmesg 成功
+  `HTC initialized with 33 credits`、`FW Version: 1.4`、
+  `ieee80211 phy27: Atheros AR9271 Rev:1`，接口 `wlx24ec99a71e4d` type managed。
+- NetworkManager 显示 `wlx24ec99a71e4d:wifi:disconnected`；`nmcli ...
+  dev wifi list ifname wlx... --rescan yes` 实际扫到 Xiaomi Pad 5、703、404、
+  ChinaNet-Rkjp、CMCC 等 SSID，扫描后接口仍在。21:41:30与21:41:39复查仍在线，
+  dmesg 无新的 error -71 / HTC timeout / disconnect；`iw phy phy27 info` 的
+  Supported interface modes 再确认含 monitor。
+- **系统设置实测：** 用带 `XDG_CURRENT_DESKTOP=GNOME` 的 mobian 用户会话打开
+  `gnome-control-center wifi`（首次没带环境变量只报仅支持 GNOME/Unity，是启动
+  环境问题），截图 `.work/p104-settings-wifi.png`。页面顶部有 **Qualcomm
+  QCA6390** 与 **Qualcomm Atheros AR9271** 两个网卡切换按钮，当前为 AR9271，
+  下方列出可见网络。即从系统设置里可直接选 USB 无线网卡，和 Pad 上 wifi2 同类；
+  本轮未在 UI 输入 Wi-Fi 密码连接（无凭据），扫描/被 NM 登记已验证。
+- 结论修正：此前反复 error -71/Service connection timeout/vbus 失败来自旧
+  Type-C 转接头/线缆链路，不是网卡、ath9k_htc 或 monitor 缺陷；新转接头直连
+  到检查结束约 1.5 分钟持续正常（未做长时间 soak）。最初那个 12M hub 的端点
+  问题仍然成立。更新 README/STATUS/WORKLOG/lock；无新代码/boot 改动，未动
+  Magisk-v31.1.apk。

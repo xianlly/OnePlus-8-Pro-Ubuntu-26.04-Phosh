@@ -13,9 +13,12 @@
 > （`wpctl` 见 active），`ffmpeg` 取到 1280×720，格式最高 1920×1080。
 > **AR9271 高速直连**时 wiphy 列出 `monitor`；切为 monitor、2437 MHz 后 8 秒
 > 抓到 6,494 个 radiotap 帧 / 467,535 B（231 beacon、17 BSSID），再恢复 managed。
-> 但**当前“USB 2.0 hub”只跑 12 Mbit/s 全速**：相机只剩 160×120，AR9271 probe 被拒；
-> 直连 AR9271 也有反复 error -71 断链/typec `vbus vsafe5v fail`，建议用带供电的
-> 480M 高速 hub 或可靠线缆。另：重启时发现 19:55–20:01 的 `apt dist-upgrade`
+> 但**最初那个“USB 2.0 hub”只跑 12 Mbit/s 全速**：相机只剩 160×120，AR9271 probe
+> 被拒；旧 Type-C 转接头直连也曾反复 error -71 断链/typec `vbus vsafe5v fail`。
+> **21:40 换新的 Type-C USB 转接头后直连已稳定**：NetworkManager 识别
+> `wlx24ec99a71e4d`，GNOME 设置顶部出现 **Qualcomm QCA6390 / Qualcomm Atheros
+> AR9271** 两个网卡切换项并选中 AR9271，扫描多个 SSID 成功，wiphy 仍含 `monitor`；
+> 旧转接头/线缆链路问题已解决。另：重启时发现 19:55–20:01 的 `apt dist-upgrade`
 > 已把 live `display-manager.service` 重指到已 mask 的 gdm3（USB 工作前即发生），
 > 已恢复 greetd 并经第二次冷启动确认 Phosh 自动起来；相机与模块冷启动自动加载
 > 也已验证。新内核配置与固件包已写入 from-zero 构建，**现有 v6 rootfs/boot

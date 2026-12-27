@@ -19,10 +19,11 @@ boot 产物仍为 `720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268
   wiphy 的 Supported interface modes 含 `monitor`；把接口切为 monitor、
   2437 MHz 后可收到 radiotap 帧。8 秒抓到 **6,494 帧 / 467,535 字节**，
   包含 **231 个 beacon、17 个不同 BSSID** 及数据/控制帧，随后恢复 managed。
-- **当前廉价的“USB 2.0 hub”实际只以全速 12 Mbit/s 工作**，不是高速 hub。
+- **最初那个廉价的“USB 2.0 hub”实际只以全速 12 Mbit/s 工作**，不是高速 hub。
   该链路下相机仍可用但被 UVC 降到 160×120，AR9271 则 probe 失败。要同时稳定
   使用相机与监听网卡，应换 **480 Mbit/s、带外接供电的 USB 2.0 hub** 或使用
-  可靠的直连线缆。直连 AR9271 在本次也有反复断链（见“硬件边界”）。
+  可靠的直连线缆。旧转接头直连 AR9271 也曾反复断链；**用户换成新的 Type-C USB
+  转接头后已稳定，GNOME 设置出现第二张 Wi-Fi 网卡并可直接扫描/选用（见下）**。
 
 ## 原内核缺口与证据
 
@@ -173,9 +174,9 @@ units 0；`systemctl --user is-system-running` 为 `degraded`，唯一 failed �
 D-Bus 激活的 `org.gnome.Calls` 正常运行。这是与 USB/显示管理修复无关的既有
 版本不匹配，本轮未改。
 
-## 硬件边界（重要）
+## 硬件边界（重要）与后续复测
 
-- **当前 hub 是 12 Mbit/s 全速。** `05e3:0606` 号称 USB 2.0 hub，但
+- **最初使用的 hub 是 12 Mbit/s 全速。** `05e3:0606` 号称 USB 2.0 hub，但
   `lsusb -t` 显示 root hub 480M、该 hub 下游与上行设备都是 12M；UVC 可兼容
   全速但只报 160×120，AR9271 的 ath9k_htc probe 报
   `Device endpoint numbers are not the expected ones`（全速配置的 EP4 是 bulk，
@@ -191,6 +192,24 @@ D-Bus 激活的 `org.gnome.Calls` 正常运行。这是与 USB/显示管理修�
   这指向线缆/端口/供电（尤其监听持续收包功耗更高），不是驱动缺少 monitor。
   建议换 **自带电源的 480 Mbit/s hub** 或质量更好的短线直连；若要同时挂
   相机+网卡，现有全速 hub 一定不够。
+- **2026-12-27 21:40 后续复测：换新的 Type-C USB 转接头后直连已稳定，系统设置
+  可直接选用。** 用户更换转接头（不是之前那个 12M hub）后，`lsusb -t` 为
+  `Driver=ath9k_htc, 480M`；dmesg 成功 `Transferred FW ... 51008`、`HTC
+  initialized with 33 credits`、`FW Version: 1.4`、`ieee80211 phy27: Atheros
+  AR9271 Rev:1`。从 21:40:16 首次检查到 21:41:39，`wlx24ec99a71e4d` 持续存在，
+  NetworkManager 报 `wlx24ec99a71e4d wifi disconnected`，没有再出现 error -71
+  或 HTC timeout。
+  - 用 USB 网卡实际扫描成功：`nmcli ... dev wifi list ifname
+    wlx24ec99a71e4d --rescan yes` 返回 Xiaomi Pad 5、703、404、ChinaNet-Rkjp
+    等 SSID，扫描后接口仍在。
+  - **GNOME Settings 50.3 的“Wi‑Fi”页顶部出现两个网卡切换按钮：
+    `Qualcomm QCA6390`（内置）和 `Qualcomm Atheros AR9271`（USB）**，本轮打开时
+    选中的是 AR9271，下方列出可见网络。也就是可以直接在系统设置里选这张 USB
+    网卡，并非只能命令行 `nmcli`；同类现象就是 Xiaomi Pad 5 上看到的 `wifi2`。
+  - `iw phy phy27 info` 的 Supported interface modes 再次确认含 `monitor`。
+  - 因此此前的反复 `error -71` / `Service connection timeout` / `vbus vsafe5v
+    fail` 指向旧 Type-C 转接头/线缆链路，不是 AR9271、ath9k_htc 或 monitor 缺陷；
+    新转接头下正常使用。没有做长时间 soak，只确认到上述检查时刻一直在线。
 - 以上是 live rootfs 修复，不是已重建的 from-zero 镜像：手机当前
   rootfs 已写入 `/lib/modules/7.2.0/extra/p103`、固件包以及恢复的
   display-manager 链接；D 盘 `out/from-zero/` 的 zst/sparse rootfs 与

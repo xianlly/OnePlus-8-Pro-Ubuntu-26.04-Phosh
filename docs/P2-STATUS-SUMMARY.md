@@ -42,8 +42,10 @@
 > 480M 直连时 uvcvideo 自动绑定，Snapshot 以 `HDH Webcam USB (V4L2)` 建流，
 > ffmpeg 1280×720 取帧成功、最高 1920×1080；AR9271 固件 1.4 成功，wiphy 含
 > monitor，切换到 monitor/2437MHz 后 8 秒抓 6494 帧（231 beacon/17 BSSID），
-> 恢复 managed。当前 hub 只有 12M 全速：相机限 160×120，AR9271 probe 被拒；
-> 直连网卡另有供电/线缆型 error -71 断链，建议带供电的 480M hub。已两次冷启动
+> 恢复 managed。最初那个 hub 只有 12M 全速：相机限 160×120，AR9271 probe 被拒；
+> 旧 Type-C 转接头直连另有供电/线缆型 error -71 断链；**21:40 换新的转接头后
+> 直连稳定，GNOME 设置顶部已出现 QCA6390 / AR9271 两个网卡切换项，可选中
+> AR9271 扫描网络，wiphy 仍含 monitor（旧转接头/线缆问题已解决）。** 已两次冷启动
 > 验证模块保留、相机自动加载；另恢复被用户侧 apt dist-upgrade 指到 gdm3 的
 > display-manager → greetd（第一次重启暴露，第二次冷启动 greetd/phoc 自动启动）。
 > build-kernel.sh 与 phosh.list 已写入 from-zero 配置，但现有 v6 镜像未重打；
