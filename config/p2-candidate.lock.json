@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "status": "v5-from-zero-clean-candidate: fresh-mmdebstrap-P1 + fresh-kernel-build + full-userland-camera-flathub-sensors; flashed-and-two-cold-boots-plus-app-roundtrip-verified; workflows-added-but-not-run-on-github; public-OTA-path-and-other-hardware-not-fully-retested",
-  "date": "2026-12-27T09:35:00+08:00",
+  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement",
+  "date": "2026-12-27T11:20:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
-    "source_rootfs": "v5 from-zero: fresh Ubuntu resolute arm64 Phosh mmdebstrap tar built in 2514.9s, extracted into a new rootfs; finalize + runtime-tools + Phosh runtime package upgrade (Stevia 0.58/UIM) + full Nura userland build (including camera-spa linked libcamera 0.8) + device overlay + Nura firmware overlay (local-only 483 files/273MB) + owner-local voicecal/TA/sensor data + seeded local Flatpak/AppStream cache + fresh kernel 7.2.0 stage and Ubuntu initramfs. Built by build/p2-from-zero-build.sh; still includes compile deps because no clean purge step.",
+    "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
     "raw_file": "/home/xiany/oneplus-debian-phosh-work/from-zero/images/ubuntu-resolute-phosh.img",
     "raw_location_note": "WSL Debian native ext4; the 8GiB raw is not copied to D: to save space. D out/from-zero/ has zst, sparse, boot.img, dtbo.img, SHA256SUMS and BUILD-INFO.txt; native copies also remain under from-zero/images.",
     "raw_size_bytes": 8589934592,
-    "raw_sha256": "f143bb907966f37bb50a578bb575912d87d0803740f31cc04de88c3ec53ba94c",
+    "raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
     "compressed_file": "out/from-zero/ubuntu-resolute-phosh.img.zst",
-    "compressed_size_bytes": 1554438068,
-    "compressed_sha256": "b623ba4a37003f5f0b862c4cc4bbca6ecdc3e65c8117da0ea5b2eba94d3455b0",
+    "compressed_size_bytes": 1554417500,
+    "compressed_sha256": "321d109c9f63912d5955d87443d496be9f4237f05448c84e1b8db8b5856d4cd1",
     "sparse_file": "out/from-zero/ubuntu-resolute-phosh.sparse.img",
-    "sparse_size_bytes": 4354343808,
-    "sparse_sha256": "82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3",
+    "sparse_size_bytes": 4354352000,
+    "sparse_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
     "filesystem": "ext4",
     "filesystem_uuid": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "label": "oneplus-phosh",
-    "e2fsck": "clean (e2fsck -fn: 110276/524288 files, 1114930/2097152 blocks, 0.1% non-contiguous)",
-    "used_blocks": 1114930,
-    "free_blocks": 982222,
+    "e2fsck": "clean (e2fsck: 110280/524288 files, 1114932/2097152 blocks, 0.1% non-contiguous)",
+    "used_blocks": 1114932,
+    "free_blocks": 982220,
     "total_blocks": 2097152,
     "inodes": 524288,
-    "inodes_used": 110276,
+    "inodes_used": 110280,
     "installed_packages": 1635,
     "desktop_files_counted": 105,
     "rootfs_initrd": {
@@ -37,7 +37,18 @@
     "rootfs_contains_local_sensor_data": true,
     "rootfs_contains_flathub_appstream": true,
     "rootfs_contains_camera_spa0_8": true,
-    "from_zero": true
+    "from_zero": true,
+    "power_fix": {
+      "battery_gsettings_timeout_seconds": 900,
+      "battery_type": "suspend",
+      "ac_gsettings_timeout_seconds": 0,
+      "ac_type": "suspend",
+      "dconf_sha256": "ceae208dc89a1d056dc67e31ec952548e195aa66491522cf72f8f46bfa3062f5",
+      "modem_wakeup_off_service_sha256": "148a47121331c8d75c402d7d5a1d98cf30a5bd71d16efe96fe2b9fddf17da161",
+      "modem_wakeup_off_script_sha256": "d71d0f839b312ffb83f8750b0da40a4b15fc9d5285b7d8380d97bcf347f4271f",
+      "ordering": "After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service; Before=sleep.target; WantedBy=multi-user.target sleep.target",
+      "files": "build/device-files/modem-wakeup-off(.service), build/configure-mobian-power-policy.sh; overlay + p2-rootfs-build step 07b-mobian-power-policy"
+    }
   },
   "boot": {
     "file": "out/from-zero/boot.img",
@@ -114,8 +125,8 @@
     "ota_fetch_default": "ENABLE_OTA_FETCH default=1 in build/apply-nura-device-overlay.sh (oneplus-ota-fetch enabled for public/GitHub builds). Local v2 build explicitly used ENABLE_OTA_FETCH=0 with local backups."
   },
   "clean_candidate_rebuild": {
-    "date": "2026-12-27T09:35:00+08:00",
-    "result": "Local from-zero build completed: fresh Ubuntu resolute Phosh rootfs tar from mmdebstrap (P1), fresh kernel build from locked tarballs (100 pmaports + 232 kernel patches; 614 .ko.zst; 401 dtbs), full userland build (libssc/iio/libqmi/modemmanager/libcamera/camera-spa/hexagonrpc/libfprint/81voltd/qsee/usb-signaller/networkmanager), runtime packages/Stevia 0.58/UIM, device overlay, Nura firmware overlay, local proprietary+sensor data, kernel+initramfs, 8GiB ext4 raw/zstd/sparse, boot.img and dtbo.img. Flashed debian + boot_a (not dtbo/boot_b). Two cold boots + app roundtrip passed: boot prefix acb245..., camera0.8 five tuning, six sensors, Flathub search+timer, USB/mobile/qbootctl, Switch to Phosh 2.1. GitHub Actions workflow added but not run remotely; public OTA path not executed.",
+    "date": "2026-12-27T11:20:00+08:00",
+    "result": "v6: from-zero v5 rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s) after user reported v4 midnight 67% -> 08:00 6% (~7.6%/h). Live v5 2-minute-timeout test auto-suspended 02:15:25->02:19:24Z (239s, success 0->1, battery 62->62, modem recovered/mobile reconnected). Final v6 image re-flashed after ordering fix confirmed wakeups stay disabled after oneplus-mhi-retry and gsettings persist. boot.img unchanged.",
     "build_scripts": [
       "build/install-phosh-runtime-packages.sh",
       "build/configure-mobian-input-sources.sh",
@@ -190,7 +201,10 @@
       "from_zero_first_boot": "Fresh v5 booted at 2026-12-27T01:14Z start; systemd running/mobile stable at 01:23:24Z. uname 7.2.0 #114 postmarketos-qcom-sm8250 SMP PREEMPT Sat Dec 26 22:47:22 CS; boot_a prefix acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80; boot_a full 3c506bcb...; dtbo_a e227e0c8... unchanged. identity files: camera-spa 950c..., usb-signaller 2b30..., qsee, fastrpc exists. Camera logs: libcamera v0.8.0 + all five tuning; light 88.8 lux, accel 0.739/-1.527/9.687. Timer initially failed 'No such ref' (before WiFi restored); manual start after WiFi restored succeeded: GPG summary+commit, Pulled appstream2/aarch64, 7s, 11.7MB. Flathub search 51.1. systemd --failed empty. qbootctl _a.",
       "from_zero_second_cold_boot": "systemctl reboot via USB 2026-12-27T01:24:13Z; USB NCM came back after 19s; state running/mobile stable at 01:26:54Z. WiFi auto-connected; timer auto success (Pulled appstream2/aarch64 from flathub); libcamera v0.8.0 + five tuning files for pipewire+wireplumber; six sensors: accel 0.739/-1.532/9.691, light 91.8 lux, proximity FAR, gyro -0.933/0.421/0.773, mag 262.94/64.65/28.42 uT, compass 285.04 deg; Flathub search 51.1; state running/0 failed; qbootctl _a.",
       "from_zero_android_roundtrip": "After from-zero second boot, fastboot set_active b -> ColorOS b; installed Switch to Phosh 2.1 with new boot hash acb245...; app showed all [OK]/PREFLIGHT_OK; clicked switch; ADB gone, USB ping back in 10s; state running/mobile stable; kernel 7.2.0 #114; boot prefix acb245..., dtbo e227..., camera/sensor/flathub still OK; timer over WiFi pulled appstream2. v5 remains on slot a.",
-      "from_zero_public_gap": "The added build-full-candidate.yml workflow was not run on GitHub (no remote). Local from-zero used ENABLE_OTA_FETCH=0 + local-only Nura firmware, voice/sensor backups, seeded Flatpak state, WiFi. Public default OTA path (ENABLE_OTA_FETCH=1) and public CI still need validation."
+      "from_zero_public_gap": "The added build-full-candidate.yml workflow was not run on GitHub (no remote). Local from-zero used ENABLE_OTA_FETCH=0 + local-only Nura firmware, voice/sensor backups, seeded Flatpak state, WiFi. Public default OTA path (ENABLE_OTA_FETCH=1) and public CI still need validation.",
+      "v6_auto_suspend_live_v5": "After enabling modem-wakeup-off on live v5 (wakeup sysfs all disabled) and temporarily setting battery timeout 120 while unplugged (Discharging, battery 62%): systemd-logind auto-suspend at 02:15:25Z -> PM suspend entry s2idle -> 02:19:24Z exit by user power key = 239s; suspend_stats.success 0->1, fail stayed2 (two earlier EBUSY charging attempts); battery62->62. After wake oneplus-modem-resume-recover: no modem after resume/restarting ModemManager 02:19:29, modem recreated02:19:34, mobile connected02:19:41. Restored timeout to900. RTC wakealarm not reliable (board RTC epoch 1970); user power key woke. This proves automatic s2idle stays asleep once wakeups are disabled.",
+      "v6_final_first_boot": "Final image (raw5997222b..., sparse8dbd2455..., boot547fc unchanged) flashed 33/33 x128M 78.596s; cold boot reached running/mobile stable; systemctl --failed empty; gsettings battery900/'suspend'/AC0/'suspend'; modem-wakeup-off enabled and ran; mhi0/mhi1/modem PCI wakeups all disabled after stable boot. No full-night battery percentage measurement after v6 yet. WiFi hotspot not found so local WiFi profile not reconnected after final flash; USB NCM normal, charging64.",
+      "v6_scope": "v6 final cold boot only checks persistence of fix; the 239s automatic s2idle measurement was on live v5 after applying the same service+dconf. No long overnight measurement on v6, no post-v6 audio/calls/sleep-wake modem calls/SMS test. Disabling modem wake means incoming calls/SMS cannot wake during sleep."
     },
     "honest_limits": [
       "Local from-zero Ubuntu build completed and booted, but public/GitHub from-zero was NOT run: no git remote; new build-full-candidate.yml workflow is unexecuted. Local run used local-only Nura firmware tree (483 files/273MB), local voice/sensor backups, Flatpak state seed, and restored WiFi profile. Public ENABLE_OTA_FETCH=1 path and GitHub runner still untested.",
@@ -200,7 +214,7 @@
       "v5 boot.img changed boot_a prefix to acb245...; Switch to Phosh 2.0 now correctly refuses. Rebuilt 2.1 pins acb245... and was verified b->a. Actual dtbo_a remains old e227...; generated from-zero dtbo 78af... was not flashed (would invalidate preflight). Further boot/dtbo changes require updating the switch app hash and rebuilding.",
       "local /tmp is tmpfs 3.4GB: full phosh.list mmdebstrap needs TMPDIR outside /tmp; driver sets WORK_DIR/tmp. Avoid D: drvfs for img2simg/assemble (stalls); build/assemble on WSL native ext4 then copy."
     ],
-    "revision": "v5-from-zero; supersedes v4 in previous_clean_candidate_v4",
+    "revision": "v6-power-standby; supersedes v5 in previous_clean_candidate_v5",
     "flathub_bootstrap": {
       "prior_success": "2026-12-25 on Nura (Alpine/Flatpak 1.18.6): installed flatpak + flatpak-systemd + gnome-software-plugin-flatpak + flatpak-xdg-utils; added official Flathub GPG via flatpakrepo then URL to USTC; plain appstream update stuck on uncached upstream objects, so used a throwaway localhost Range proxy. Old docs: D:/oneplus8pro-snapshots/repo/oneplus8pro-trixie/docs/NURA-FLATPAK-2026-12-25.md; old proxy code copied into this repo.",
       "why_plain_retry_failed": "On Debian v2 with WiFi, plain flatpak update --appstream repeatedly timed out/stalled after writing a Flathub commit or fetching a delta part (also with official URL, http2=false, --no-static-deltas, clean staging).",
@@ -259,12 +273,12 @@
         "prefix_22831104_sha256": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80"
       },
       "image": {
-        "raw_sha256": "f143bb907966f37bb50a578bb575912d87d0803740f31cc04de88c3ec53ba94c",
-        "zst_sha256": "b623ba4a37003f5f0b862c4cc4bbca6ecdc3e65c8117da0ea5b2eba94d3455b0",
-        "zst_size_bytes": 1554438068,
-        "sparse_sha256": "82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3",
-        "sparse_size_bytes": 4354343808,
-        "e2fsck": "110276/524288 files, 1114930/2097152 blocks, free 982222, 0.1% non-contiguous"
+        "raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
+        "zst_sha256": "321d109c9f63912d5955d87443d496be9f4237f05448c84e1b8db8b5856d4cd1",
+        "zst_size_bytes": 1554417500,
+        "sparse_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
+        "sparse_size_bytes": 4354352000,
+        "e2fsck": "110280/524288 files, 1114932/2097152 blocks, free 982220, 0.1% non-contiguous"
       },
       "local_only_inputs_used": [
         "Nura firmware tree extracted from validated reference rootfs: 483 files / 273 MB (via /tmp/p1 Nura ext4 /usr/lib/firmware; source not in Git)",
@@ -282,17 +296,26 @@
         "img2simg/assemble output on D: drvfs stalled (>5min at 0 bytes); local OUT_DIR moved to WSL native ext4 and copied completed outputs to D. Use native filesystem for assembly, not /mnt/d."
       ],
       "static_verification": "ext4: camera-spa 231808 B sha 950c5c8e..., libcamera 0.8; usb-signaller 4307736 B sha 2b30d95f...; qsee; NetworkManager wwan plugin; fastrpc user present; sensor registry seeded 604; dconf user present; AppStream cache present; boot.img unpack verifies kernel/ramdisk/dtb hashes/header/cmdline.",
-      "boot_validation": "flashed sparse to debian (17/17, 73.15s) and boot_a (41,115,648 B; flash OK; 194s total fastboot), no dtbo/super/persist/GPT/boot_b. Reboot -> USB NCM in ~8s; systemd reached running and mobile stable; uname 7.2.0 #114 ...; boot_a prefix acb245..., dtbo_a still e227...; WiFi profile restored then auto/reconnect; resize2fs to 20971520 blocks. First boot timer initially no ref (before WiFi restore), manual timer after WiFi succeeded 7s; second cold boot timer auto succeeded; camera plugin 950c... five tuning; sensors six; Flathub search 51.1; qbootctl marked successful. No failed units."
+      "boot_validation": "flashed sparse to debian (17/17, 73.15s) and boot_a (41,115,648 B; flash OK; 194s total fastboot), no dtbo/super/persist/GPT/boot_b. Reboot -> USB NCM in ~8s; systemd reached running and mobile stable; uname 7.2.0 #114 ...; boot_a prefix acb245..., dtbo_a still e227...; WiFi profile restored then auto/reconnect; resize2fs to 20971520 blocks. First boot timer initially no ref (before WiFi restore), manual timer after WiFi succeeded 7s; second cold boot timer auto succeeded; camera plugin 950c... five tuning; sensors six; Flathub search 51.1; qbootctl marked successful. No failed units.",
+      "v6_rebuild": {
+        "build_end_utc": "2026-12-27T02:51:27Z",
+        "reason": "user reported v4 overnight drain 67% at midnight ->6% at08:00 (~7.6%/h); v4/v5 lacked modem-wakeup-off and had AC auto-suspend=900 (EBUSY while charging).",
+        "fix": "modem-wakeup-off service + battery900/ac0 policy; final unit After oneplus-mhi-retry + bootstrap + ModemManager",
+        "ordering_discovered": "v6 intermediate boot had wakeup flags re-enabled after the early oneshot because oneplus-mhi-retry.service unbinds/rebinds PCI at 02:43:22->31; after adding After=oneplus-mhi-retry the flags remained disabled through stable boot. Do not remove that ordering.",
+        "flash": "final v6 sparse flash after one USB transfer failure (256M chunk10/17 AdbWriteEndpointSync error; fastboot endpoint hung, user rebooted bootloader via keys); retry -S128M flash debian 33/33 OK 78.596s; no boot partition change",
+        "first_boot_final": "systemd running/mobile stable; failed units empty; battery Charging 64%; wakeup mhi0/mhi1/0002:01:00.0 all disabled after stable; gsettings 900/suspend + AC0; service enabled/run after oneplus-mhi-retry.",
+        "wifi_note": "v6 image has no WiFi creds. local profile restored live but 'Xiaomi Pad 5' hotspot became not found/DHCP unavailable; USB NCM works. Saved profile in live /etc will auto-connect when hotspot is back."
+      }
     }
   },
   "current_device_state": {
-    "date": "2026-12-27T09:35:00+08:00",
-    "state": "v5 from-zero clean candidate: fresh P1 rootfs+kernel+all userland rebuilt; flashed, two cold boots + Android Switch to Phosh 2.1 roundtrip verified; camera0.8 five tuning, six sensors, Flathub, USB/mobile/qbootctl pass",
-    "rootfs_sha256": "82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3",
-    "rootfs_raw_sha256": "f143bb907966f37bb50a578bb575912d87d0803740f31cc04de88c3ec53ba94c",
+    "date": "2026-12-27T11:20:00+08:00",
+    "state": "v6 from-zero power-fix candidate on slot a, running/mobile stable; modem-wakeup-off + battery-only auto-suspend persisted; final cold boot wakeups disabled",
+    "rootfs_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
+    "rootfs_raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
     "boot_sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
     "active_slot": "a",
-    "wifi": "v5 second boot WiFi auto-connected; after 2.1 roundtrip 192.168.7.72/24; local profile only, not in image",
+    "wifi": "final v6 image has no WiFi creds. Restore script installed the local Xiaomi Pad 5 profile into live /etc, but hotspot was not found afterward (no DHCP); USB NCM works. Profile remains for next time hotspot is on; not in image.",
     "usb": "Windows USB\\VID_1D6B&PID_0103\\POSTMARKETOS Composite OK + UsbNcm Host Device #34 OK; adapter 172.16.42.2/24; SSH mobian@172.16.42.1 works",
     "ext4_on_device": {
       "blocks": 20971520,
@@ -300,17 +323,18 @@
       "df": "79G total, 4.2G used, 75G avail",
       "resized_online": true
     },
-    "systemd": "running; 0 failed units after v5 first/second cold boots and after 2.1 switch roundtrip",
+    "systemd": "running; 0 failed units on final v6 first boot; mobile stable; USB NCM works",
     "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active both v5 boots; second boot ssccli: accel 0.739/-1.532/9.691 m/s2, light 91.8 lux, proximity FAR, gyro -0.933/0.421/0.773, mag 262.94/64.65/28.42 uT, compass 285.04 deg",
     "mobile": "oneplus-mobile-connect reached mobile up and stable on v3 second boot (wait script count=1); earlier v2 both boots attempt2 stable",
     "qbootctl": "v3 second boot: SLOT _a already marked successful + Marked boot successful",
     "flathub": "local AppStream cache seeded from v4; v5 first boot timer failed before WiFi restore (success exit due wrapper), manual timer after WiFi succeeded 7s/11.7MB; second cold boot timer auto succeeded; flatpak search Calculator 51.1. Actual app install not tested.",
     "usb_notify": "usb-moded-notify user unit active/Event USB connected in logs; user visually confirmed popup on v1; v3 popup not separately user-confirmed.",
-    "known_gap": "GitHub Actions from-zero/public OTA not run; actual Flathub install/UI not tested; earlier audio/call/SMS/suspend/GNSS/Bluetooth/fingerprint enrollment not all retested on v5; rootfs still contains build toolchain; real release firmware strategy not public.",
+    "known_gap": "no full-night battery % measurement after v6; no long v6 suspend test (239s live v5 auto-suspend success=1); WiFi hotspot currently unavailable; public GitHub workflow still unrun; previous limits unchanged (slim rootfs, public OTA, full hardware retest).",
     "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md",
     "camera": "v5 source-built camera-spa 231808 B sha 950c5c8e... linked libcamera 0.8; both cold boot logs show five tuning files for pipewire+wireplumber; user color confirmation was on the same plugin in v4; v5 not separately re-photographed.",
     "last_android_roundtrip": "fastboot set_active b -> ColorOS b (ADB + Magisk); installed Switch to Phosh 2.0; PREFLIGHT_OK; clicked app switch -> vendor --oplus_switch_slot -> reboot -> v4 a; state running/mobile stable.",
-    "boot_a_prefix_22831104": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80"
+    "boot_a_prefix_22831104": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
+    "power": "v6 final: battery auto-suspend timeout=900s type suspend; AC timeout=0; modem-wakeup-off enabled, After oneplus-mhi-retry/bootstrap/ModemManager; mhi0/mhi1/modem PCI wakeups all disabled after stable cold boot."
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -399,13 +423,13 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
-    "Current candidate is v5 FROM-ZERO (2026-12-27 09:35 CST): fresh mmdebstrap Ubuntu resolute Phosh P1 + fresh kernel from locked tar/patch set + full userland rebuild + local overlays/data. Flashed debian sparse 82d6140f... and boot_a boot.img 547fc213...; two cold boots and Switch to Phosh 2.1 roundtrip passed; systemd running/0 failed. See clean_candidate_rebuild.from_zero.",
-    "From-zero static contents: camera-spa 231808 B sha 950c5c8e... linked libcamera0.8 and five tuning files loaded both boots; usb-signaller 2b30...; qsee-supplicant/loader at /usr/sbin; NetworkManager 1.58 wwan plugin; fastrpc user created by finalize; sensor registry 604; gsettings/dconf user present; boot.img is header v2 with 41,115,648 B and embeds fresh vmlinuz 83e74e95... + initrd d8247195... + dtb.",
-    "v5 boot_a prefix is acb245aabd... (not v4's 6669623c...); actual dtbo_a remains e227e0c8... and was not flashed. Switch to Phosh 2.1 (versionCode 3, sha7f68a590...) pins new boot hash and was verified on device; old 2.0 APK now correctly rejects. Generated from-zero dtbo.img 78af... is byte-identical to Nura reference but NOT flashed.",
-    "v5 testing covered two cold boots + Android Switch app roundtrip: camera0.8 tuning, six sensors (v5 second boot accel0.739/-1.532/9.691, light91.8 lux, FAR, gyro-0.933/0.421/0.773, mag262.94/64.65/28.42, compass285.04), Flathub search+timer, USB POSTMARKETOS NCM/SSH, mobile stable, qbootctl, 80GiB resize. Earlier audio/camera modes/calls/SMS/suspend/GNSS/Bluetooth/fingerprint enrollment were not all retested; actual Flathub install/GNOME Software UI and sensor dynamics untested.",
-    "Local from-zero used local-only inputs: Nura firmware overlay 483files/273MB, voicecal/TA/sensor backups, seeded Flatpak/AppStream cache, restored WiFi profile. These are not in Git. The new .github/workflows/build-full-candidate.yml was added but NOT executed on GitHub; public ENABLE_OTA_FETCH=1 path and public CI still unverified. Workflow also does not wire NURA_FIRMWARE_DIR, so a public run may lack firmware unless that input is supplied.",
-    "From-zero rootfs still contains compile/build dependencies; it is 1635 packages vs v4's 1625 and 110,276 inodes. No slim release rootfs yet. Previous v4 hashes remain in previous_clean_candidate_v4; older v3/v2/v1 in their entries.",
-    "Local lessons: use WORK_DIR/tmp not /tmp for full mmdebstrap (3.4GB tmpfs); don't run img2simg/assemble on /mnt/d drvfs (stalled), run on WSL native ext4 and copy. Switch preflight must be regenerated for every new boot image. Build scripts fixed: pipefail grep-q SIGPIPE, qsee /usr/sbin, NM multiarch wwan path, fastrpc account creation."
+    "Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
+    "User-reported v4 overnight drain midnight 67% -> 08:00 6% (~61% / 8h / 7.6 per hour). v4 journal was overwritten by flashing v5; attribution is strong inference from matching config + old trixie SLEEP.md + v5 reproduction. Root cause: SDX55 MHI/PCIe wakeup every 2-4s aborts s2idle; AC auto-suspend=900 also produced EBUSY attempts while charging. Not normal usage drain.",
+    "Power fix in image: build/device-files/modem-wakeup-off installs script + unit disabled mhi0/mhi1/0002:01:00.0 wakeups, ordered After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service, Before=sleep.target; build/configure-mobian-power-policy.sh sets battery900s/suspend, AC0. On v6 final first boot to running: all three wakeups disabled, settings readback900/0, unit enabled, systemd failed empty.",
+    "Live v5 validation (same fix): after unplug/discharging, 120s test timeout -> automatic s2idle 02:15:25Z to 02:19:24Z =239s (woke by user power key), success 0->1, fail stayed2 from earlier charging EBUSY, battery62->62. After resume oneplus-modem-resume-recover restarted MM; modem recreated and mobile connected. No long overnight battery % measurement on v6 yet; RTC wake alarm unreliable; final v6 only cold-boot persistence checked.",
+    "Tradeoffs: disabling modem wakeups means incoming calls/SMS cannot wake the phone during sleep. Resume workaround restarts ModemManager and mobile IP changes. AC auto-suspend is deliberately off; battery-only idle 15min -> s2idle. v6 final has no WiFi credentials; hotspot 'Xiaomi Pad 5' was not found after final flash, so live profile saved but no WiFi IP currently (USB NCM works; hotspot needs to be back).",
+    "Final v6 flash: one 256M-chunk USB transfer failed at chunk10/17 AdbWriteEndpointSync (22) and fastboot command endpoint hung until user key reboot to bootloader; -S128M retry flashed debian 33/33 OK 78.596s. boot_a/dtbo/super/GPT/persist untouched. Intermediate v6 rebuild hashes 832b.../bba... are superseded by final 5997.../8dbd...; do not deliver them.",
+    "Still limited: GitHub Actions build-full-candidate workflow unrun; local from-zero uses non-git Nura firmware (483files/273MB), local voice/sensor/Flatpak cache, WiFi profile; public OTA unverified; rootfs contains build deps 1635 packages; actual Flathub install/UI and full audio/camera modes/calls/SMS/suspend-GNSS-BT-fingerprint retest on v6 not done. Previous v5 hashes retained in previous_clean_candidate_v5."
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -431,7 +455,7 @@
   "android_switch_tool": {
     "date": "2026-12-27T09:35:00+08:00",
     "name": "Switch to Phosh (adapted from the user-verified switch-to-linux-android app)",
-    "status": "verified on current v5 from-zero: Android ColorOS b -> Ubuntu Phosh a by app button; returned to v5 running + mobile stable",
+    "status": "Switch to Phosh 2.1 verified on from-zero v5; boot.img/prefix acb245... unchanged in v6 so 2.1 still matches",
     "source": "tools/switch-to-linux-android/",
     "doc": "docs/P2-SWITCH-TOOL.md",
     "apk": "out/switch-to-linux-android/SwitchToPhosh-2.1-debug.apk",
@@ -488,5 +512,13 @@
     "sparse_sha256": "a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f",
     "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
     "validation": "v4 booted twice; camera-spa0.8/tuning loaded both times and user confirmed colors; sensors six read; Flathub search+timer pass; Switch to Phosh 2.0 verified b->a. Before from-zero."
+  },
+  "previous_clean_candidate_v5": {
+    "note": "first local from-zero candidate (2026-12-27 morning). Booted twice + Switch to Phosh 2.1 roundtrip; superseded by v6 power fix after user reported overnight v4 drain 67%->6%. v5 itself still had SDX55 wakeup aborting s2idle and AC auto-suspend=900.",
+    "raw_sha256": "f143bb907966f37bb50a578bb575912d87d0803740f31cc04de88c3ec53ba94c",
+    "zstd_sha256": "b623ba4a37003f5f0b862c4cc4bbca6ecdc3e65c8117da0ea5b2eba94d3455b0",
+    "sparse_sha256": "82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3",
+    "boot_sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
+    "android_switch": "Switch to Phosh 2.1 verified; boot hash acb245... remains identical in v6"
   }
 }

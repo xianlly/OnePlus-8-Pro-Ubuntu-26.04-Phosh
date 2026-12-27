@@ -1,0 +1,16 @@
+[Unit]
+Description=Keep SDX55 PCIe/MHI from aborting s2idle
+# At boot the MHI modem is reset/re-enumerated by oneplus-mhi-retry (its PCI
+# unbind/rebind after bootstrap) and the driver re-enables its wakeup bits.
+# Run only after that reset has finished (and after ModemManager has seen the
+# modem), otherwise an early oneshot is undone by the rebind. sleep.target
+# still starts this oneshot again before every suspend as a belt-and-braces check.
+After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service
+Before=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/modem-wakeup-off
+
+[Install]
+WantedBy=multi-user.target sleep.target

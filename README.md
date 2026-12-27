@@ -5,7 +5,25 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
-> **2026-12-27 09:35 当前状态（v5，from-zero 已真机验证）**：本地真正从
+> **2026-12-27 11:20 当前状态（v6，待机耗电修复）**：用户反馈 v4 午夜 67% →
+> 08:00 6%（约 7.6%/小时）。定位为 **SDX55 PCIe/MHI 每 2–4 秒把 SoC 从 s2idle
+> 唤醒**（旧 trixie `SLEEP.md` 已有同一问题），同时 GNOME 的 AC 自动挂起=900s 在
+> 充电时还会 EBUSY 失败。v6 在 v5 from-zero rootfs 上加入
+> `build/device-files/modem-wakeup-off`（禁 mhi0/mhi1/modem PCI wakeup；
+> After=oneplus-mhi-retry.service/bootstrap/ModemManager，Before=sleep.target）
+> 和 `configure-mobian-power-policy.sh`（电池 900s→suspend，AC=0）。v5 live 实测：
+> 拔 USB 后 120s 测试超时自动 s2idle **239 秒**（02:15:25→02:19:24Z，被电源键唤醒），
+> `suspend_stats.success 0→1`，电量 62%→62%，醒来 ModemManager 自动重建、mobile 重连。
+> **最终 v6 镜像** raw `5997222b…`、sparse
+> `8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add`、
+> zstd `321d109c…`；boot.img 仍是 `547fc213…`（未变，Switch to Phosh 2.1 仍匹配）。
+> 最终 v6 已刷（128M 块 33/33，78.6s）并冷启动到 running：wakeup 三者保持 disabled，
+> 策略读回 900/0。**未再做整夜电量测量**；详细证据/取舍/中间 ordering 踩坑见
+> [P2-STANDBY-POWER.md](docs/P2-STANDBY-POWER.md)。取舍：睡眠期间 modem 不能唤醒
+> 来电/短信；resume 会重启 ModemManager；AC 不自动挂起。最终 v6 尚无 WiFi profile，
+> 本地热点 Xiaomi Pad 5 当前不在范围（USB NCM 正常）。
+>
+> **上一版 v5（2026-12-27 09:35，from-zero 首次；已被上面的 v6 取代）**：本地真正从
 > **新 mmdebstrap Ubuntu Phosh P1 + 新编译内核 + 全量重建 userland** 产出并刷入；
 > 两次冷启动 + Switch to Phosh 2.1 往返通过。rootfs raw `f143bb90…`、sparse
 > `82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3`；rootfs 已
@@ -216,8 +234,9 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`config/kernel-build.lock.json`](config/kernel-build.lock.json)、[`config/boot-layout.json`](config/boot-layout.json) | 内核输入/构建锁定、Android boot v2 参数与 rootfs UUID |
 | [`docs/P2-REPRODUCIBILITY.md`](docs/P2-REPRODUCIBILITY.md) | 已脚本化的设备 overlay 与仍未脚本化的构建边界 |
 | [`docs/P2-FROM-ZERO.md`](docs/P2-FROM-ZERO.md) | v5 from-zero 本地构建/刷机/两次冷启动实测与剩余限制 |
+| [`docs/P2-STANDBY-POWER.md`](docs/P2-STANDBY-POWER.md) | v6 待机耗电修复：SDX55 wakeup 中止 s2idle 的根因、239 秒自动休眠实测、取舍与最终 hashes |
 | [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
-| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5 boot hash）、预检与真机验证（反向仍用 fastboot） |
+| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5/v6 相同 boot hash）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检

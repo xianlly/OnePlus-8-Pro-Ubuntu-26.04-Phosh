@@ -1,13 +1,23 @@
-# P2 大总结 / 当前状态（2026-12-27 09:35 CST，v5 from-zero）
+# P2 大总结 / 当前状态（2026-12-27 11:20 CST，v6 待机修复）
 
-**v5 = 真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
+**v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
+根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
+且 GNOME 的 AC 自动挂起=900s 在充电时 EBUSY。v6 在 v5 的 fresh P1 + 新内核上加入
+`modem-wakeup-off`（禁 mhi0/mhi1/modem PCI wakeup，unit After=oneplus-mhi-retry/
+bootstrap/ModemManager，Before=sleep.target）和 mobian 策略（battery900s suspend、
+AC0）。live v5 实测自动 s2idle 239 秒、success 0→1、电量 62→62%，醒来 modem 恢复。
+最终 v6 raw `5997222b…`、sparse `8dbd2455…`、zstd `321d109c…`，boot.img 仍
+`547fc213…`；已刷并冷启动确认 wakeup 三者保持 disabled、策略 900/0。暂无整夜新测量。
+详见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。
+
+**上一版 v5 = 首次真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
 7.2.0 内核（614 个 `.ko.zst`、401 DTB）+ 全量 userland 重编 + overlay/firmware/
 local data/Flatpak cache + fresh Ubuntu initramfs + 8GiB ext4 + fresh boot.img。
 已刷 `debian` 和 `boot_a`，两次冷启动及 Switch to Phosh 2.1 往返通过。当前 **slot a
 v5 正在运行**。详版 [P2-FROM-ZERO.md](P2-FROM-ZERO.md)，机器可读 lock 见
 [`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)。
 
-## 0. 当前设备（v5 from-zero）
+## 0. 上一版 v5 from-zero 设备（历史；当前 v6 见文首与 P2-STANDBY-POWER.md）
 
 - sparse `82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3`
   （4,354,343,808 B）；raw `f143bb9079…`；zstd

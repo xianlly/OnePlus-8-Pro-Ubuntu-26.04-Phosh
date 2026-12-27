@@ -1,5 +1,11 @@
 # P2 真机硬件验收记录（2026-12-26，持续更新）
 
+> **v6 待机修复（2026-12-27 11:20，当前）**：用户报告 v4 午夜 67% → 08:00 6%。
+> 根因 SDX55 MHI/PCIe wakeup 每 2–4s 中止 s2idle；v6 加 modem-wakeup-off
+> + battery900/AC0。live v5 自动 s2idle 239 秒 success0→1、62→62%，醒来 modem
+> 恢复；最终 v6 冷启动确认 wakeup 三者 disabled、策略900/0。尚缺整夜新测量；
+> 详见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。下面 v5/v4 记录为历史。
+
 设备：OnePlus 8 Pro IN2020，serial `c392981e`。A 槽为 Linux（`debian` 分区，80 GiB），
 Android b 槽仍可启动。`super`、`boot_b`、`dtbo_b` 未改。前序首启记录见
 [P2-FIRST-BOOT-DEBUG.md](P2-FIRST-BOOT-DEBUG.md)。本文是之后通过 Wi‑Fi SSH 的实测。

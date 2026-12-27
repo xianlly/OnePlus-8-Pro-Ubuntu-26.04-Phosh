@@ -1,5 +1,12 @@
 # Nura 功能基线与验收矩阵
 
+> **v6 待机修复（2026-12-27 11:20，当前）**：用户报告 v4 夜间掉电约 7.6%/h；
+> 根因是 SDX55 MHI/PCIe wakeup 每 2–4s 中止 s2idle，且 AC 自动挂起在充电时
+> EBUSY。v6 已加入 modem-wakeup-off 与 battery900/AC0 策略；live 实测自动 s2idle
+> 239 秒 success 0→1、电量 62→62%，最终 v6 冷启动确认 wakeup 保持 disabled。
+> 详见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。下面各行中的 v5 复测保留为历史，
+> 当前产物 hashes 以 lock 与 P2-STANDBY-POWER 为准。
+
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。

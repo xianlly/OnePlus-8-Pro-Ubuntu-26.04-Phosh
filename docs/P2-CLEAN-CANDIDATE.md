@@ -1,6 +1,7 @@
 # P2 clean candidate rebuild（v4 历史记录，已被 v5 from-zero 取代）
 
-> **当前候选是 2026-12-27 的 v5 from-zero。** 本文件保留 v4 的 prepared-rootfs
+> **当前候选是 2026-12-27 的 v6 from-zero + 待机修复（见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)）；**
+> 本文件保留 v4 的 prepared-rootfs
 > 重建记录作对比；v5 从全新 mmdebstrap P1 + 新内核 + 全量 userland 重编，两次冷启动
 > 及 Switch to Phosh 2.1 往返通过。当前 hashes、验证和限制见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)；v4 hashes 在 lock 的 previous_clean_candidate_v4。

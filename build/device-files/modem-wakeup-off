@@ -1,0 +1,19 @@
+#!/bin/sh
+# Keep the SDX55 PCIe/MHI modem from aborting s2idle every ~2-4 seconds.
+# Reused from the earlier oneplus8pro-trixie SLEEP.md fix. Trade-off: the
+# modem can no longer wake the phone for incoming calls/SMS while asleep.
+set -u
+for dev in /sys/bus/mhi/devices/mhi*/power/wakeup \
+           /sys/bus/pci/devices/0002:01:00.0/power/wakeup; do
+    [ -e "$dev" ] || continue
+    cur=$(cat "$dev" 2>/dev/null || true)
+    if [ "$cur" = enabled ]; then
+        if printf 'disabled\n' > "$dev" 2>/dev/null; then
+            echo "modem-wakeup-off: disabled $dev"
+        else
+            echo "modem-wakeup-off: could not disable $dev" >&2
+            exit 1
+        fi
+    fi
+done
+exit 0

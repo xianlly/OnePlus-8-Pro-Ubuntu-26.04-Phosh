@@ -1,5 +1,12 @@
 # P2 from-zero 构建（2026-12-27，v5）：从干净 rootfs 到真机启动
 
+> **后续（2026-12-27 11:20，当前 v6）**：v5 从 from-zero 生成后，用户报告 v4
+> 夜间 67%→6% 的耗电。v5 的 fresh rootfs 加入 modem-wakeup-off 与 battery900/AC0
+> 策略后重建为 **v6**，已刷最终镜像并验证冷启动 wakeup 保持 disabled；详见
+> [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。本文件下面保留 v5 from-zero 的
+> 完整构建/首次启动记录；**当前产物 hashes 以 P2-STANDBY-POWER / lock 为准**，
+> v5 hashes 在 lock `previous_clean_candidate_v5`。
+
 这是此前一直挂起的 from-zero 复测结果。**本轮实际上从新的 mmdebstrap rootfs 和
 重新编译的内核开始，完整产出并刷入了 v5 candidate，两次冷启动和 Android 切换
 往返都通过。** 它不再使用 prepared P1 probe rootfs，也不再沿用旧的内核 staging。
@@ -8,7 +15,7 @@
 Flatpak cache 和 WiFi profile；新增的 GitHub Actions workflow **尚未远程执行**，
 public OTA 路径还没有端到端跑过。详见末尾“仍未验证”。
 
-## 结果 / v5 当前候选
+## 结果 / v5 初次 from-zero 候选（历史）
 
 | 文件 | 大小（bytes） | SHA-256 |
 |---|---:|---|

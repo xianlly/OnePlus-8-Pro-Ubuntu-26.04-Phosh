@@ -173,6 +173,8 @@ run_step 06-device-overlay \
         bash "$REPO/build/apply-nura-device-overlay.sh" "$ROOTFS" "$PMAPORTS_APPLIED"
 run_step 07-finalize-after-overlay \
     run_chroot /bin/bash /mnt/from-zero-repo/build/finalize-ubuntu-rootfs.sh
+run_step 07b-mobian-power-policy \
+    bash "$REPO/build/configure-mobian-power-policy.sh" "$ROOTFS"
 if [ "${LOCAL_BACKUP:-0}" = 1 ]; then
     run_step 08-local-backup-data do_local_injection
 fi

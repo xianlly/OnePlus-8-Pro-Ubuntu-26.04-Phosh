@@ -1257,3 +1257,54 @@
   workflow 没接 NURA_FIRMWARE_DIR 获取；rootfs 仍含 build deps（1635 packages）；
   旧 live 音频/相机模式/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v5 全复测；
   Flathub app install/UI 与 sensor 动态行为未测。
+
+## 2026-12-27 09:47–11:20 — 待机耗电根因与 v6 修复
+
+- 用户报告：昨晚 v4 午夜 67%，今早 08:00 仅 6%（8h 掉 61%，~7.6%/h）。这是异常。
+  先查 live：v5（刚刷）充电中 60/64%，`/sys/power/mem_sleep=[s2idle]`、gsettings
+  battery timeout=900/suspend、**AC timeout 也 900/suspend**；`suspend_stats`
+  success=0 fail=2 last_errno=-16；MHI0/MHI1/modem PCI wakeup 全 enabled。
+- 查旧仓库 `oneplus8pro-trixie/docs/SLEEP.md`：SDX55 在 0002:01:00.0 的
+  MHI/PCIe wake 每 2–4s 唤醒 SoC，s2idle 立即退出；旧 fix 是 `modem-wakeup-off`
+  （禁 mhi0/mhi1/0002:01:00.0 wakeup），并记录 AC auto-suspend 会在充电时 EBUSY。
+  旧 trixie R10 电源策略也明确 AC=关、battery=15min。v4 日志已被 v5 覆盖，所以
+  对 v4 的归因是强匹配推断，不冒称有 v4 journal。
+- 新 tracked：
+  `build/device-files/modem-wakeup-off`（写 disabled）、
+  `build/device-files/modem-wakeup-off.service`、
+  `build/configure-mobian-power-policy.sh`（battery900 suspend、AC0，dconf 读回）;
+  `apply-nura-device-overlay.sh` 安装 script/unit 并 link multi-user+sleep target；
+  `p2-rootfs-build.sh` 新 step `07b-mobian-power-policy`。
+- live v5 先安装服务并 `systemctl enable --now` → 三个 wakeup disabled；调 battery
+  timeout=120、用户拔 USB（Discharging 62%）。**02:15:25Z systemd-logind 自己发起
+  s2idle**（没有手动 suspend）；02:19:24 用户按电源键唤；持续 239 秒，success 0→1、
+  fail 仍2（之前充电 EBUSY），电量62→62。醒来 oneplus-modem-resume-recover:
+  02:19:29 no modem→restart MM，02:19:34 recreated，02:19:41 mobile connected。
+  rtc alarm /sys wakealarm 回读空、RTC epoch 1970，不可靠；电源键唤成功。测后 restore
+  live timeout=900。结论：真正睡住，不再数秒醒。
+- 固化时发现 ordering 竞态：中间 v6（832b…/bba…，已废弃）冷启动后 mhi0/PCI
+  wakeup 又 enabled。日志：modem-wakeup-off 早于 `oneplus-mhi-retry.service`
+  （bootstrap 后00:32:59..02:43:31 unbind/rebind PCI完成 modem firmware load）会
+  被驱动重新 enable。先加 After=bootstrap+ModemManager 仍被 mhi-retry 覆盖；最终
+  unit 加 **After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service
+  ModemManager.service; Before=sleep.target; WantedBy=multi-user.target sleep.target**。
+  重启 live 后冷启动到 running：三个 wakeup 全 disabled；service journal disabled 行在
+  mhi-retry 之后。最终 unit sha148a4712…、script d71d0f83…、dconf ceae208d…。
+- v6 重建同 from-zero rootfs（P1/内核/initrd 完全不变）只改电源文件；重新 assemble
+  得到最终 raw 5997222b…、zstd 321d109c…(1,554,417,500B)、sparse 8dbd2455…
+  (4,354,352,000B)，e2fsck 110280files/1114932blocks clean；boot.img 仍
+  547fc213…、prefix acb245…、dtbo 未刷。拷贝 D out/from-zero 与 C 备份。
+- 过程中 D 盘被 WSL VHDX 挤满至2.97GB（vhdx D:\WSL\Debian\ext4.vhdx），一次
+  img2simg 返回 read-only；删除旧 WSL images-v5/中间 images、fstrim 后 shutdown，
+  D 从2.97→19.78GB（回收空块），重新成功。旧 v5 hashes 保留于 lock
+  previous_clean_candidate_v5。最终构建 output /home/.../from-zero/images 并复制 D。
+- 最终刷：首次 -S256M flash 在 chunk10/17 `AdbWriteEndpointSync failed (22)`，
+  fastboot 命令端点挂起，重插/重启USB皆无效；用户实体键重进 bootloader 后恢复。
+  **-S128M** 完整重刷 debian 33/33 OK 78.596s，无 FAILED；未动 boot_a/dtbo。
+  最终 v6 冷启到 running/mobile stable：failed空；wakeup 三者 disabled；battery900/
+  suspend、AC0；服务 enabled。仍**未做整夜电量测量**，239s 实验在 live v5 同修复上。
+- 取舍：禁 modem wake 后睡眠中来电/短信不能唤醒；resume 重启MM mobile IP 变化；
+  AC 不自动挂起。v6 刷后无 WiFi 凭据，p92 restore 装回 profile 但热点 Xiaomi Pad 5
+  不在范围 (`The Wi-Fi network could not be found`)，所以当前无 WiFi IP；USB NCM 正常。
+  新增 docs/P2-STANDBY-POWER.md、lock v6/power_fix、README/STATUS/FEATURE/HARDWARE
+  顶部；更新工作日志。待提交。

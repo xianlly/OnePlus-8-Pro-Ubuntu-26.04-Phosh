@@ -196,6 +196,11 @@ WantedBy=multi-user.target
 UNIT
 install -Dm644 "$NURA/modem/sdx55-gnss-sleep.service" "$ROOTFS/etc/systemd/system/sdx55-gnss-sleep.service"
 install -Dm644 "$NURA/modem/ModemManager-sdx55.conf" "$ROOTFS/etc/systemd/system/ModemManager.service.d/sdx55.conf"
+# The SDX55 PCIe/MHI wakeups fire every ~2-4s on battery and immediately end
+# s2idle; without this, GNOME's 15min auto-suspend never stays asleep and the
+# phone drains ~7-8%/hour (same root cause/fix as the old trixie SLEEP.md).
+install -Dm755 "$REPO/build/device-files/modem-wakeup-off" "$ROOTFS/usr/local/sbin/modem-wakeup-off"
+install -Dm644 "$REPO/build/device-files/modem-wakeup-off.service" "$ROOTFS/etc/systemd/system/modem-wakeup-off.service"
 mkdir -p "$ROOTFS/usr/local/share/dbus-1/services"
 printf '[D-BUS Service]\nName=org.mobian_project.CallAudio\nExec=/usr/local/bin/sdx55-callaudiod\n' \
     > "$ROOTFS/usr/local/share/dbus-1/services/org.mobian_project.CallAudio.service"
@@ -296,6 +301,8 @@ link_unit multi-user.target sdx55-sim.service /etc/systemd/system/sdx55-sim.serv
 link_unit multi-user.target sdx55-callaudio.service /etc/systemd/system/sdx55-callaudio.service
 link_unit sleep.target sdx55-gnss-sleep.service /etc/systemd/system/sdx55-gnss-sleep.service
 link_unit sleep.target oneplus-modem-resume-recover.service /etc/systemd/system/oneplus-modem-resume-recover.service
+link_unit multi-user.target modem-wakeup-off.service /etc/systemd/system/modem-wakeup-off.service
+link_unit sleep.target modem-wakeup-off.service /etc/systemd/system/modem-wakeup-off.service
 link_unit timers.target oneplus-mobile-connect.timer /etc/systemd/system/oneplus-mobile-connect.timer
 link_unit timers.target oneplus-flathub-appstream.timer /etc/systemd/system/oneplus-flathub-appstream.timer
 link_unit multi-user.target oneplus-flathub-sjtu.service /etc/systemd/system/oneplus-flathub-sjtu.service
