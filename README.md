@@ -22,6 +22,11 @@
 > [P2-STANDBY-POWER.md](docs/P2-STANDBY-POWER.md)。取舍：睡眠期间 modem 不能唤醒
 > 来电/短信；resume 会重启 ModemManager；AC 不自动挂起。最终 v6 尚无 WiFi profile，
 > 本地热点 Xiaomi Pad 5 当前不在范围（USB NCM 正常）。
+> **2026-12-27 存储清理**：最新 v6 只保留 D 盘 `out/from-zero`（zst/sparse/boot/dtbo）；
+> WSL raw 原件（可由 zstd 还原，raw hash 5997222b…）、旧 v4/v5 镜像/构建树和 `.work`
+> 旧日志已删；C 盘重复副本删除。C 可用 46.17→51.68GB，D 可用 6.74→50.40GB。保留
+> `.work/src`、本地 sensor/ODM 数据、Nura firmware/flatpak seed 与手机备份；详见
+> [P2-STORAGE-CLEANUP.md](docs/P2-STORAGE-CLEANUP.md)。
 >
 > **上一版 v5（2026-12-27 09:35，from-zero 首次；已被上面的 v6 取代）**：本地真正从
 > **新 mmdebstrap Ubuntu Phosh P1 + 新编译内核 + 全量重建 userland** 产出并刷入；
@@ -235,6 +240,7 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/P2-REPRODUCIBILITY.md`](docs/P2-REPRODUCIBILITY.md) | 已脚本化的设备 overlay 与仍未脚本化的构建边界 |
 | [`docs/P2-FROM-ZERO.md`](docs/P2-FROM-ZERO.md) | v5 from-zero 本地构建/刷机/两次冷启动实测与剩余限制 |
 | [`docs/P2-STANDBY-POWER.md`](docs/P2-STANDBY-POWER.md) | v6 待机耗电修复：SDX55 wakeup 中止 s2idle 的根因、239 秒自动休眠实测、取舍与最终 hashes |
+| [`docs/P2-STORAGE-CLEANUP.md`](docs/P2-STORAGE-CLEANUP.md) | 2026-12-27 清理：保留最新 v6 与重建输入，删除旧候选/中间树/重复副本；D/C 空间释放记录 |
 | [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
 | [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5/v6 相同 boot hash）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |

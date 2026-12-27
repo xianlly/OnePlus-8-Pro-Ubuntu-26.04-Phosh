@@ -1308,3 +1308,34 @@
   不在范围 (`The Wi-Fi network could not be found`)，所以当前无 WiFi IP；USB NCM 正常。
   新增 docs/P2-STANDBY-POWER.md、lock v6/power_fix、README/STATUS/FEATURE/HARDWARE
   顶部；更新工作日志。待提交。
+
+## 2026-12-27 11:24–11:40 — 存储清理（保留最终 v6，删历史调试）
+
+- 用户要求“更新表单，更新仓库，保留最新数据，删除历史无用的调试数据，释放D盘C盘空间”。
+- 清理前：C 可用46.17GB、D 可用6.74GB。D 的关键目标是 WSL `ext4.vhdx`（逻辑147.68GB，
+  旧构建使其宿主占用大）；`from-zero`26GB、旧 p2-clean14GB、旧 p1 8.5GB、旧 kernel6.7GB、
+  kernel-ci-test1.9GB、nura raw/sparse2.85GB、from-zero 的 P1 tar/rootfs/kernel-work 等；
+  D `.work`1.274GB包含约650个旧脚本/日志/参考缓存。C 有 v6 重复副本5.54GB。
+- 先验证再删：D `out/from-zero` 的 zst/sparse/boot/dtbo 哈希与 lock 一致；D/C 两份
+  v6 全部同名文件逐一 SHA 相等；`zstd -dc D/out/...img.zst | sha256sum` = raw
+  `5997222b…`（删除 WSL raw 前确认可无损还原）。
+- WSL 清理：先把 `p2-clean/rootfs/var/lib/flatpak` 复制为 `from-zero/flatpak-state`
+  （110MB，最新 AppStream seed，旧 FLATPAK_STATE_DIR 不再存在）；保留
+  from-zero/nura-firmware273MB、kernel-out142MB、rootfs-state markers、p92-local-wifi8KB。
+  删除 from-zero/images9.7G、rootfs4.3G、kernel-work6.7G、p1 tar3.0G、libssc-restore2.6M、
+  nura-p2-root.ext4 1.33G；删除旧 p2-clean14G/p1 8.5G/kernel6.7G/kernel-ci-test1.9G/
+  kernel-out-test/nura-rootfs raw1.84G+sparse1.01G。WSL workspace 59G→524MB。
+  然后 fstrim -av（896.9GiB trimmed）+ wsl --shutdown 让 sparse VHDX 回收宿主块。
+- D `.work`：保留 `src`450.8MB（源码准备树）、`android-vendor-config`7.8MB、
+  `p92-local-sensors`2MB 与手机备份路径；删除其余650项0.885GB（p98/p99日志、旧
+  nura-install-ref/pmaports/p1/pipewire/stevia等）。
+- C：删除重复目录 `C:\Users\xiany\OnePlus8Pro-Phosh-v6-artifacts`（7文件5.54GB，已逐
+  文件确认与D相等）；手机备份 `Desktop\...\phone-firmware.tar` 未动。
+- 结果：C 51.68GB available（+5.51GB）；D 50.40GB available（+43.66GB，已含 shutdown）。
+  WSL VHDX logical还147.68GB但宿主占用块已回收。D `D:\oneplus8pro-snapshots`27.6GB是旧
+  外部参考快照，未动（不是本轮 repo scratch）。旧 v4/v5 artifacts已删，只保留 hashes/docs。
+- 更新 `out/from-zero/SHA256SUMS` 为相对路径且只列实际保留的 zst/sparse/boot/dtbo；
+  raw hash 以注释/doc/lock 保留（`zstd -d`还原）。BUILD-INFO/paths 加清理注记。
+  新增 docs/P2-STORAGE-CLEANUP.md；README/STATUS/FROM-ZERO/STANDBY顶部；lock
+  rootfs.raw_file=null + raw_recovery + storage_cleanup + warnings，prev v4/v5标记
+  artifacts removed。待提交。

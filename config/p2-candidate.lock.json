@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement",
-  "date": "2026-12-27T11:20:00+08:00",
+  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free)",
+  "date": "2026-12-27T11:40:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
-    "raw_file": "/home/xiany/oneplus-debian-phosh-work/from-zero/images/ubuntu-resolute-phosh.img",
-    "raw_location_note": "WSL Debian native ext4; the 8GiB raw is not copied to D: to save space. D out/from-zero/ has zst, sparse, boot.img, dtbo.img, SHA256SUMS and BUILD-INFO.txt; native copies also remain under from-zero/images.",
+    "raw_file": null,
+    "raw_location_note": "Raw 8GiB deleted in 2026-12-27 cleanup; WSL from-zero/images removed. D out/from-zero retains zstd/sparse/boot/dtbo/SHA256SUMS/e2fsck/BUILD-INFO. Recreate raw from zstd and check the recorded hash.",
     "raw_size_bytes": 8589934592,
     "raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
     "compressed_file": "out/from-zero/ubuntu-resolute-phosh.img.zst",
@@ -48,7 +48,16 @@
       "modem_wakeup_off_script_sha256": "d71d0f839b312ffb83f8750b0da40a4b15fc9d5285b7d8380d97bcf347f4271f",
       "ordering": "After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service; Before=sleep.target; WantedBy=multi-user.target sleep.target",
       "files": "build/device-files/modem-wakeup-off(.service), build/configure-mobian-power-policy.sh; overlay + p2-rootfs-build step 07b-mobian-power-policy"
-    }
+    },
+    "raw_retained": false,
+    "raw_recovery": {
+      "from": "out/from-zero/ubuntu-resolute-phosh.img.zst",
+      "command": "zstd -d out/from-zero/ubuntu-resolute-phosh.img.zst -o ubuntu-resolute-phosh.img",
+      "expected_raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
+      "expected_size_bytes": 8589934592,
+      "verification": "Before deleting WSL raw, `/usr/bin/zstd -dc D/out/from-zero/ubuntu-resolute-phosh.img.zst | sha256sum` produced exactly this raw hash."
+    },
+    "retained_artifact_dir": "D:/Oneplus-debian-phosh/out/from-zero"
   },
   "boot": {
     "file": "out/from-zero/boot.img",
@@ -278,7 +287,11 @@
         "zst_size_bytes": 1554417500,
         "sparse_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
         "sparse_size_bytes": 4354352000,
-        "e2fsck": "110280/524288 files, 1114932/2097152 blocks, free 982220, 0.1% non-contiguous"
+        "e2fsck": "110280/524288 files, 1114932/2097152 blocks, free 982220, 0.1% non-contiguous",
+        "raw_retained": false,
+        "retained_dir": "out/from-zero",
+        "raw_recovery": "zstd -d out/from-zero/ubuntu-resolute-phosh.img.zst -> raw sha256 5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7 (verified by streaming before cleanup)",
+        "manifest_note": "out/from-zero/SHA256SUMS rewritten after cleanup to relative paths for retained zst, sparse, boot.img, dtbo.img only (raw noted in comment)"
       },
       "local_only_inputs_used": [
         "Nura firmware tree extracted from validated reference rootfs: 483 files / 273 MB (via /tmp/p1 Nura ext4 /usr/lib/firmware; source not in Git)",
@@ -423,6 +436,7 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
+    "Storage cleanup 2026-12-27 11:40 CST: only final v6 delivery remains in D out/from-zero (zstd/sparse/boot/dtbo + manifests). WSL raw8GiB and old build trees removed; zstd verified to reproduce raw hash5997222b... before deletion. D free 6.74->50.40GB; C free 46.17->51.68GB. WSL v6 kernel-out/nura-firmware/flatpak-state and D .work source/local backups kept; old external snapshots and phone backup untouched. See docs/P2-STORAGE-CLEANUP.md.",
     "Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
     "User-reported v4 overnight drain midnight 67% -> 08:00 6% (~61% / 8h / 7.6 per hour). v4 journal was overwritten by flashing v5; attribution is strong inference from matching config + old trixie SLEEP.md + v5 reproduction. Root cause: SDX55 MHI/PCIe wakeup every 2-4s aborts s2idle; AC auto-suspend=900 also produced EBUSY attempts while charging. Not normal usage drain.",
     "Power fix in image: build/device-files/modem-wakeup-off installs script + unit disabled mhi0/mhi1/0002:01:00.0 wakeups, ordered After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service, Before=sleep.target; build/configure-mobian-power-policy.sh sets battery900s/suspend, AC0. On v6 final first boot to running: all three wakeups disabled, settings readback900/0, unit enabled, systemd failed empty.",
@@ -511,7 +525,8 @@
     "zstd_sha256": "3308e619b9a955f204161c0a917b8428cf7e81a4fb114ad91f7cac8382ab5f60",
     "sparse_sha256": "a97bfb3691af866b1970f88136f34255560d911de57543985979a09bddf8d32f",
     "boot_sha256": "60d58973c46d6c71e1dbc8777748b1173c8a1e8c769db08faecd8cb2771fc81f",
-    "validation": "v4 booted twice; camera-spa0.8/tuning loaded both times and user confirmed colors; sensors six read; Flathub search+timer pass; Switch to Phosh 2.0 verified b->a. Before from-zero."
+    "validation": "v4 booted twice; camera-spa0.8/tuning loaded both times and user confirmed colors; sensors six read; Flathub search+timer pass; Switch to Phosh 2.0 verified b->a. Before from-zero.",
+    "artifacts_removed_in_cleanup": true
   },
   "previous_clean_candidate_v5": {
     "note": "first local from-zero candidate (2026-12-27 morning). Booted twice + Switch to Phosh 2.1 roundtrip; superseded by v6 power fix after user reported overnight v4 drain 67%->6%. v5 itself still had SDX55 wakeup aborting s2idle and AC auto-suspend=900.",
@@ -519,6 +534,45 @@
     "zstd_sha256": "b623ba4a37003f5f0b862c4cc4bbca6ecdc3e65c8117da0ea5b2eba94d3455b0",
     "sparse_sha256": "82d6140f4cbce11f1c1a8d3cf8f6e5008757119a36e0d092364bce610c411af3",
     "boot_sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
-    "android_switch": "Switch to Phosh 2.1 verified; boot hash acb245... remains identical in v6"
+    "android_switch": "Switch to Phosh 2.1 verified; boot hash acb245... remains identical in v6",
+    "artifacts_removed_in_cleanup": true
+  },
+  "storage_cleanup": {
+    "date": "2026-12-27T11:40:00+08:00",
+    "doc": "docs/P2-STORAGE-CLEANUP.md",
+    "windows_free_gb": {
+      "C": {
+        "before": 46.17,
+        "after": 51.68,
+        "freed": 5.51
+      },
+      "D": {
+        "before": 6.74,
+        "after": 50.4,
+        "freed": 43.66
+      }
+    },
+    "kept_final_artifacts": [
+      "out/from-zero/ubuntu-resolute-phosh.img.zst (321d109c..., 1,554,417,500B)",
+      "out/from-zero/ubuntu-resolute-phosh.sparse.img (8dbd2455..., 4,354,352,000B)",
+      "out/from-zero/boot.img (547fc213..., 41,115,648B)",
+      "out/from-zero/dtbo.img (78af... 272B)",
+      "out/from-zero/e2fsck.log, BUILD-INFO.txt, SHA256SUMS (manifest rewritten to retained relative files)"
+    ],
+    "raw_removed": "WSL from-zero/images raw8GiB deleted; zstd was verified to decompress to exact raw sha 5997222b... before deletion; recovery command/size/hash in rootfs.raw_recovery.",
+    "kept_rebuild_inputs": [
+      "D:/.work/src (~451MB prepared source trees)",
+      "D:/.work/android-vendor-config (7.8MB)",
+      "D:/.work/p92-local-sensors (2MB)",
+      "WSL from-zero/nura-firmware (273MB extracted local Nura firmware tree)",
+      "WSL from-zero/flatpak-state (110MB copied from old p2-clean before deletion; new FLATPAK_STATE_DIR)",
+      "WSL from-zero/kernel-out (142MB kernel staging), rootfs-state markers, WSL p92-local-wifi (8KB)",
+      "C: Desktop phone-firmware.tar owner backup untouched"
+    ],
+    "deleted_wsl": "from-zero/images 9.7GB, rootfs 4.3GB, kernel-work 6.7GB, p1 3.0GB, libssc-restore, nura-p2-root.ext4 1.33GB; old p2-clean 14GB (v4 rootfs+images-v4), old p1 8.5GB, kernel 6.7GB, kernel-ci-test 1.9GB, kernel-out-test, nura-rootfs.raw.sparse 2.85GB. WSL workspace 59GB -> 524MB.",
+    "deleted_D_work": "650 old log/script/cache entries = 0.885GB; kept only src, android-vendor-config, p92-local-sensors.",
+    "deleted_C": "C:/Users/xiany/OnePlus8Pro-Phosh-v6-artifacts duplicate (7 files, 5.54GB) after every file hash matched D copy; deleted entire folder.",
+    "wsl_vhdx_after": "Logical ~147.68GB sparse VHDX; fstrim -av then wsl --shutdown released host blocks. D free gain reported above is after shutdown.",
+    "left_untouched": "D:/oneplus8pro-snapshots 27.6GB old external reference snapshot (not this repo scratch); C:/ backup phone-firmware.tar; user apps/data."
   }
 }

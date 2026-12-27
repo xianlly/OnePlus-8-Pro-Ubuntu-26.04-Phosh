@@ -6,6 +6,10 @@
 > [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。本文件下面保留 v5 from-zero 的
 > 完整构建/首次启动记录；**当前产物 hashes 以 P2-STANDBY-POWER / lock 为准**，
 > v5 hashes 在 lock `previous_clean_candidate_v5`。
+> **2026-12-27 存储清理**：本文件表中的 v5 artifacts 以及 WSL `from-zero` 的原始
+> raw/rootfs/kernel-work/p1 等构建中间树均已删除（只保留 hashes/文档）；当前只保留
+> D 盘 `out/from-zero` 的 v6 zst/sparse/boot/dtbo。见
+> [P2-STORAGE-CLEANUP.md](P2-STORAGE-CLEANUP.md)。
 
 这是此前一直挂起的 from-zero 复测结果。**本轮实际上从新的 mmdebstrap rootfs 和
 重新编译的内核开始，完整产出并刷入了 v5 candidate，两次冷启动和 Android 切换

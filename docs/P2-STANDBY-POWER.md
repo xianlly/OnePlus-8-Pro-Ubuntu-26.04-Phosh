@@ -77,10 +77,16 @@ MHI0/MHI1/modem PCI wakeup 都 disabled。02:13Z 临时把 battery timeout 设 1
 
 | 文件 | 大小（bytes） | SHA-256 |
 |---|---:|---|
-| WSL raw `from-zero/images/ubuntu-resolute-phosh.img` | 8,589,934,592 | `5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7` |
+| raw（WSL 原件已于 2026-12-27 清理删除；`zstd -dc` 已验证还原为此 hash） | 8,589,934,592 | `5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7` |
 | `out/from-zero/ubuntu-resolute-phosh.img.zst` | 1,554,417,500 | `321d109c9f63912d5955d87443d496be9f4237f05448c84e1b8db8b5856d4cd1` |
 | `out/from-zero/ubuntu-resolute-phosh.sparse.img` | 4,354,352,000 | `8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add` |
 | `out/from-zero/boot.img`（未变） | 41,115,648 | `547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7` |
+
+> **2026-12-27 存储清理**：上表的 WSL raw 原件、WSL 中间构建树、旧 v4/v5 镜像和 C 盘重复副本
+> 已删除；**D 盘 `out/from-zero` 的 zst/sparse/boot/dtbo 是唯一保留的最新交付副本**。zstd
+> 解压流式校验得到 raw hash `5997222b…`，所以 8GiB raw 可由 zstd 还原。删除清单、保留的
+> 重建本地输入和最终空间（D 6.74→50.40GB，C 46.17→51.68GB）见
+> [P2-STORAGE-CLEANUP.md](P2-STORAGE-CLEANUP.md)。
 
 - e2fsck clean：`110280/524288 files (0.1% non-contiguous), 1114932/2097152 blocks`。
 - ext4 内 unit SHA = `148a47121331c8d75c402d7d5a1d98cf30a5bd71d16efe96fe2b9fddf17da161`

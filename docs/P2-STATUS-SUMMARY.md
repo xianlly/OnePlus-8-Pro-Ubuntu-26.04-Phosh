@@ -1,4 +1,4 @@
-# P2 大总结 / 当前状态（2026-12-27 11:20 CST，v6 待机修复）
+# P2 大总结 / 当前状态（2026-12-27 11:40 CST，v6 + 存储清理）
 
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
@@ -9,6 +9,13 @@ AC0）。live v5 实测自动 s2idle 239 秒、success 0→1、电量 62→62%�
 最终 v6 raw `5997222b…`、sparse `8dbd2455…`、zstd `321d109c…`，boot.img 仍
 `547fc213…`；已刷并冷启动确认 wakeup 三者保持 disabled、策略 900/0。暂无整夜新测量。
 详见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。
+
+**2026-12-27 存储清理**：只保留最新 v6 交付副本在 D 盘 `out/from-zero`
+（zst/sparse/boot/dtbo + manifests）；WSL raw 原件、旧 v4/v5 镜像、WSL/P1/内核
+中间树以及 `.work` 旧日志脚本已删，C 盘重复副本已删。zstd 已验证可还原 raw
+hash `5997222b…`。C 可用 46.17→51.68GB，D 可用 6.74→50.40GB；本地重建输入
+（`.work/src`、sensor/ODM 数据、Nura firmware、Flatpak seed、手机备份）保留。
+见 [P2-STORAGE-CLEANUP.md](P2-STORAGE-CLEANUP.md)。
 
 **上一版 v5 = 首次真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
 7.2.0 内核（614 个 `.ko.zst`、401 DTB）+ 全量 userland 重编 + overlay/firmware/
