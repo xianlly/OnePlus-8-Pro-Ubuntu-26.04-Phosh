@@ -27,6 +27,14 @@
 > AF 连续模式仍会记录少量 rescan，用户确认物理抖动消失，本轮不动 AF tuning。
 > 详见 [P2-CAMERA-FOCUS-JITTER.md](P2-CAMERA-FOCUS-JITTER.md)。
 
+> **2026-12-27 19:20 补充：glmark2 只跑第一个场景**。用户所装是 `glmark2-x11`，
+> 通过 Phoc 的 XWayland/GLX 运行；glmark2 2023.01 将任意 X ClientMessage 视作关闭
+> 窗口，首场景后即打印 Score 退出（[上游 #207](https://github.com/glmark2/glmark2/issues/207)，
+> 修复 PR 未合并）。已安装原生 `glmark2-wayland` 并加 `/usr/local/bin/glmark2`
+> wrapper；完整默认 33 场景、rc=0、Score 1126 已验证。仅 live 基准工具配置，不改
+> 内核/GPU 驱动/boot/镜像；旧 terminal 需 `hash -r`。详见
+> [P2-GLMARK2.md](P2-GLMARK2.md)。
+
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
 且 GNOME 的 AC 自动挂起=900s 在充电时 EBUSY。v6 在 v5 的 fresh P1 + 新内核上加入

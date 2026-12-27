@@ -36,6 +36,14 @@
 > rootfs 不含此修复。详见
 > [P2-CAMERA-FOCUS-JITTER.md](docs/P2-CAMERA-FOCUS-JITTER.md)。
 >
+> **2026-12-27 19:20 补充：glmark2 只跑第一个场景**：原 `/usr/bin/glmark2` 是
+> `glmark2-x11`（XWayland/GLX），2023.01 会把任何 X `ClientMessage` 当成关闭窗口，
+> 首个 `[build]` 场景后即退出（[上游 #207](https://github.com/glmark2/glmark2/issues/207)，
+> 修复 PR #224 未合并）。已安装原生 `glmark2-wayland`，并在
+> `/usr/local/bin/glmark2` 加 wrapper 指向它；完整默认 **33 场景/Score 1126** 已跑完。
+> 这是 live 工具配置，不改内核/GPU 驱动/boot/镜像；旧终端需 `hash -r` 或新开终端。
+> 详见 [P2-GLMARK2.md](docs/P2-GLMARK2.md)。
+>
 > **2026-12-27 11:20 当前状态（v6，待机耗电修复）**：用户反馈 v4 午夜 67% →
 > 08:00 6%（约 7.6%/小时）。定位为 **SDX55 PCIe/MHI 每 2–4 秒把 SoC 从 s2idle
 > 唤醒**（旧 trixie `SLEEP.md` 已有同一问题），同时 GNOME 的 AC 自动挂起=900s 在

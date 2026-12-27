@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "2026-12-27 14:55 post-closeout camera focus-jitter fix: v6 from-zero power-fix + AMS678 resolution switcher remain current; the rebuilt initrd's extra qcom_q6v5_pas probe failed before DSP firmware was visible, leaving SLPI offline and the main-camera OIS without its gyroscope stream. Fixed rootfs-only via dsp-firmware.service ExecStartPost -> oneplus-remoteproc-retry (unload/reload qcom_q6v5_pas). Final cold boot 50302a26... brought slpi/cdsp/adsp all running, hexagonrpcd-sdsp/iio-sensor-proxy/ois-gyro active, accel/gyro readable; user opened the camera after cold boot and confirmed no problem. Boot/initrd/kernel/dtb/cmdline/Switch APK were NOT changed (boot still 720a9e6d...). Fix is live rootfs + repo overlay only; D zst/sparse rootfs artifacts unchanged. AF continuous-mode rescan log lines remained but physical violent shake is gone; AF tuning was not changed. v6 from-zero power-fix + user-requested post-closeout AMS678 resolution switcher: Phosh GTK4 app/helper/initrd hook implemented and live-verified; boot.img rebuilt as 720a9e6d... (41,365,504 B, boot_a prefix e7dadde3...; kernel/dtb/cmdline unchanged, ramdisk 81507372...), flashed to boot_a and read back; real reboots verified 1080x2376@120+scale2, 1080x2376@60 keeps scale2, 1440x3168@60+scale3, restore to mode3 1440x3168@120+scale3, all 0 failed units. Switch to Phosh updated to versionCode 4/2.2 APK sha d24635b6..., installed by ADB, PREFLIGHT_OK and real button switch back to Phosh slot a. App/helper/hook are in live v6 rootfs and repo overlay only; D v6 zst/sparse rootfs artifacts are unchanged and do not include them. Waydroid camera remains not pursued. Original closeout context: CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
-  "date": "2026-12-27T14:55:00+08:00",
+  "status": "2026-12-27 19:28: user reported glmark2 exiting after its first scene. /usr/bin/glmark2 was the glmark2-x11 flavor; its 2023.01 NativeStateX11 treats any X ClientMessage as a window-delete event, and Phoc's XWayland sends other ClientMessages (upstream glmark2 issue #207; PR #224 atom-check fix unmerged). Installed glmark2-wayland 2023.01+dfsg-3 on the live phone and added /usr/local/bin/glmark2 wrapper -> /usr/bin/glmark2-wayland. Fresh-shell wrapper ran the full default suite: 33 benchmark scenes, rc=0, Score 1126, 19:22:02->19:27:35, no kernel GPU faults. Original x11 package/binary untouched; hardware/boot/drivers unchanged. Live-only benchmark config; not in from-zero images. 2026-12-27 14:55 post-closeout camera focus-jitter fix: v6 from-zero power-fix + AMS678 resolution switcher remain current; the rebuilt initrd's extra qcom_q6v5_pas probe failed before DSP firmware was visible, leaving SLPI offline and the main-camera OIS without its gyroscope stream. Fixed rootfs-only via dsp-firmware.service ExecStartPost -> oneplus-remoteproc-retry (unload/reload qcom_q6v5_pas). Final cold boot 50302a26... brought slpi/cdsp/adsp all running, hexagonrpcd-sdsp/iio-sensor-proxy/ois-gyro active, accel/gyro readable; user opened the camera after cold boot and confirmed no problem. Boot/initrd/kernel/dtb/cmdline/Switch APK were NOT changed (boot still 720a9e6d...). Fix is live rootfs + repo overlay only; D zst/sparse rootfs artifacts unchanged. AF continuous-mode rescan log lines remained but physical violent shake is gone; AF tuning was not changed. v6 from-zero power-fix + user-requested post-closeout AMS678 resolution switcher: Phosh GTK4 app/helper/initrd hook implemented and live-verified; boot.img rebuilt as 720a9e6d... (41,365,504 B, boot_a prefix e7dadde3...; kernel/dtb/cmdline unchanged, ramdisk 81507372...), flashed to boot_a and read back; real reboots verified 1080x2376@120+scale2, 1080x2376@60 keeps scale2, 1440x3168@60+scale3, restore to mode3 1440x3168@120+scale3, all 0 failed units. Switch to Phosh updated to versionCode 4/2.2 APK sha d24635b6..., installed by ADB, PREFLIGHT_OK and real button switch back to Phosh slot a. App/helper/hook are in live v6 rootfs and repo overlay only; D v6 zst/sparse rootfs artifacts are unchanged and do not include them. Waydroid camera remains not pursued. Original closeout context: CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
+  "date": "2026-12-27T19:28:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
@@ -332,7 +332,7 @@
     }
   },
   "current_device_state": {
-    "date": "2026-12-27T14:55:00+08:00",
+    "date": "2026-12-27T19:28:00+08:00",
     "state": "v6 from-zero power-fix + AMS678 deferred-mode boot on slot a, running; user-selected mode1 (1080x2376@120) + Phosh scale2 since 13:47; camera-jitter rootfs fix installed live and in overlay; final cold boot has slpi/cdsp/adsp running, hexagonrpcd-sdsp + iio-sensor-proxy active, accel/gyro readable, system running with 0 failed units; WiFi DHCP address changed to 192.168.7.216 at this boot",
     "rootfs_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
     "rootfs_raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
@@ -363,7 +363,8 @@
     "waydroid_camera": "no passthrough; user decided not to pursue; research only with no implementation changes",
     "closeout": "original goal was closed 2026-12-27; user then requested and accepted the scope for this one AMS678 resolution-switcher follow-up, now implemented; no blanket reopening of other features/written-camera work",
     "resolution_switcher": "live-installed: /usr/bin/ams678-resolution-switcher, /usr/libexec/ams678-mode-helper, /etc/sudoers.d/ams678-mode, initramfs hook/local-bottom, /usr/share/ams678-mode-switcher/ams678-defer.conf; history shows user applied mode1 scale2 at 13:47 and current /etc/ams678-mode=1, /etc/phosh/phoc.ini scale=2 (previous 13:21 restore-to-mode3 record was superseded by that user action); backup+history retained",
-    "camera_focus_jitter_fix": "rootfs-only: /usr/local/sbin/oneplus-remoteproc-retry + /etc/systemd/system/dsp-firmware.service.d/10-remoteproc-retry.conf; final cold boot retry logs at 14:44:53-54; 0 failed units at 14:55; boot hash unchanged"
+    "camera_focus_jitter_fix": "rootfs-only: /usr/local/sbin/oneplus-remoteproc-retry + /etc/systemd/system/dsp-firmware.service.d/10-remoteproc-retry.conf; final cold boot retry logs at 14:44:53-54; 0 failed units at 14:55; boot hash unchanged",
+    "glmark2": "glmark2-wayland 2023.01+dfsg-3 installed live; /usr/local/bin/glmark2 (0755, 283 B, sha256 63b415547b1958ed2137fb4a894b1c4dcdf194c96b7f0ac614201988bc9d8b35) execs /usr/bin/glmark2-wayland. Full default run 19:22:02->19:27:35 rc=0, 33 benchmark lines, Score1126. /usr/bin/glmark2 is still the glmark2-x11 2023.01 binary and still has the XWayland early-exit bug; existing terminal shells need hash -r or a new terminal. --validate is not all-pass and was not fixed by this workaround."
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -463,7 +464,8 @@
     "Tradeoffs: disabling modem wakeups means incoming calls/SMS cannot wake the phone during sleep. Resume workaround restarts ModemManager and mobile IP changes. AC auto-suspend is deliberately off; battery-only idle 15min -> s2idle. v6 final has no WiFi credentials; hotspot 'Xiaomi Pad 5' was not found after final flash, so live profile saved but no WiFi IP currently (USB NCM works; hotspot needs to be back).",
     "Final v6 flash: one 256M-chunk USB transfer failed at chunk10/17 AdbWriteEndpointSync (22) and fastboot command endpoint hung until user key reboot to bootloader; -S128M retry flashed debian 33/33 OK 78.596s. boot_a/dtbo/super/GPT/persist untouched. Intermediate v6 rebuild hashes 832b.../bba... are superseded by final 5997.../8dbd...; do not deliver them.",
     "Still limited: GitHub Actions build-full-candidate workflow unrun; local from-zero uses non-git Nura firmware (483files/273MB), local voice/sensor/Flatpak cache, WiFi profile; public OTA unverified; rootfs contains build deps 1635 packages; actual Flathub install/UI and full audio/camera modes/calls/SMS/suspend-GNSS-BT-fingerprint retest on v6 not done. Previous v5 hashes retained in previous_clean_candidate_v5.",
-    "POST-CLOSEOUT CAMERA FOCUS-JITTER FIX 2026-12-27 14:55: rebuilt AMS678 initrd's extra qcom_q6v5_pas caused early probe -2 before DSP firmware visible; SLPI offline -> no SSC QMI/gyro -> main-camera OIS shake. Rootfs-only fix: dsp-firmware ExecStartPost -> oneplus-remoteproc-retry reloads qcom_q6v5_pas; final cold boot slpi/cdsp/adsp running, accel/gyro readable, user confirmed camera OK. Boot/initrd/APK hashes unchanged (720a9e6d.../Switch2.2). Live rootfs + repo overlay only; D zst/sparse unchanged and do not include the fix; AF still logs small threshold rescan messages. See docs/P2-CAMERA-FOCUS-JITTER.md"
+    "POST-CLOSEOUT CAMERA FOCUS-JITTER FIX 2026-12-27 14:55: rebuilt AMS678 initrd's extra qcom_q6v5_pas caused early probe -2 before DSP firmware visible; SLPI offline -> no SSC QMI/gyro -> main-camera OIS shake. Rootfs-only fix: dsp-firmware ExecStartPost -> oneplus-remoteproc-retry reloads qcom_q6v5_pas; final cold boot slpi/cdsp/adsp running, accel/gyro readable, user confirmed camera OK. Boot/initrd/APK hashes unchanged (720a9e6d.../Switch2.2). Live rootfs + repo overlay only; D zst/sparse unchanged and do not include the fix; AF still logs small threshold rescan messages. See docs/P2-CAMERA-FOCUS-JITTER.md",
+    "2026-12-27 19:28 glmark2 diagnosis: /usr/bin/glmark2 was glmark2-x11; glmark2 2023.01 treats any X ClientMessage as close under Phoc/XWayland (upstream issue #207, PR #224 unmerged), so only the first scene runs. Installed live glmark2-wayland + /usr/local/bin/glmark2 wrapper -> native Wayland binary. Full default run 33 scenes, rc=0, Score1126, no GPU faults. Existing terminal needs hash -r. /usr/bin/glmark2 unchanged; live-only, not in from-zero images. --validate still reports many failures (separate, not fixed). See docs/P2-GLMARK2.md"
   ],
   "previous_clean_candidate_v1": {
     "note": "previous clean candidate without local sensor data; superseded by v2 sensor-local candidate",
@@ -898,5 +900,68 @@
     },
     "residual": "AF debug after final cold boot still logged 5 Sharpness changed/Focused at messages in about 12 s of main-camera preview (lens 930,960,909,895,1114); user confirmed the violent physical shake is gone. AF tuning and libcamera AF code were deliberately not changed.",
     "current_resolution": "/etc/ams678-mode=1 and /etc/phosh/phoc.ini scale=2 (user applied mode1 scale2 at 13:47, per history.log); unchanged by this camera fix"
+  },
+  "glmark2_wayland_fix": {
+    "date": "2026-12-27T19:28:00+08:00",
+    "doc": "docs/P2-GLMARK2.md",
+    "request": "user gave 192.168.7.196 and said running glmark2 in the terminal had a problem; confirmed the symptom is that only the first benchmark scene runs before exit",
+    "symptom_before_fix": "in the user's Wayland session, /usr/bin/glmark2 printed only [build] use-vbo=false: FPS 475 / FrameTime 2.105 ms then glmark2 Score 474 and exited 0 in about one second, instead of running the default 33-scene suite",
+    "environment": {
+      "host": "oneplus8pro local DNS, 192.168.7.196 at investigation; SSH mobian",
+      "session": "Phosh/Phoc Wayland (XDG_RUNTIME_DIR=/run/user/1000, WAYLAND_DISPLAY=wayland-0), DISPLAY=:0 via XWayland",
+      "gl": "freedreno FD650, OpenGL 4.6 Compatibility Profile, Mesa 26.0.3-1ubuntu1",
+      "installed_before": [
+        "glmark2-x11 2023.01+dfsg-3",
+        "glmark2-data 2023.01+dfsg-3"
+      ],
+      "not_installed_before": [
+        "glmark2-wayland",
+        "glmark2-es2-wayland"
+      ],
+      "apt_candidate_note": "apt-cache policy glmark2: installed none / candidate none; separate glmark2-wayland and glmark2-es2-wayland candidates 2023.01+dfsg-3",
+      "shell_history": "user ran sudo apt install glmark2 followed by glmark2"
+    },
+    "root_cause": [
+      "the glmark2 command was glmark2-x11, an X11/GLX flavor, running through Phoc's XWayland on the Wayland desktop",
+      "glmark2 2023.01 src/native-state-x11.cpp NativeStateX11::should_quit() returns true on any X ClientMessage instead of only WM_DELETE_WINDOW",
+      "Phoc's XWayland/window manager sends other ClientMessages while focusing the window, so after the first scene MainLoop sees should_quit and prints Score/returns 0",
+      "upstream glmark2 issue #207 describes the same immediate-close symptom; PR #224 checks the WM_DELETE_WINDOW atom but was closed without merge, so the packaged 2023.01 flavor retains the bug",
+      "not a GPU hang, thermal throttling, slow performance or a kernel driver fault: no hangcheck/lockup/adreno fault/SMMU fault; FPS was in the expected hundreds; all 33 scenes pass under the native Wayland flavor"
+    ],
+    "external_references": [
+      "https://github.com/glmark2/glmark2/issues/207",
+      "https://github.com/glmark2/glmark2/pull/224"
+    ],
+    "fix_live": {
+      "apt_package": "glmark2-wayland 2023.01+dfsg-3 installed with apt-get install -y --no-install-recommends; glmark2-x11 left installed/unmodified",
+      "native_binary": "/usr/bin/glmark2-wayland (658552 B, sha256 95e80289ff924b8447f558cc6fcf4f84f795132370f99e11f927300ba766bdd5)",
+      "wrapper": "/usr/local/bin/glmark2",
+      "wrapper_size_bytes": 283,
+      "wrapper_sha256": "63b415547b1958ed2137fb4a894b1c4dcdf194c96b7f0ac614201988bc9d8b35",
+      "wrapper_body": "#!/bin/sh\nexec /usr/bin/glmark2-wayland \"$@\"",
+      "path": "/usr/local/bin is before /usr/bin in PATH, so fresh shells resolve glmark2 to the wrapper",
+      "existing_terminal": "an already-open GNOME Console shell may have hashed /usr/bin/glmark2; run hash -r or open a new terminal, or call glmark2-wayland directly",
+      "direct_x11_binary": "/usr/bin/glmark2 remains glmark2-x11 2023.01 (658392 B, sha256 43e841fbf44b54f4573f5a23b9b5b09d973126b1710b55b10ae013781da893fd) and still exits after one scene"
+    },
+    "verification": {
+      "fresh_shell_command_v": "/usr/local/bin/glmark2",
+      "short_run_16s": [
+        "[build] use-vbo=false: FPS: 1380",
+        "[build] use-vbo=true: FPS: 1350"
+      ],
+      "full_run": {
+        "start": "2026-12-27T19:22:02+08:00",
+        "end": "2026-12-27T19:27:35+08:00",
+        "rc": 0,
+        "benchmark_lines": 33,
+        "score": 1126,
+        "output_path_on_phone": "/tmp/p101-glmark-full.out",
+        "journal_errors": "no hangcheck, GPU lockup, adreno fault or SMMU fault during the run"
+      },
+      "final_system": "systemctl is-system-running=running; failed units 0 at 2026-12-27 19:28:05+08:00"
+    },
+    "residual": "glmark2-wayland --validate enumerates all 33 scenes but many texture/shading/etc. entries report Validation: Failure (some Unknown). That is separate from the early-exit complaint and was not changed or investigated to completion; no claim that --validate is all-pass. Normal full default benchmark completed.",
+    "scope": "live-only installation of glmark2-wayland and /usr/local/bin/glmark2 wrapper; no code/overlay/image change, no boot/kernel/DTB/cmdline/initrd/Switch APK change; glmark2 is not a from-zero dependency. Repo records docs/P2-GLMARK2.md plus README/STATUS/WORKLOG/lock only. On reflash reinstall glmark2-wayland and recreate wrapper.",
+    "unrelated_untracked": "Magisk-v31.1.apk in repo root (created 2026-12-27 16:56, before this investigation) was left untouched and not committed"
   }
 }

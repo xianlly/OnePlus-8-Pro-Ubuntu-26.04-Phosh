@@ -1505,3 +1505,32 @@
   zst/sparse rootfs，因此旧产物不含修复，重刷后需重跑 overlay/from-zero。
   新增 docs/P2-CAMERA-FOCUS-JITTER.md；更新 README/STATUS/FEATURE-MATRIX/
   CAMERA-TUNING/RESOLUTION-SWITCHER/WORKLOG/lock。
+
+## 2026-12-27 19:08–19:28 — 诊断：glmark2 只跑第一个场景后退出（glmark2-x11/XWayland）
+
+- 用户给出 192.168.7.196（mDNS `oneplus8pro.local`），报告终端运行 `glmark2` 有问题；
+  经确认现象是只跑第一个场景就退出。`.bash_history` 显示 `sudo apt install glmark2`
+  后执行 `glmark2`；实际 `dpkg -l` 只有 `glmark2-x11 2023.01+dfsg-3` +
+  `glmark2-data`，未装 Wayland flavor；apt 没有 `glmark2` 总包候选。
+- 在用户 Wayland session 复现：`GL_VENDOR freedreno / FD650 / Mesa 26.0.3`，原
+  `/usr/bin/glmark2` 只打印 `[build] use-vbo=false: FPS:475` 后 `Score:474`，
+  约1秒 rc=0；多次同样只一项。`--validate` 也只输出第一项 Failure。内核无 GPU
+  hangcheck/lockup/adreno fault/SMMU fault，温度内存正常；不是 GPU/性能问题。
+- 根因：X11 flavor 的 `NativeStateX11::should_quit()` 把任何 X ClientMessage 都当
+  `WM_DELETE_WINDOW`，Phoc XWayland 发送其它 ClientMessage 后它在首场景结束循环。
+  glmark2 上游 issue #207 同症状；PR #224 检查 `WM_DELETE_WINDOW` atom 但未合并。
+- 验证：从 apt 下载解包 `glmark2-wayland` 到 /tmp 对照，显式三项可连续完成；16s
+  原生 Wayland 运行到第二项。随后 live 安装 `glmark2-wayland 2023.01+dfsg-3`
+  （原 x11 保留），创建 `/usr/local/bin/glmark2` 0755 283B wrapper
+  `exec /usr/bin/glmark2-wayland "$@"`（sha `63b41554…`；PATH /usr/local/bin 优先）。
+  原 terminal 的 bash 路径 cache 要 `hash -r` 或新开 terminal；也可直接
+  `glmark2-wayland`；直接调 `/usr/bin/glmark2` 仍是 X11 问题。
+- 新 SSH shell `command -v glmark2=/usr/local/bin/glmark2`；16s 测到
+  use-vbo=false FPS1380 与 use-vbo=true FPS1350。**完整默认运行 19:22:02→19:27:35
+  rc=0，33 个 benchmark_lines，Score1126**；无 GPU fault，最终 systemd running、
+  0 failed。全 log 在手机 /tmp/p101-glmark-full.out。
+- 附带：`glmark2-wayland --validate` 能枚举33项但很多 `Validation: Failure`
+  （少量 Unknown），与首场景退出不是同一问题，本轮不改 Mesa/不声称 validate 通过。
+- 不改 boot/内核/驱动/镜像；glmark2 是 live 基准工具，apt包和 wrapper 不在 from-zero
+  rootfs/overlay。新增 docs/P2-GLMARK2.md；更新 README/STATUS/WORKLOG/lock。
+  仓库根目录用户另放的未跟踪 `Magisk-v31.1.apk` 未纳入本次提交。
