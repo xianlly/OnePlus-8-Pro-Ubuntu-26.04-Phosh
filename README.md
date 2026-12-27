@@ -12,6 +12,18 @@
 > Android 相机仍是 0 devices。收尾状态、最终文件、重刷注意与已知边界见
 > [`docs/PROJECT-CLOSURE.md`](docs/PROJECT-CLOSURE.md)。
 >
+> **2026-12-27 追加功能：AMS678 分辨率切换工具（Phosh，已真机验证）**：用户随后请求
+> 做旧 trixie 项目同类的切换工具。已新增独立设置应用“屏幕分辨率”、仅限固定命令的
+> root helper、initramfs 启动时读取 `/etc/ams678-mode` 的 Hook，以及备份/恢复。
+> **boot.img 已重建并刷入**：initrd 内保留 AMS678 驱动但延后到根文件系统挂载后，
+> 以所选参数加载；内核/DTB/cmdline 未变。真机依次验证 `1080×2376@120` + Phosh 缩放
+> 2.0、仅改刷新率到 `1080×2376@60`（缩放保持2.0）、`1440×3168@60` + 缩放3.0、
+> 恢复原始 mode3（1440×3168@120、缩放3.0），全部 0 failed units。新 boot.img
+> `720a9e6d…`；Switch to Phosh 更新到 **2.2**（新前缀 `e7dadde3…`）并已实机装包、
+> `PREFLIGHT_OK`、点按钮回到 Phosh a。**应用/helper/initrd hook 仅在 live rootfs 和
+> 仓库构建 overlay；未重打的 v6 sparse/zst 仍不含应用。**详见
+> [P2-RESOLUTION-SWITCHER.md](docs/P2-RESOLUTION-SWITCHER.md)。
+>
 > **2026-12-27 11:20 当前状态（v6，待机耗电修复）**：用户反馈 v4 午夜 67% →
 > 08:00 6%（约 7.6%/小时）。定位为 **SDX55 PCIe/MHI 每 2–4 秒把 SoC 从 s2idle
 > 唤醒**（旧 trixie `SLEEP.md` 已有同一问题），同时 GNOME 的 AC 自动挂起=900s 在
@@ -23,7 +35,8 @@
 > `suspend_stats.success 0→1`，电量 62%→62%，醒来 ModemManager 自动重建、mobile 重连。
 > **最终 v6 镜像** raw `5997222b…`、sparse
 > `8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add`、
-> zstd `321d109c…`；boot.img 仍是 `547fc213…`（未变，Switch to Phosh 2.1 仍匹配）。
+> zstd `321d109c…`；v6 原 boot.img 是 `547fc213…`（**已被上面的 AMS678 boot 重建
+> 取代，现为 `720a9e6d…`，由 Switch to Phosh 2.2 匹配**）。
 > 最终 v6 已刷（128M 块 33/33，78.6s）并冷启动到 running：wakeup 三者保持 disabled，
 > 策略读回 900/0。**未再做整夜电量测量**；详细证据/取舍/中间 ordering 踩坑见
 > [P2-STANDBY-POWER.md](docs/P2-STANDBY-POWER.md)。取舍：睡眠期间 modem 不能唤醒
@@ -40,7 +53,7 @@
 > `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` 与
 > `...MAINLINE...vendor.zip`（SHA-256 已验证）。镜像解压到
 > `/etc/waydroid-extra/images`，`waydroid init -f` 识别预装镜像、`system_ota=None`
-> `vendor_ota=None`（无下载）。当前 Session/Container **RUNNING**，Android 13，
+> `vendor_ota=None`（无下载）。安装验收时 Session/Container **RUNNING**，Android 13，
 > `sys.boot_completed=1`，IP `192.168.240.112`，Android 内能 ping 8.8.8.8 与 curl。
 > 截图验证锁屏/应用抽屉。注意：VANILLA 无 GAPPS；Waydroid 没有相机直通；
 > **重刷 v6 rootfs 会丢 Waydroid**，且安装前需再次 `resize2fs` 到79G。
@@ -261,8 +274,9 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/P2-STORAGE-CLEANUP.md`](docs/P2-STORAGE-CLEANUP.md) | 2026-12-27 清理：保留最新 v6 与重建输入，删除旧候选/中间树/重复副本；D/C 空间释放记录 |
 | [`docs/P2-WAYDROID.md`](docs/P2-WAYDROID.md)、[本地截图](docs/P2-WAYDROID-APPS.png) | 用 C 盘本地 Nura system/vendor 镜像在 v6 live 安装 Waydroid 1.6.3：步骤、hash、运行验证与限制 |
 | [`docs/PROJECT-CLOSURE.md`](docs/PROJECT-CLOSURE.md) | 项目收尾与维护交接：最终 v6 交付文件、live 状态、Waydroid 相机停止项、已知边界与后续反馈方式 |
+| [`docs/P2-RESOLUTION-SWITCHER.md`](docs/P2-RESOLUTION-SWITCHER.md)、[截图](docs/P2-RESOLUTION-SELECTOR.png) | 后收尾追加的 Phosh AMS678 分辨率切换：四模式实测、缩放、备份恢复、initrd/boot 重建与 Switch 2.2 适配 |
 | [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
-| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5/v6 相同 boot hash）、预检与真机验证（反向仍用 fastboot） |
+| [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.2 APK（AMS678 新 boot hash e7dad…）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
 
 ## 本地自检

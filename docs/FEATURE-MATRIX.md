@@ -3,6 +3,8 @@
 > **2026-12-27 项目收尾**：用户确认目标完成，最终交付 **v6**；本表保留为验收证据，
 > 未测/部分通过/未做的项目不因收尾变为通过。Waydroid 相机直通列为**停止项**：仅只读
 > 调研，未实现，Android 仍 0 camera devices。见 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。
+> **收尾后用户追加**：Phosh AMS678 分辨率切换工具已实现并真机验证（四模式、缩放、恢复、
+> 新 boot、Switch 2.2），见 F4 与 [P2-RESOLUTION-SWITCHER.md](P2-RESOLUTION-SWITCHER.md)。
 
 > **v6 待机修复（2026-12-27 11:20，当前）**：用户报告 v4 夜间掉电约 7.6%/h；
 > 根因是 SDX55 MHI/PCIe wakeup 每 2–4s 中止 s2idle，且 AC 自动挂起在充电时
@@ -14,7 +16,7 @@
 **依据**：仅 Nura 参考仓库的
 [README](../reference/nura/README.md)、
 [docs/patches.md](../reference/nura/docs/patches.md) 和对应源文件。
-**状态（2026-12-27 09:35 更新，v5 from-zero）**：本表是目标与验收判据。“当前”列记录的是
+**历史状态段（2026-12-27 09:35，v5 from-zero；最新 v6+分辨率工具见文首与 F4/X01）**：本表是目标与验收判据。“当前”列记录的是
 实机验证结果，并已把 clean from-zero candidate 的复测结果写在相关行。
 **v5**（sparse `82d6140f…`，boot.img `547fc213…`）由全新 mmdebstrap P1 + 新编译
 内核 7.2.0 #114 + 全量重编 userland 构建并刷机。两次冷启动：`libcamera v0.8.0` +
@@ -97,7 +99,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | 参考/实现 | 验收 | 当前 |
 |---|---|---|---|---|
-| X01 | Android ColorOS b 槽 → Ubuntu Phosh a 槽 | `tools/switch-to-linux-android/` 的 Switch to Phosh 2.0 APK；只调用 ColorOS 厂商 `update_engine_client --oplus_switch_slot`，随后重启 | preflight 全 [OK]；点确认后回到 v4 Phosh；保留 fastboot 恢复 | **v4 真机通过**：从 Android b 启动，Magisk 授权后显示 PREFLIGHT_OK，点击切换 → 回 v4 slot a/running/mobile stable/qbootctl 成功；相机、sensor、Flathub 仍正常。APK debug 签名，当前 v4 boot_a hash 已适配 |
+| X01 | Android ColorOS b 槽 → Ubuntu Phosh a 槽 | `tools/switch-to-linux-android/` 的 Switch to Phosh **2.2** APK；只调用 ColorOS 厂商 `update_engine_client --oplus_switch_slot`，随后重启 | preflight 全 [OK]；点确认后回到当前 Phosh；保留 fastboot 恢复 | **2.2 真机通过（v6 + AMS678 新 boot）**：`adb install -r` 2.2 Success，UI `PREFLIGHT_OK` + `boot_a` hash e7dad… 匹配，点按钮/确认后回到 Phosh slot a，systemd 0 failed。历史：v4 的 2.0、v5 的 2.1 也曾通过；boot 重建后旧 APK 已失效并移到 `.work`。详见 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) |
 | X02 | Linux → Android 与机内双向切换 | 外部 fastboot `set_active b` 已验证；`qbootctl -s` 因旧审计的 GPT/XBL/Type GUID 风险禁用 | 能安全回到 Android b 并恢复 | **外部 fastboot 路径通过**（本轮用它进 Android）；**未做**机内一键 Linux→Android，未启用 qbootctl -s，不声称双向 app。详见 [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) |
 
 ## F3. Waydroid Android 容器（2026-12-27 本地镜像安装）
@@ -111,6 +113,16 @@ external provider 无法枚举宿主 Qualcomm CAMSS `/dev/video0..15`，内核�
 `v4l2loopback`/`CONFIG_MEDIA_TEST_SUPPORT`。只做过只读调研；IP 预览与虚拟摄像头
 移植路线均未实现，未改内核/provider/overlay/镜像。详见
 [P2-WAYDROID.md](P2-WAYDROID.md) 与 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。
+
+## F4. AMS678 分辨率切换（2026-12-27 收尾后追加，Phosh）
+
+| ID | 能力 | 实现 | 验收 | 当前 |
+|---|---|---|---|---|
+| R01 | 1080×2376 / 1440×3168 × 60/120 Hz、Phosh 缩放与备份恢复 | 独立 GTK4/Adwaita 应用 `ams678-resolution-switcher`、受限 helper、initramfs local-bottom 读 `/etc/ams678-mode`、`/etc/phosh/phoc.ini` scale | 真实重启进入每种模式；只改刷新率保持缩放；跨档改推荐缩放；恢复原配置 | **通过（live v6 + 新 boot `720a9e6d…`）**：实测 mode1 1080@120 + scale2.0；mode0 1080@60 保持2.0；mode2 1440@60 + scale3.0；恢复 mode3 1440@120、两运行文件删除、scale3.0，全部 0 failed units。截图 [P2-RESOLUTION-SELECTOR.png](P2-RESOLUTION-SELECTOR.png) |
+
+**R01 交付边界**：应用/helper/hook 在 live rootfs 和仓库 overlay；D 盘 zst/sparse rootfs
+未重打、不含工具（新 boot 对无 `/etc/ams678-mode` 的旧 rootfs 回退默认 mode3）。
+每次切换需要重启（不是运行时热切换）；boot 再次改变后需重算 Switch hash。
 
 ## G. Nura 明确的限制（不要求超过）
 

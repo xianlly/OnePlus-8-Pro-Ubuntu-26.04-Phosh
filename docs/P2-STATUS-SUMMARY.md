@@ -5,14 +5,24 @@
 > [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。Waydroid 相机直通已列入停止项：
 > 仅调研、未实现，当前 Android `dumpsys media.camera` 仍为 0 个设备。
 
+> **2026-12-27 收尾后追加：AMS678 分辨率切换工具（Phosh，已真机验证）**。新增独立
+> 设置应用 + root helper + initrd 动态模式 hook；boot.img 重建为 `720a9e6d…`
+> （41,365,504 B），原 `547fc213…` 备份于 `.work/ams678-boot/`。实测 1080×2376@120
+> + 缩放2、1080×2376@60 保持缩放2、1440×3168@60 + 缩放3、恢复原始 mode3 全部
+> 正常（0 failed units）。Switch to Phosh 更新为 2.2（boot 前22,831,104字节
+> `e7dadde3…`），已 ADB 安装、PREFLIGHT_OK、真机点按钮回到 Phosh a。应用/helper/
+> hook 只在 live rootfs 与构建 overlay；D 盘 zst/sparse rootfs 未重打、不含工具。
+> 详见 [P2-RESOLUTION-SWITCHER.md](P2-RESOLUTION-SWITCHER.md)。
+
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
 且 GNOME 的 AC 自动挂起=900s 在充电时 EBUSY。v6 在 v5 的 fresh P1 + 新内核上加入
 `modem-wakeup-off`（禁 mhi0/mhi1/modem PCI wakeup，unit After=oneplus-mhi-retry/
 bootstrap/ModemManager，Before=sleep.target）和 mobian 策略（battery900s suspend、
 AC0）。live v5 实测自动 s2idle 239 秒、success 0→1、电量 62→62%，醒来 modem 恢复。
-最终 v6 raw `5997222b…`、sparse `8dbd2455…`、zstd `321d109c…`，boot.img 仍
-`547fc213…`；已刷并冷启动确认 wakeup 三者保持 disabled、策略 900/0。暂无整夜新测量。
+最终 v6 raw `5997222b…`、sparse `8dbd2455…`、zstd `321d109c…`；**原始 v6** boot.img
+`547fc213…`（现已被上面的 AMS678 重建 `720a9e6d…` 取代）；已刷并冷启动确认 wakeup
+三者保持 disabled、策略 900/0。暂无整夜新测量。
 详见 [P2-STANDBY-POWER.md](P2-STANDBY-POWER.md)。
 
 **2026-12-27 存储清理**：只保留最新 v6 交付副本在 D 盘 `out/from-zero`

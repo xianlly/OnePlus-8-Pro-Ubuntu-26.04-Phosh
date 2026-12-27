@@ -4,6 +4,12 @@
 手机 slot a 上运行的是该 v6 live rootfs（另在线安装了 Waydroid）。之后进入**等待用户
 反馈的维护状态**：不主动继续功能开发，用户报告设备问题后再复现、修复、验证并更新仓库。
 
+> **2026-12-27 收尾后的用户追加**：用户随后请求做旧 trixie 项目同类的分辨率切换工具。
+> 该单独追加项已实现并真机验证（四模式、缩放、备份恢复、initrd 动态模式加载、
+> Switch to Phosh 2.2）。最终 `out/from-zero/boot.img` 已由原 v6 `547fc213…` 重建为
+> `720a9e6d…`；sparse/zst rootfs 未重打、仍不含新应用。详见
+> [P2-RESOLUTION-SWITCHER.md](P2-RESOLUTION-SWITCHER.md)。收尾边界和其余交付说明仍有效。
+
 ## 最终交付在哪里
 
 - **代码、补丁、构建脚本与文档**：本仓库 `D:\Oneplus-debian-phosh` 的 `main` 分支；
@@ -15,13 +21,13 @@
 |---|---:|---|
 | `ubuntu-resolute-phosh.img.zst` | 1,554,417,500 | `321d109c9f63912d5955d87443d496be9f4237f05448c84e1b8db8b5856d4cd1` |
 | `ubuntu-resolute-phosh.sparse.img` | 4,354,352,000 | `8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add` |
-| `boot.img` | 41,115,648 | `547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7` |
+| `boot.img`（收尾后 AMS678 重建；原 v6 `547fc213…`） | 41,365,504 | `720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241` |
 | `dtbo.img`（未刷） | 272 | `78af8503128b8a1bbaffa11dad0853085b81a4f59da4c30fbc67cb206e9bb668` |
 
 - `out/from-zero/BUILD-INFO.txt`、`e2fsck.log`、`SHA256SUMS` 一并保留。
 - WSL raw 8GiB 原件已删；zstd 解压后的 raw SHA-256 为
   `5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7`。
-- 收尾时重新计算上述四个文件的 SHA-256，全部与 `SHA256SUMS` 相等。
+- 收尾时及收尾后 boot 重建/复制完成后都重新计算了四文件 SHA-256，全部与 `SHA256SUMS` 相等。
 - 机器可读最终状态：[`config/p2-candidate.lock.json`](../config/p2-candidate.lock.json)
   （`project_closeout`、`status`、`current_device_state`、`waydroid_local_install`）。
 
@@ -34,7 +40,7 @@
 | [FEATURE-MATRIX.md](FEATURE-MATRIX.md) | 验收矩阵；通过项与未测/部分通过项仍分开记录 |
 | [P2-STORAGE-CLEANUP.md](P2-STORAGE-CLEANUP.md) | 历史清理记录：最终 v6 唯一副本、重建输入与释放空间 |
 | [P2-WAYDROID.md](P2-WAYDROID.md) | live v6 上本地镜像安装 Waydroid 1.6.3、截图与限制 |
-| [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) | Switch to Phosh 2.1（Android b → Phosh a）真机通过记录 |
+| [P2-SWITCH-TOOL.md](P2-SWITCH-TOOL.md) | Switch to Phosh 2.2（Android b → Phosh a）当前记录；2.0/2.1 历史保留 |
 
 ## 当前设备（live v6）与重刷注意
 
@@ -49,6 +55,8 @@
 - 相机可行性调查结束、设备空闲后曾读到 `Session: RUNNING / Container: FROZEN`
   （Waydroid 配置 `suspend_action=freeze`）。这是收尾前最后一次观察，未做
   FROZEN → UI 恢复的再次验收；不把它写成持续 RUNNING。
+- 收尾后分辨率测试多次重启，最终 `waydroid status` 为 `Session: STOPPED`（手动启动的
+  session 不自动重启）。应用/镜像仍在 live rootfs；从 Phosh 应用抽屉打开 Waydroid 即可。
 - v6 最终镜像本身无 WiFi profile/GAPPS；VANILLA 无 Google Play 服务。
 
 ## Waydroid 相机：不实施，仅调研

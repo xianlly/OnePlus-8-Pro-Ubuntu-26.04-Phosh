@@ -1,0 +1,469 @@
+#!/usr/bin/python3
+"""Phosh resolution selector for the OnePlus 8 Pro AMS678UW01 panel."""
+
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk
+
+APP_ID = "org.oneplus8pro.Ams678Resolution"
+HELPER = "/usr/libexec/ams678-mode-helper"
+OUTPUT = "DSI-1"
+
+MODES = (
+    {"id": 0, "width": 1080, "height": 2376, "refresh": 60, "scale": 2.0},
+    {"id": 1, "width": 1080, "height": 2376, "refresh": 120, "scale": 2.0},
+    {"id": 2, "width": 1440, "height": 3168, "refresh": 60, "scale": 3.0},
+    {"id": 3, "width": 1440, "height": 3168, "refresh": 120, "scale": 3.0},
+)
+MODES_BY_ID = {mode["id"]: mode for mode in MODES}
+
+
+def mode_summary(mode):
+    info = MODES_BY_ID.get(mode)
+    if info is None:
+        return "未知"
+    return f"{info['width']} × {info['height']} · {info['refresh']} Hz"
+
+
+def mode_subtitle(mode):
+    if mode in (0, 1):
+        family = "FHD+ 1080p"
+    else:
+        family = "QHD+ 1440p"
+    refresh = "高刷" if MODES_BY_ID[mode]["refresh"] == 120 else "标准刷新率"
+    return f"{family} · {refresh} · 推荐缩放 {MODES_BY_ID[mode]['scale']:g}×"
+
+
+def scale_text(scale):
+    if scale is None:
+        return "由 Phoc 自动决定"
+    return f"{scale:.2f}".rstrip("0").rstrip(".") + "×"
+
+
+def query_phosh_scale():
+    """Read the running DSI-1 output scale from Phoc's Mutter-compatible API."""
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    reply = bus.call_sync(
+        "org.gnome.Mutter.DisplayConfig",
+        "/org/gnome/Mutter/DisplayConfig",
+        "org.gnome.Mutter.DisplayConfig",
+        "GetCurrentState",
+        None,
+        None,
+        Gio.DBusCallFlags.NONE,
+        3000,
+        None,
+    )
+    state = reply.unpack()
+    logical_monitors = state[2]
+    for monitor in logical_monitors:
+        scale = monitor[2]
+        for identity in monitor[5]:
+            if identity[0] == OUTPUT:
+                return float(scale)
+    raise RuntimeError(f"Phosh 没有报告 {OUTPUT} 输出")
+
+
+class ResolutionWindow(Adw.ApplicationWindow):
+    def __init__(self, application):
+        super().__init__(application=application)
+        self.set_title("屏幕分辨率")
+        self.set_default_size(420, 760)
+
+        self.status_data = None
+        self.current_scale = None
+        self.selected_mode = 3
+        self.radios = {}
+        self.busy = False
+
+        toolbar = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        header.set_title_widget(
+            Adw.WindowTitle(title="屏幕分辨率", subtitle="OnePlus 8 Pro · AMS678")
+        )
+        refresh = Gtk.Button.new_from_icon_name("view-refresh-symbolic")
+        refresh.set_tooltip_text("刷新状态")
+        refresh.set_valign(Gtk.Align.CENTER)
+        refresh.connect("clicked", self.on_refresh_clicked)
+        header.pack_end(refresh)
+        self.refresh_button = refresh
+        toolbar.add_top_bar(header)
+
+        page = Adw.PreferencesPage()
+        page.set_title("屏幕分辨率")
+        toolbar.set_content(page)
+        self.set_content(toolbar)
+
+        self.status_group = Adw.PreferencesGroup(title="状态")
+        self.error_row = Adw.ActionRow(title="操作失败", visible=False)
+        self.error_row.add_prefix(Gtk.Image.new_from_icon_name("dialog-error-symbolic"))
+        self.status_group.add(self.error_row)
+        self.current_row = Adw.ActionRow(title="当前运行")
+        self.next_row = Adw.ActionRow(title="下次启动")
+        self.status_group.add(self.current_row)
+        self.status_group.add(self.next_row)
+        self.status_group.set_description("模式由 AMS678 面板驱动在启动时选择；切换在重启后生效。")
+        page.add(self.status_group)
+
+        self.mode_group = Adw.PreferencesGroup(title="面板模式")
+        self.mode_group.set_description("1080p 使用 2× 缩放，1440p 使用 3× 缩放；仅改刷新率时保持当前缩放。")
+        self.radio_group = None
+        for info in MODES:
+            mode = info["id"]
+            row = Adw.ActionRow(title=mode_summary(mode), subtitle=mode_subtitle(mode))
+            radio = Gtk.CheckButton()
+            if self.radio_group is None:
+                self.radio_group = radio
+            else:
+                radio.set_group(self.radio_group)
+            radio.set_valign(Gtk.Align.CENTER)
+            radio.connect("toggled", self.on_mode_toggled, mode)
+            row.add_prefix(radio)
+            row.set_activatable_widget(radio)
+            row.set_use_markup(False)
+            self.mode_group.add(row)
+            self.radios[mode] = radio
+        page.add(self.mode_group)
+
+        self.action_group = Adw.PreferencesGroup(title="应用")
+        self.apply_row = Adw.ActionRow(title="应用并重启")
+        self.apply_button = Gtk.Button(label="应用并重启")
+        self.apply_button.add_css_class("suggested-action")
+        self.apply_button.add_css_class("pill")
+        self.apply_button.set_valign(Gtk.Align.CENTER)
+        self.apply_button.connect("clicked", self.on_apply_clicked)
+        self.apply_row.add_suffix(self.apply_button)
+        self.apply_row.set_activatable_widget(self.apply_button)
+        self.action_group.add(self.apply_row)
+
+        self.restore_row = Adw.ActionRow(title="恢复初始备份并重启")
+        self.restore_button = Gtk.Button(label="恢复")
+        self.restore_button.add_css_class("destructive-action")
+        self.restore_button.add_css_class("pill")
+        self.restore_button.set_valign(Gtk.Align.CENTER)
+        self.restore_button.connect("clicked", self.on_restore_clicked)
+        self.restore_row.add_suffix(self.restore_button)
+        self.restore_row.set_activatable_widget(self.restore_button)
+        self.action_group.add(self.restore_row)
+        page.add(self.action_group)
+
+    # ---------- state / helper calls ----------
+
+    def set_error(self, message=None):
+        if message:
+            self.error_row.set_subtitle(message)
+            self.error_row.set_visible(True)
+        else:
+            self.error_row.set_visible(False)
+
+    def show_error(self, title, message):
+        dialog = Adw.AlertDialog.new(title, message)
+        dialog.add_response("close", "关闭")
+        dialog.set_default_response("close")
+        dialog.set_close_response("close")
+        dialog.connect("response", lambda d, response: d.close())
+        dialog.present(self)
+
+    def helper(self, arguments, privileged=False):
+        command = ["sudo", "-n", HELPER] if privileged else [HELPER]
+        completed = subprocess.run(
+            command + arguments,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            check=False,
+        )
+        if completed.returncode != 0:
+            detail = completed.stderr.strip() or f"退出码 {completed.returncode}"
+            raise RuntimeError(detail)
+        return completed.stdout
+
+    def read_status(self):
+        payload = self.helper(["status"])
+        data = json.loads(payload)
+        if not isinstance(data, dict):
+            raise RuntimeError("helper 返回了无效状态")
+        return data
+
+    def refresh_state(self, initial=False):
+        self.set_error(None)
+        try:
+            self.status_data = self.read_status()
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            self.status_data = None
+            self.set_error(f"无法读取分辨率状态：{error}")
+            self._render_unavailable()
+            return
+
+        scale_error = None
+        try:
+            self.current_scale = query_phosh_scale()
+        except Exception as error:  # Gio/GLib errors have several concrete classes.
+            self.current_scale = None
+            scale_error = f"无法读取 Phosh 缩放：{error}"
+            self.set_error(scale_error)
+
+        status = self.status_data
+        running = status.get("running")
+        configured = status.get("configured")
+        self.current_row.set_subtitle(
+            f"{mode_summary(running)} · 缩放 {scale_text(self.current_scale)}"
+            if running in MODES_BY_ID
+            else "无法读取（面板驱动未加载或状态不可用）"
+        )
+        if configured in MODES_BY_ID:
+            configured_scale = status.get("phoc_scale")
+            pending = self.is_pending(status)
+            suffix = " · 重启后生效" if pending else ""
+            scale_label = scale_text(configured_scale) if configured_scale is not None else "自动"
+            self.next_row.set_subtitle(
+                f"{mode_summary(configured)} · {scale_label}{suffix}"
+            )
+        else:
+            self.next_row.set_subtitle("配置文件内容无法识别，可使用下方“恢复初始备份”")
+
+        if initial or self.selected_mode not in MODES_BY_ID:
+            self.selected_mode = configured if configured in MODES_BY_ID else running
+            if self.selected_mode not in MODES_BY_ID:
+                self.selected_mode = 3
+        radio = self.radios[self.selected_mode]
+        if not radio.get_active():
+            radio.set_active(True)
+        self.update_action_rows()
+
+    def _render_unavailable(self):
+        self.current_row.set_subtitle("不可用")
+        self.next_row.set_subtitle("不可用")
+        self.apply_button.set_sensitive(False)
+        self.restore_button.set_sensitive(False)
+        for radio in self.radios.values():
+            radio.set_sensitive(False)
+
+    def is_pending(self, status):
+        running = status.get("running")
+        configured = status.get("configured")
+        if configured not in MODES_BY_ID:
+            return False
+        # With no mode file the helper reports the driver default (3); after a
+        # restore that can differ from the still-running mode until reboot.
+        if configured != running:
+            return True
+        pending_scale = status.get("phoc_scale")
+        if (
+            pending_scale is not None
+            and self.current_scale is not None
+            and not math.isclose(pending_scale, self.current_scale, abs_tol=0.01)
+        ):
+            return True
+        return False
+
+    def next_boot_mode(self):
+        status = self.status_data
+        if not status:
+            return None
+        configured = status.get("configured")
+        if configured not in MODES_BY_ID:
+            return None
+        # With no /etc/ams678-mode the initramfs hook and the driver both fall
+        # back to mode 3, which helper's "configured" already reports.
+        return configured
+
+    def pending_change(self):
+        """Return (mode, target_scale) that clicking Apply will configure."""
+        status = self.status_data
+        target_mode = self.selected_mode
+        next_mode = self.next_boot_mode()
+        if next_mode is None:
+            return target_mode, None
+        next_scale = status.get("phoc_scale")
+        effective_scale = next_scale if next_scale is not None else self.current_scale
+        target_scale = None
+        if MODES_BY_ID[target_mode]["width"] != MODES_BY_ID[next_mode]["width"]:
+            target_scale = MODES_BY_ID[target_mode]["scale"]
+        # A refresh-only change keeps the current/pending scale.
+        return target_mode, target_scale
+
+    def update_action_rows(self):
+        if not self.status_data:
+            return
+        if self.busy:
+            self.apply_button.set_sensitive(False)
+            self.restore_button.set_sensitive(False)
+            return
+
+        for radio in self.radios.values():
+            radio.set_sensitive(True)
+        target_mode, target_scale = self.pending_change()
+        configured = self.status_data.get("configured")
+        pending = self.is_pending(self.status_data)
+        if configured not in MODES_BY_ID:
+            self.apply_row.set_subtitle("先修复或恢复配置后才能应用")
+            self.apply_button.set_sensitive(False)
+        elif self.selected_mode == configured and not pending:
+            self.apply_row.set_subtitle("当前选择已与运行模式一致")
+            self.apply_button.set_sensitive(False)
+        elif self.selected_mode == configured and pending:
+            self.apply_row.set_subtitle("配置已保存，点击重启使其生效")
+            self.apply_button.set_sensitive(True)
+        else:
+            suffix = f"，Phosh 缩放将设为 {target_scale:g}×" if target_scale is not None else "，保持当前缩放"
+            self.apply_row.set_subtitle(f"切换到 {mode_summary(target_mode)}{suffix}；重启生效")
+            self.apply_button.set_sensitive(self.current_scale is not None or self.status_data.get("backup_present"))
+
+        if self.status_data.get("backup_present"):
+            backup_mode = self.status_data.get("backup_mode")
+            backup_scale = self.status_data.get("backup_scale")
+            self.restore_row.set_subtitle(
+                f"已保存原始：{mode_summary(backup_mode)} · 缩放 {scale_text(backup_scale)}"
+            )
+            self.restore_button.set_sensitive(True)
+        else:
+            self.restore_row.set_subtitle("尚未创建；首次应用前会自动保存原始配置和缩放")
+            self.restore_button.set_sensitive(False)
+
+    # ---------- events ----------
+
+    def on_refresh_clicked(self, _button):
+        self.refresh_state()
+
+    def on_mode_toggled(self, radio, mode):
+        if radio.get_active():
+            self.selected_mode = mode
+            self.update_action_rows()
+
+    def confirm(self, heading, body, action_label, action_id, callback, destructive=False):
+        dialog = Adw.AlertDialog.new(heading, body)
+        dialog.add_response("cancel", "取消")
+        dialog.add_response(action_id, action_label)
+        dialog.set_response_appearance(
+            action_id,
+            Adw.ResponseAppearance.DESTRUCTIVE if destructive else Adw.ResponseAppearance.SUGGESTED,
+        )
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+
+        def on_response(active_dialog, response):
+            active_dialog.close()
+            if response == action_id:
+                callback(response)
+
+        dialog.connect("response", on_response)
+        dialog.present(self)
+
+    def on_apply_clicked(self, _button):
+        if self.busy or not self.status_data:
+            return
+        target_mode, target_scale = self.pending_change()
+        if target_mode is None:
+            return
+        if not self.status_data.get("backup_present") and self.current_scale is None:
+            self.show_error("无法应用", "无法读取当前 Phosh 缩放，不能安全地创建原始配置备份。")
+            return
+        info = MODES_BY_ID[target_mode]
+        extra = f"\nPhosh 缩放将设为 {target_scale:g}×。" if target_scale is not None else "\n保持当前 Phosh 缩放。"
+        self.confirm(
+            "应用并重启？",
+            f"将切换到 {info['width']} × {info['height']} · {info['refresh']} Hz。{extra}\n\n只修改启动模式与 Phosh 缩放；设备会立即重启。",
+            "应用并重启",
+            "apply",
+            lambda response: self.do_apply(target_mode, target_scale) if response == "apply" else None,
+        )
+
+    def do_apply(self, target_mode, target_scale):
+        if self.busy:
+            return
+        self.busy = True
+        self.set_error(None)
+        self.update_action_rows()
+        try:
+            arguments = ["apply", str(target_mode)]
+            if target_scale is not None:
+                arguments += ["--scale", f"{target_scale:g}"]
+            if self.current_scale is not None:
+                arguments += ["--current-scale", f"{self.current_scale:.6g}"]
+            self.helper(arguments, privileged=True)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            self.busy = False
+            self.refresh_state()
+            self.set_error(f"应用失败：{error}")
+            self.update_action_rows()
+            self.show_error("应用失败", f"没有请求重启：{error}")
+            return
+
+        self.busy = False
+        self.request_reboot()
+
+    def on_restore_clicked(self, _button):
+        if self.busy or not self.status_data or not self.status_data.get("backup_present"):
+            return
+        backup_mode = self.status_data.get("backup_mode")
+        backup_scale = self.status_data.get("backup_scale")
+        self.confirm(
+            "恢复初始配置并重启？",
+            f"将删除本工具写入的模式并恢复原始备份：{mode_summary(backup_mode)} · Phosh 缩放 {scale_text(backup_scale)}。\n\n设备会立即重启。",
+            "恢复并重启",
+            "restore",
+            lambda response: self.do_restore() if response == "restore" else None,
+            destructive=True,
+        )
+
+    def do_restore(self):
+        if self.busy:
+            return
+        self.busy = True
+        self.set_error(None)
+        self.update_action_rows()
+        try:
+            self.helper(["restore"], privileged=True)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            self.busy = False
+            self.refresh_state()
+            self.set_error(f"恢复失败：{error}")
+            self.update_action_rows()
+            self.show_error("恢复失败", f"没有请求重启：{error}")
+            return
+
+        self.busy = False
+        self.request_reboot()
+
+    def request_reboot(self):
+        self.apply_button.set_sensitive(False)
+        self.restore_button.set_sensitive(False)
+        try:
+            self.helper(["reboot"], privileged=True)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            self.set_error(f"重启请求失败：{error}")
+            self.refresh_state()
+            self.show_error("重启请求失败", f"配置已保存，但无法请求重启：{error}\n请手动重启设备。")
+
+
+class ResolutionApplication(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_activate(self):
+        window = self.props.active_window
+        if window is None:
+            window = ResolutionWindow(self)
+            window.present()
+            window.refresh_state(initial=True)
+
+
+def main():
+    application = ResolutionApplication()
+    return application.run(sys.argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

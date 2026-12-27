@@ -1,0 +1,37 @@
+#!/bin/sh
+# initramfs-tools hook for the OnePlus 8 Pro AMS678 resolution selector.
+#
+# v6's initramfs loads the panel module before the root filesystem is mounted,
+# so a module option written under /etc/modprobe.d cannot affect the next boot.
+# Keep the module in the initrd but suppress automatic probing here, then load
+# it explicitly from local-bottom after /etc/ams678-mode on the rootfs is visible.
+
+PREREQ=""
+
+prereqs()
+{
+    echo "$PREREQ"
+}
+
+case "$1" in
+    prereqs)
+        prereqs
+        exit 0
+        ;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+# Make sure the panel driver (and its display dependencies) is in the initrd.
+manual_add_modules panel-samsung-ams678uw01
+
+# This drop-in exists only in the initramfs, never in the rootfs.
+mkdir -p "${DESTDIR}/etc/modprobe.d" "${DESTDIR}/scripts/local-bottom"
+install -m 0644 /usr/share/ams678-mode-switcher/ams678-defer.conf \
+    "${DESTDIR}/etc/modprobe.d/ams678-defer.conf"
+
+# local-bottom runs after the real root is mounted at ${rootmnt} (usually /root).
+# Script sources live under /etc/initramfs-tools/scripts/... so initramfs-tools
+# can execute them for prereqs while building the initrd.
+install -m 0755 /etc/initramfs-tools/scripts/local-bottom/ams678-mode \
+    "${DESTDIR}/scripts/local-bottom/ams678-mode"

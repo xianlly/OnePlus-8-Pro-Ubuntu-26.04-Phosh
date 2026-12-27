@@ -1,8 +1,9 @@
 # Switch to Phosh — Android ColorOS b 槽 → Ubuntu Phosh a 槽
 
 这是从旧 `oneplus8pro-trixie/dualboot-switch/switch-to-linux-android` 适配到当前
-OnePlus 8 Pro **v5 from-zero Ubuntu Phosh** 的单向 Android 应用。旧应用/流程此前已由用户真机
-验证有效；2026-12-26 首次适配 v4，2026-12-27 为 v5 的新 boot hash 更新到 2.1 并再次真机往返通过。
+OnePlus 8 Pro **v6 from-zero Ubuntu Phosh** 的单向 Android 应用。旧应用/流程此前已由用户真机
+验证有效；2026-12-26 首次适配 v4，2026-12-27 为 v5 的 boot hash 更新到 2.1；v6
+收尾后新增 AMS678 动态模式 boot，又更新到 **2.2** 并真机安装、通过预检、点按钮返回 Phosh。
 
 > **范围只有 Android → Phosh。** 它不调用 `qbootctl` / Android `bootctl`，不写
 > `/dev` 块设备。唯一的状态改动是 Magisk root 下执行 ColorOS 厂商自身
@@ -14,27 +15,29 @@ OnePlus 8 Pro **v5 from-zero Ubuntu Phosh** 的单向 Android 应用。旧应用
 
 - 源码：`tools/switch-to-linux-android/`
 - APK（构建产物在忽略目录）：
-  `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.1-debug.apk`
-- SHA-256：`7f68a59019147e4cd7185d128154df2f48b2ceaa20366342a8ec4a95de6640b2`
+  `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.2-debug.apk`
+- SHA-256：`d24635b6ccbff6aa49d3352a39b6bd27ee0338a149c744b73a6e07393e8f4e11`
   （20,978 B，debug 签名）
 - package：`org.oneplus8pro.switchtolinux`；label **Switch to Phosh**；
-  versionCode **3** / versionName **2.1**；minSdk 26，targetSdk 35
+  versionCode **4** / versionName **2.2**；minSdk 26，targetSdk 35
 - 截图：[docs/P2-SWITCH-TOOL-ANDROID.png](../../docs/P2-SWITCH-TOOL-ANDROID.png)
 
-## 当前 v5 适配改了什么
+## 当前 v6 + AMS678 boot 适配改了什么（2.2）
 
 旧源码的 preflight 绑定旧 trixie/Plasma 的 `boot_a` 前 22,831,104 字节哈希
-`e7f03b8d…`，不能用于现在的 Ubuntu Phosh。当前 v5 from-zero 的只读实测值：
+`e7f03b8d…`，不能用于现在的 Ubuntu Phosh。2.1 曾绑定 v5/v6 原 boot 的 `acb245…`；
+收尾后为 AMS678 分辨率工具重建的 boot.img 改变了 boot_a 前缀，因此 **2.2** 更新为：
 
-| 项 | 当前 v5 值 |
+| 项 | 当前 v6 + AMS678 boot 值 |
 |---|---|
-| `boot_a` 前 22,831,104 字节 SHA-256 | `acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80` |
+| `boot_a` 前 22,831,104 字节 SHA-256 | `e7dadde35e80a21c558c8566deebb5ee2a1877bd6224d6a40ddf87be1b557e7c` |
+| 新 `boot.img` 完整 SHA-256 / 大小 | `720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241` / 41,365,504 B |
 | `dtbo_a` 整分区 SHA-256 | `e227e0c866d764bdc605ff4cd4f353b48b20b390d7d50531745e1d7bdbdf4d17` |
 | 型号 / build | `IN2020` / `IN2020_13.1.0.190(CN01)` |
 | Virtual A/B | `true` |
 | 当前 Android 槽 | `ro.boot.slot_suffix=_b` 且 `/proc/cmdline` 一致 |
 
-同时把标签/文案改为 Ubuntu Phosh，v4 更新到 2.0，v5 from-zero 更新到 2.1。**以后只要刷了不同的 `boot_a` 或
+历史：v4 为 2.0（`6669623c…`），v5/v6 原 boot 为 2.1（`acb245…`），当前为 2.2（`e7dad…`）。**以后只要刷了不同的 `boot_a` 或
 `dtbo_a` 镜像，必须重新计算这两个值并更新
 `app/src/main/assets/switch-to-linux.sh`，再重建/安装 APK；否则 preflight 会拒绝。**
 
@@ -63,7 +66,17 @@ sync; sleep 1; reboot
 不使用 `update_engine_client --switch_slot`（OTA slow switching），只用已验证的
 `--oplus_switch_slot`。没有 INTERNET 权限，没有动态下载代码。
 
-## 真机验证（2026-12-26）
+## 真机验证（2.2，2026-12-27，当前）
+
+- 通过 fastboot `set_active b` 到 Android b；`adb install -r ...SwitchToPhosh-2.2-debug.apk`
+  **Success**，`dumpsys package` 为 versionCode 4 / versionName 2.2。
+- 启动后 UI dump 全 [OK]，含 `[OK] boot_a 前 22831104 字节匹配已验证 Linux boot`
+  与 `PREFLIGHT_OK`；ADB 点击“切换并重启进入 Linux →”和确认“切换并重启”，约 35 秒后
+  USB NCM `172.16.42.1` 回来。
+- 回到 slot a 的当前 Phosh；新 boot 默认 mode3 → `using mode 1440x3168@120`，
+  systemd 0 failed。2.2 真机通过。
+
+## 历史真机验证（2.1，v5，2026-12-26/27）
 
 已用同一 debug keystore 覆盖安装旧包（`adb install -r`，Success），启动后界面：
 
@@ -103,7 +116,7 @@ Magisk 已安装并授权了 USB ADB（首次装 App 后要在 Magisk 里给
 `Switch to Phosh` 超级用户授权；否则 UI 显示 `Root: 不可用或未授权`）。
 
 ```powershell
-adb install -r D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.1-debug.apk
+adb install -r D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.2-debug.apk
 adb shell am start -n org.oneplus8pro.switchtolinux/.MainActivity
 ```
 
@@ -112,7 +125,7 @@ adb shell am start -n org.oneplus8pro.switchtolinux/.MainActivity
 ```sh
 bash tools/switch-to-linux-android/tests/test_switch_helper.sh
 bash tools/switch-to-linux-android/build-apk.sh
-# 输出 out/switch-to-linux-android/SwitchToPhosh-2.1-debug.apk
+# 输出 out/switch-to-linux-android/SwitchToPhosh-2.2-debug.apk
 ```
 
 测试的切换/重启只在临时目录用 fake 命令，不碰真机。构建脚本手动 aapt2/javac/d8，

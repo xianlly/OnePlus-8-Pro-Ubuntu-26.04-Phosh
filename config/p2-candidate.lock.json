@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
-  "date": "2026-12-27T12:15:00+08:00",
+  "status": "v6 from-zero power-fix + user-requested post-closeout AMS678 resolution switcher: Phosh GTK4 app/helper/initrd hook implemented and live-verified; boot.img rebuilt as 720a9e6d... (41,365,504 B, boot_a prefix e7dadde3...; kernel/dtb/cmdline unchanged, ramdisk 81507372...), flashed to boot_a and read back; real reboots verified 1080x2376@120+scale2, 1080x2376@60 keeps scale2, 1440x3168@60+scale3, restore to mode3 1440x3168@120+scale3, all 0 failed units. Switch to Phosh updated to versionCode 4/2.2 APK sha d24635b6..., installed by ADB, PREFLIGHT_OK and real button switch back to Phosh slot a. App/helper/hook are in live v6 rootfs and repo overlay only; D v6 zst/sparse rootfs artifacts are unchanged and do not include them. Waydroid camera remains not pursued. Original closeout context: CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
+  "date": "2026-12-27T13:33:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
@@ -61,15 +61,25 @@
   },
   "boot": {
     "file": "out/from-zero/boot.img",
-    "sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
-    "size_bytes": 41115648,
-    "ramdisk_origin": "initramfs-tools-generated from fresh v5 from-zero rootfs (25,701,536 B, sha d8247195...)",
+    "sha256": "720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241",
+    "size_bytes": 41365504,
+    "ramdisk_origin": "initramfs-tools-generated from live v6 rootfs after AMS678 hook install; 25,950,924 B sha256 81507372a9ed0eb55396c6575203e2478bedcd189e570062030bdbab198670bb; hook defers panel probe to local-bottom which reads /etc/ams678-mode",
     "root_uuid_in_cmdline": "89d1f32b-514d-465e-94a5-39ca88cde79e",
     "cmdline": "androidboot.slot_suffix=_a quiet clk_ignore_unused pd_ignore_unused cma=256M root=UUID=89d1f32b-514d-465e-94a5-39ca88cde79e rootfstype=ext4 rootwait rw",
     "kernel_vmlinuz_sha256": "83e74e95b07a16b21cc79d058bb3f476758e5f41312a0d10ea384a74bf3e915a",
     "dtb_sha256": "e8c10994441fbd25f39eced846fb2f916d0146f5a9c2ab5895792f6a9974785a",
-    "boot_a_first_22831104_sha256": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
-    "validation": "flashed to boot_a; booted twice. uname: 7.2.0 #114-postmarketos-qcom-sm8250 SMP PREEMPT Sat Dec 26 22:47:22 CS aarch64; /proc/cmdline has androidboot.slot_suffix=_a and correct root UUID."
+    "boot_a_first_22831104_sha256": "e7dadde35e80a21c558c8566deebb5ee2a1877bd6224d6a40ddf87be1b557e7c",
+    "validation": "post-closeout AMS678 rebuild; flashed to boot_a via dd from root and read back equal; multiple reboots verified default mode3/1440x3168@120/scale3, mode1/1080x2376@120/scale2, mode0/1080x2376@60 keeps scale2, mode2/1440x3168@60/scale3, restore mode3; all 0 failed units; kernel/dtb/cmdline identical to prior v6 boot",
+    "previous_v6_boot": {
+      "sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
+      "size_bytes": 41115648,
+      "ramdisk_sha256": "d82471958b89606652ac39b45a93668ab7634d2c12553ace8800ca2d6e16c314",
+      "ramdisk_size_bytes": 25701536,
+      "boot_a_first_22831104_sha256": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
+      "backup_path_local_ignored": ".work/ams678-boot/boot-v6-original.img",
+      "full_boot_a_backup_local_ignored": ".work/ams678-boot/boot_a-before.img (100663296 bytes, sha256 3c506bcb5e3f3ba68aaebf6a933149a96048b059f030ea8a586500ba36063c68)",
+      "note": "superseded original v6 boot; keep as rollback backup; do not deliver as current boot.img"
+    }
   },
   "dtbo": {
     "file": "out/from-zero/dtbo.img",
@@ -322,21 +332,21 @@
     }
   },
   "current_device_state": {
-    "date": "2026-12-27T12:05:00+08:00",
-    "state": "v6 from-zero power-fix candidate on slot a, running/mobile stable; modem-wakeup-off + battery-only auto-suspend persisted; final cold boot wakeups disabled",
+    "date": "2026-12-27T13:33:00+08:00",
+    "state": "v6 from-zero power-fix + AMS678 deferred-mode boot on slot a, running; default original mode3 (1440x3168@120) restored, Phosh scale3; resolution switcher app/helper/hook installed on live rootfs; 0 failed units; USB NCM and WiFi UP",
     "rootfs_sha256": "8dbd24552ca791d69165b423ea2ad451112de48ac3264e6f4df8ecf56be70add",
     "rootfs_raw_sha256": "5997222b501a261c387d73766da3d20cde1605a0373a7da95fd58957abc16bc7",
-    "boot_sha256": "547fc213f245f79576c177044e6a43307559c4c28d7db9da67773403c410e7d7",
+    "boot_sha256": "720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241",
     "active_slot": "a",
-    "wifi": "final v6 image has no WiFi creds. Restore script installed the local Xiaomi Pad 5 profile into live /etc, but hotspot was not found afterward (no DHCP); USB NCM works. Profile remains for next time hotspot is on; not in image.",
-    "usb": "Windows USB\\VID_1D6B&PID_0103\\POSTMARKETOS Composite OK + UsbNcm Host Device #34 OK; adapter 172.16.42.2/24; SSH mobian@172.16.42.1 works",
+    "wifi": "wlp1s0 UP 192.168.7.82/24 at final state; DHCP/IP and randomized MAC changed across reboots (.150->.36->.66->.40->.82); USB NCM used for fixed debugging; not in image",
+    "usb": "USB NCM up via user-connected cable: usb0 172.16.42.1/16; SSH mobian@172.16.42.1 works",
     "ext4_on_device": {
       "blocks": 20971520,
       "block_size": 4096,
-      "df": "79G total, 4.2G used, 75G avail",
+      "df": "79G total, 14G used, 66G avail (df -h after resolution-switcher tests)",
       "resized_online": true
     },
-    "systemd": "running; 0 failed units on final v6 first boot; mobile stable; USB NCM works",
+    "systemd": "running; 0 failed units at final state after Switch 2.2 return to slot a",
     "sensors": "hexagonrpcd-sdsp + iio-sensor-proxy active both v5 boots; second boot ssccli: accel 0.739/-1.532/9.691 m/s2, light 91.8 lux, proximity FAR, gyro -0.933/0.421/0.773, mag 262.94/64.65/28.42 uT, compass 285.04 deg",
     "mobile": "oneplus-mobile-connect reached mobile up and stable on v3 second boot (wait script count=1); earlier v2 both boots attempt2 stable",
     "qbootctl": "v3 second boot: SLOT _a already marked successful + Marked boot successful",
@@ -345,13 +355,14 @@
     "known_gap": "no full-night battery % measurement after v6; no long v6 suspend test (239s live v5 auto-suspend success=1); WiFi hotspot currently unavailable; public GitHub workflow still unrun; previous limits unchanged (slim rootfs, public OTA, full hardware retest).",
     "source_of_truth": "docs/P2-CLEAN-CANDIDATE.md",
     "camera": "v5 source-built camera-spa 231808 B sha 950c5c8e... linked libcamera 0.8; both cold boot logs show five tuning files for pipewire+wireplumber; user color confirmation was on the same plugin in v4; v5 not separately re-photographed.",
-    "last_android_roundtrip": "fastboot set_active b -> ColorOS b (ADB + Magisk); installed Switch to Phosh 2.0; PREFLIGHT_OK; clicked app switch -> vendor --oplus_switch_slot -> reboot -> v4 a; state running/mobile stable.",
-    "boot_a_prefix_22831104": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
+    "last_android_roundtrip": "2026-12-27: fastboot set_active b -> Android b; installed Switch to Phosh 2.2 (versionCode4); PREFLIGHT_OK incl. new boot_a prefix e7dad...; clicked switch/confirm via ADB UI input 13:29:03 -> USB NCM ping back 13:29:38 -> Phosh slot a, new boot mode3, 0 failed.",
+    "boot_a_prefix_22831104": "e7dadde35e80a21c558c8566deebb5ee2a1877bd6224d6a40ddf87be1b557e7c",
     "power": "v6 final: battery auto-suspend timeout=900s type suspend; AC timeout=0; modem-wakeup-off enabled, After oneplus-mhi-retry/bootstrap/ModemManager; mhi0/mhi1/modem PCI wakeups all disabled after stable cold boot.",
-    "waydroid": "Waydroid 1.6.3 on live v6, local Nura Lineage20 VANILLA system + MAINLINE vendor (no OTA); at install acceptance Session/Container RUNNING, Android13 boot_completed=1, IP192.168.240.112, network/UI verified; after read-only camera research and idle, last observation Session RUNNING / Container FROZEN (suspend_action=freeze), recovery not retested; not in D v6 image artifact",
-    "rootfs_size": "resize2fs to 79G; 7.6G used / 72G free after Waydroid install and staging cleanup",
+    "waydroid": "after several resolution-test reboots: waydroid status Session STOPPED (not auto-started); installed live-only; earlier install acceptance Session/Container RUNNING, later observed FROZEN; not revalidated after these reboots except status; not in D v6 image",
+    "rootfs_size": "resize2fs to 79G; df -h at final live state: 79G total, 14G used, 66G avail",
     "waydroid_camera": "no passthrough; user decided not to pursue; research only with no implementation changes",
-    "closeout": "user confirmed goal complete 2026-12-27; maintenance-only; see docs/PROJECT-CLOSURE.md"
+    "closeout": "original goal was closed 2026-12-27; user then requested and accepted the scope for this one AMS678 resolution-switcher follow-up, now implemented; no blanket reopening of other features/written-camera work",
+    "resolution_switcher": "live-installed: /usr/bin/ams678-resolution-switcher, /usr/libexec/ams678-mode-helper, /etc/sudoers.d/ams678-mode, initramfs hook/local-bottom, /usr/share/ams678-mode-switcher/ams678-defer.conf; original mode/scale restored; /etc/ams678-mode and /etc/phosh/phoc.ini absent; backup+history retained"
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -440,10 +451,11 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
+    "POST-CLOSEOUT FOLLOW-UP 2026-12-27 13:30: user requested AMS678 resolution switcher; implemented on live v6 + repo. boot.img rebuilt to 720a9e6d... (41,365,504 B; boot_a prefix e7dadde3...) with initrd hook deferring panel probe and reading /etc/ams678-mode; kernel/dtb/cmdline unchanged; flashed boot_a readback verified. Real reboots: mode1 1080x2376@120+scale2.0; mode0 1080x2376@60 keeps2.0; mode2 1440x3168@60+scale3.0; restore original mode3 1440x3168@120/scale3.0; all 0 failed. Switch to Phosh 2.2 updated to new boot hash, ADB install Success, PREFLIGHT_OK, UI button returned to Phosh slot a. App/helper/hook live-only and repo overlay; D zst/sparse rootfs unchanged/not containing tool. Original boot backup .work/ams678-boot/. See docs/P2-RESOLUTION-SWITCHER.md. Waydroid camera not pursued; Waydroid session STOPPED after test reboots.",
     "PROJECT CLOSED 2026-12-27 by user-confirmed goal completion. Final delivery remains v6 from-zero power-fix; only D out/from-zero retained (zst/sparse/boot/dtbo + manifests). Waydroid camera passthrough NOT pursued: research only, no kernel/module/provider/overlay/image/APK change; current Android camera remains 0 devices. Waydroid install is live-only; after read-only research/idle last state Session RUNNING / Container FROZEN (suspend_action=freeze), UI recovery not retested. Maintenance mode: wait for user-reported device issues, then fix/verify/update repo. See docs/PROJECT-CLOSURE.md.",
     "Waydroid live install 2026-12-27 12:05: official waydroid1.6.3 from repo.waydro.id resolute + python3-gbinder/lxc; local user-specified Nura zips sha5fb8179e.../20a49c11... extracted to /etc/waydroid-extra/images; init -f rc0 OTA None; Session/Container RUNNING Android13 boot_completed1 network verified. This is LIVE-ONLY (not in D v6 image); reflash loses it; rootfs had to be resized7.8G->79G first. VANILLA no GAPPS; no camera passthrough; no post-install reboot test. Details docs/P2-WAYDROID.md.",
     "Storage cleanup 2026-12-27 11:40 CST: only final v6 delivery remains in D out/from-zero (zstd/sparse/boot/dtbo + manifests). WSL raw8GiB and old build trees removed; zstd verified to reproduce raw hash5997222b... before deletion. D free 6.74->50.40GB; C free 46.17->51.68GB. WSL v6 kernel-out/nura-firmware/flatpak-state and D .work source/local backups kept; old external snapshots and phone backup untouched. See docs/P2-STORAGE-CLEANUP.md.",
-    "Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
+    "HISTORICAL (pre-AMS678 boot rebuild; boot hash superseded by current 720a9e6d...): Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
     "User-reported v4 overnight drain midnight 67% -> 08:00 6% (~61% / 8h / 7.6 per hour). v4 journal was overwritten by flashing v5; attribution is strong inference from matching config + old trixie SLEEP.md + v5 reproduction. Root cause: SDX55 MHI/PCIe wakeup every 2-4s aborts s2idle; AC auto-suspend=900 also produced EBUSY attempts while charging. Not normal usage drain.",
     "Power fix in image: build/device-files/modem-wakeup-off installs script + unit disabled mhi0/mhi1/0002:01:00.0 wakeups, ordered After=oneplus-mhi-retry.service oneplus-modem-bootstrap.service ModemManager.service, Before=sleep.target; build/configure-mobian-power-policy.sh sets battery900s/suspend, AC0. On v6 final first boot to running: all three wakeups disabled, settings readback900/0, unit enabled, systemd failed empty.",
     "Live v5 validation (same fix): after unplug/discharging, 120s test timeout -> automatic s2idle 02:15:25Z to 02:19:24Z =239s (woke by user power key), success 0->1, fail stayed2 from earlier charging EBUSY, battery62->62. After resume oneplus-modem-resume-recover restarted MM; modem recreated and mobile connected. No long overnight battery % measurement on v6 yet; RTC wake alarm unreliable; final v6 only cold-boot persistence checked.",
@@ -473,23 +485,23 @@
     "validation": "v3 booted twice with embedded AppStream/search/timer and sensors; camera color was uncalibrated (libcamera0.7); fixed live with rebuilt camera-spa and superseded by v4."
   },
   "android_switch_tool": {
-    "date": "2026-12-27T09:35:00+08:00",
+    "date": "2026-12-27T13:30:00+08:00",
     "name": "Switch to Phosh (adapted from the user-verified switch-to-linux-android app)",
-    "status": "Switch to Phosh 2.1 verified on from-zero v5; boot.img/prefix acb245... unchanged in v6 so 2.1 still matches",
+    "status": "Switch to Phosh 2.2 verified on v6 + AMS678 deferred-mode boot; boot prefix e7dadde3...; 2.1 is invalid after boot rebuild and its APK moved to .work",
     "source": "tools/switch-to-linux-android/",
     "doc": "docs/P2-SWITCH-TOOL.md",
-    "apk": "out/switch-to-linux-android/SwitchToPhosh-2.1-debug.apk",
+    "apk": "out/switch-to-linux-android/SwitchToPhosh-2.2-debug.apk",
     "apk_size_bytes": 20978,
-    "apk_sha256": "7f68a59019147e4cd7185d128154df2f48b2ceaa20366342a8ec4a95de6640b2",
+    "apk_sha256": "d24635b6ccbff6aa49d3352a39b6bd27ee0338a149c744b73a6e07393e8f4e11",
     "package": "org.oneplus8pro.switchtolinux",
     "label": "Switch to Phosh",
-    "version_code": 3,
-    "version_name": "2.1",
+    "version_code": 4,
+    "version_name": "2.2",
     "signing": "debug keystore (same key as old installed app; not a release signature); apksigner v2 verified",
     "preflight_hashes": {
-      "boot_a_first_22831104_bytes_sha256": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
+      "boot_a_first_22831104_bytes_sha256": "e7dadde35e80a21c558c8566deebb5ee2a1877bd6224d6a40ddf87be1b557e7c",
       "dtbo_a_full_partition_sha256": "e227e0c866d764bdc605ff4cd4f353b48b20b390d7d50531745e1d7bdbdf4d17",
-      "note": "2.1 updated for v5 from-zero boot_a prefix acb245...; v4's 6669623c... is historical and does not match v5."
+      "note": "2.2 updated for AMS678 boot rebuild; v5/v6 original boot prefix acb245... is superseded; v4 6669623c... historical"
     },
     "preflight": [
       "Magisk su uid=0",
@@ -499,16 +511,16 @@
       "slot b in both /proc/cmdline and ro.boot.slot_suffix",
       "battery capacity >= 30%",
       "/dev/block/by-name/debian exists",
-      "boot_a readable and first 22831104 bytes hash acb245...",
+      "boot_a readable and first 22831104 bytes hash e7dadde3...",
       "dtbo_a readable and full partition hash e227e0c8...",
       "/system/bin/update_engine_client executable"
     ],
     "mutation": "only ColorOS vendor /system/bin/update_engine_client --oplus_switch_slot; on rc=0 sync; sleep 1; reboot. No qbootctl/bootctl, no direct /dev writes, no INTERNET permission.",
     "tests": {
       "helper_unit": "SWITCH HELPER TESTS PASS (preflight OK; dry-run no vendor/reboot; vendor failure no reboot; wrong slot/low battery refused)",
-      "apk": "aapt2/javac/d8/zipalign/apksigner manual build succeeded; apksigner v2 verified; package versionCode=3 versionName=2.1 label Switch to Phosh",
-      "install": "adb install -r SwitchToPhosh-2.1-debug.apk -> Success (upgraded 2.0, same package/debug key)",
-      "real_device": "After v5 second cold boot: fastboot set_active b -> Android b; installed Switch to Phosh 2.1 (versionCode 3); preflight all [OK] + PREFLIGHT_OK; clicked switch, confirmation, reboot; ADB gone, USB NCM ping back in 10s; v5 Phosh state running/mobile stable; boot prefix acb245..., dtbo e227...; camera/tuning, sensors, Flathub still OK; timer over WiFi pulled appstream2. v5 remains slot a."
+      "apk": "aapt2/javac/d8/zipalign/apksigner manual build succeeded; apksigner v2 verified; package versionCode=4 versionName=2.2 label Switch to Phosh",
+      "install": "adb install -r SwitchToPhosh-2.2-debug.apk -> Success; dumpsys package versionCode=4 versionName=2.2; same debug key as installed package",
+      "real_device": "2026-12-27: from Phosh systemctl --reboot-argument=bootloader -> fastboot set_active b -> Android b; installed 2.2; UI dump all [OK] + boot_a hash match + PREFLIGHT_OK; ADB input tapped switch then confirm at 13:29:03; USB NCM 172.16.42.1 ping returned 13:29:38; booted Phosh slot a with new boot default mode3/1440x3168@120, 0 failed units."
     },
     "how_to_enter_android_b_safely": "From Phosh: systemctl --reboot-argument=bootloader reboot (via USB SSH used); PC: fastboot set_active b; fastboot reboot. This is the verified fastboot path; no qbootctl -s was used.",
     "limitations": [
@@ -523,6 +535,16 @@
       "sha256": "3a3eb8b144b2b9a878689ca8f26519767202290c5f6c2180f86ebd5ab5081566",
       "boot_a_prefix": "6669623c0ec5bf77525899084206175ac4f143bd63a3a09048c9c4e410aca3d8",
       "note": "v4-verified APK; correctly rejects v5 until rebuilt."
+    },
+    "previous_2_1": {
+      "date": "2026-12-27T09:35:00+08:00",
+      "apk": "SwitchToPhosh-2.1-debug.apk (moved to .work/ams678-boot/superseded-switch-apks/)",
+      "apk_size_bytes": 20978,
+      "apk_sha256": "7f68a59019147e4cd7185d128154df2f48b2ceaa20366342a8ec4a95de6640b2",
+      "version_code": 3,
+      "version_name": "2.1",
+      "boot_a_prefix": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
+      "note": "verified on v5/v6 original boot; correctly rejects AMS678 rebuilt boot; moved out of delivery APK dir"
     }
   },
   "previous_clean_candidate_v4": {
@@ -638,7 +660,8 @@
       "changes": "none to kernel/module/host/provider/overlay/XML/image/APK; probe files cleaned",
       "doc": "docs/P2-WAYDROID.md (camera section)"
     },
-    "post_install_observation": "after read-only camera research and idle: Session RUNNING / Container FROZEN (suspend_action=freeze); the earlier Session/Container RUNNING values in verification.status are the install-acceptance measurement; FROZEN->UI recovery was not retested"
+    "post_install_observation": "after read-only camera research and idle: Session RUNNING / Container FROZEN (suspend_action=freeze); the earlier Session/Container RUNNING values in verification.status are the install-acceptance measurement; FROZEN->UI recovery was not retested",
+    "post_resolution_test_observation": "after multiple resolution-switcher test reboots, final waydroid status: Session STOPPED (the manually SSH-started session is not auto-started); container service enabled was not changed; not reinstalled/revalidated beyond status; app/images remain in live rootfs"
   },
   "project_closeout": {
     "date": "2026-12-27",
@@ -665,7 +688,7 @@
       "single_retained_copy": true,
       "raw_removed_recover_from_zstd": true,
       "sha256_rechecked_at_closeout": {
-        "result": "all four files matched out/from-zero/SHA256SUMS",
+        "result": "all four files matched out/from-zero/SHA256SUMS after AMS678 boot rebuild (sha256sum -c)",
         "files": [
           "ubuntu-resolute-phosh.img.zst",
           "ubuntu-resolute-phosh.sparse.img",
@@ -699,6 +722,80 @@
       "Waydroid is live-only, VANILLA without GAPPS, no camera passthrough, no post-install reboot retest, and the container was later observed FROZEN after idle",
       "user confirmed project goal complete with these documented boundaries; closure does not change evidence"
     ],
-    "maintenance_mode": "inactive until the user reports a device issue; then reproduce, fix, verify on device, update docs/lock and commit"
+    "maintenance_mode": "inactive until the user reports a device issue; then reproduce, fix, verify on device, update docs/lock and commit",
+    "followup_resolution_switcher": "2026-12-27 user requested AMS678 resolution switcher after original closeout; implemented+verified as recorded in ams678_resolution_switcher; boot.img replaced (new sha720a...), rootfs artifacts unchanged; original boot backup in .work"
+  },
+  "ams678_resolution_switcher": {
+    "date": "2026-12-27T13:30:00+08:00",
+    "doc": "docs/P2-RESOLUTION-SWITCHER.md",
+    "request": "user asked whether the new Phosh project could also have the old trixie R10 resolution selector",
+    "status": "implemented and live-verified after original project closeout; reboot required for mode/scale change (not runtime hot-switch)",
+    "source_dir": "tools/ams678-resolution-switcher",
+    "source_sha256": {
+      "ams678-resolution-switcher": "9991adc2e0084485817f5c190d8bc90da963b1747689c7fe741d7390afa2ab59",
+      "ams678-mode-helper": "acca42fd2cd1fd33274566ca80e3a203d0aca06df5952b972134eff54dac83ec",
+      "initramfs/ams678-mode-local-bottom": "99eb5b68ff0edca789b0a34c13d9c41f4a9ae50f2539cd390c352181fa8d613a",
+      "initramfs/ams678-mode-hook": "e9f5291d80171050c0f39dcdc80703a182423454362b5cb454f5af27c736e443",
+      "initramfs/ams678-defer.conf": "ebffe380f45949a7e3271018a6cb63f9d1939093a115dc1f72a28a4eed39b2c5"
+    },
+    "modes": [
+      {
+        "mode": 0,
+        "width": 1080,
+        "height": 2376,
+        "refresh": 60,
+        "recommended_scale": 2.0
+      },
+      {
+        "mode": 1,
+        "width": 1080,
+        "height": 2376,
+        "refresh": 120,
+        "recommended_scale": 2.0
+      },
+      {
+        "mode": 2,
+        "width": 1440,
+        "height": 3168,
+        "refresh": 60,
+        "recommended_scale": 3.0
+      },
+      {
+        "mode": 3,
+        "width": 1440,
+        "height": 3168,
+        "refresh": 120,
+        "recommended_scale": 3.0
+      }
+    ],
+    "behavior": {
+      "ui": "GTK4 4.22.2/libadwaita 1.9.0 Python app with four radio modes, current/next status, Phosh scale, apply/reboot and restore/reboot confirmations",
+      "scale": "1080<->1440 sets recommended 2.0/3.0; refresh-only keeps current scale; persistent via /etc/phosh/phoc.ini [output:DSI-1] scale; runtime read via org.gnome.Mutter.DisplayConfig GetCurrentState",
+      "backup": "first apply saves original mode/scale/phoc.ini/mode-file state atomically in /var/lib/ams678-mode-switcher/backup.json; restore restores exactly or deletes files; backup+history retained",
+      "privilege": "sudoers only allows /usr/libexec/ams678-mode-helper; helper validates mode 0-3 and numeric scales; fixed paths and atomic writes; no arbitrary commands",
+      "boot": "initrd hook adds module + initrd-only blacklist + local-bottom; local-bottom removes initrd blacklist after root mount, reads /etc/ams678-mode, explicitly modprobes panel-samsung-ams678uw01 mode=N; default/fallback mode3"
+    },
+    "live_verification": [
+      "new boot default (no /etc/ams678-mode): driver using mode 1440x3168@120, DisplayConfig scale3.0, failed0",
+      "apply mode1 scale2: driver using mode 1080x2376@120, DisplayConfig 1080x2376@120 scale2.0, failed0",
+      "apply mode0 without --scale: driver using mode 1080x2376@60, phoc.ini scale remains2.0, failed0",
+      "apply mode2 scale3: driver using mode 1440x3168@60, DisplayConfig scale3.0, failed0",
+      "restore: /etc/ams678-mode and /etc/phosh/phoc.ini removed; reboot driver using mode 1440x3168@120, DisplayConfig scale3.0, failed0; backup_present true originals mode3/scale3"
+    ],
+    "boot_artifacts": {
+      "new_boot_sha256": "720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241",
+      "new_boot_size_bytes": 41365504,
+      "new_boot_prefix_sha256": "e7dadde35e80a21c558c8566deebb5ee2a1877bd6224d6a40ddf87be1b557e7c",
+      "new_initrd_sha256": "81507372a9ed0eb55396c6575203e2478bedcd189e570062030bdbab198670bb",
+      "new_initrd_size_bytes": 25950924,
+      "old_boot_backup": ".work/ams678-boot/boot-v6-original.img (547fc213...); full boot_a backup .work/ams678-boot/boot_a-before.img"
+    },
+    "tests": {
+      "helper_unit": "python3 tests/test_ams678_resolution.py: 13 tests OK",
+      "ui": "launched on live Phosh; screenshot docs/P2-RESOLUTION-SELECTOR.png sha256 e1c2e0ceebf433ef0d7037c11967e294fa76ed07becb748088cbf0dcfdb608b5; final redeployed UI process starts without error; 5 state-logic checks passed",
+      "switch_apk": "Switch to Phosh 2.2 helper tests pass; new boot hash e7dad...; APK sha d24635b6...; ADB install Success; PREFLIGHT_OK; real Android UI button returned to Linux slot a",
+      "ui_logic": "5 state-scenario checks on live Python passed: default->1080 sets2.0; pending1080->mode0 keeps scale; pending1080->mode2 sets3.0; restored pending detected; scale-only pending detected/preserved"
+    },
+    "delivery_boundary": "app/helper/hook installed live and in build/apply-nura-device-overlay.sh for future builds; out/from-zero boot.img updated; zst/sparse rootfs unchanged v6 without the tool; new boot falls back mode3 without /etc/ams678-mode; source/recovery backups local ignored .work"
   }
 }

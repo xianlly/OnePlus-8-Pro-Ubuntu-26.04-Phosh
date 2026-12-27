@@ -264,6 +264,28 @@ chown --reference="$ROOTFS/home/mobian" \
     "$ROOTFS/home/mobian/.config/systemd/user" \
     "$ROOTFS/home/mobian/.config/systemd/user/graphical-session.target.wants"
 
+echo "== OnePlus 8 Pro AMS678 resolution selector (Phosh)"
+# The v6 kernel's panel driver already exposes four AMS678 timings, but the
+# driver loads from initramfs before the root filesystem is mounted. The
+# initramfs hook therefore defers its probe to local-bottom, which reads the
+# plain mode file after root is mounted. This avoids the old KDE modprobe-only
+# approach, which cannot affect a module embedded in this Android boot image.
+RES_SWITCHER="$REPO/tools/ams678-resolution-switcher"
+install -Dm755 "$RES_SWITCHER/ams678-resolution-switcher" \
+    "$ROOTFS/usr/bin/ams678-resolution-switcher"
+install -Dm755 "$RES_SWITCHER/ams678-mode-helper" \
+    "$ROOTFS/usr/libexec/ams678-mode-helper"
+install -Dm644 "$RES_SWITCHER/org.oneplus8pro.Ams678Resolution.desktop" \
+    "$ROOTFS/usr/share/applications/org.oneplus8pro.Ams678Resolution.desktop"
+install -Dm440 "$RES_SWITCHER/ams678-mode.sudoers" \
+    "$ROOTFS/etc/sudoers.d/ams678-mode"
+install -Dm755 "$RES_SWITCHER/initramfs/ams678-mode-hook" \
+    "$ROOTFS/etc/initramfs-tools/hooks/ams678-mode"
+install -Dm755 "$RES_SWITCHER/initramfs/ams678-mode-local-bottom" \
+    "$ROOTFS/etc/initramfs-tools/scripts/local-bottom/ams678-mode"
+install -Dm644 "$RES_SWITCHER/initramfs/ams678-defer.conf" \
+    "$ROOTFS/usr/share/ams678-mode-switcher/ams678-defer.conf"
+
 echo "== enable symlinks (same set as the manually validated candidate)"
 link_unit() {
     local target=$1 unit=$2 source=$3

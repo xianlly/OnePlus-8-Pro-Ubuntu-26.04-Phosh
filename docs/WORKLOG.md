@@ -1404,3 +1404,54 @@
   `.work` 顶层只留 `src`、`android-vendor-config`、`p92-local-sensors` 三个本地输入。
   未再改手机、boot 或 `out/from-zero`；最终 v6 四文件与 manifests 保留在 D 盘唯一副本；
   收尾时复算四个产物 SHA-256，全部与 `SHA256SUMS` 相等。
+
+## 2026-12-27 12:41–13:30 — 收尾后追加：Phosh AMS678 分辨率切换工具
+
+- 用户问新项目能否也做旧 trixie 的 R10 分辨率选择器；确认旧实现是 KDE KCM
+  （`kscreen-doctor` + `/etc/modprobe.d`），改成 Phosh GTK4/Adwaita 独立应用。
+  当前内核源码 `reference/nura/kernel-patches/0002-...` 已有 `module_param(mode,uint,0444)`，
+  四模式 0/1=1080x2376@60/120，2/3=1440x3168@60/120；相机/其他功能无关。
+- 关键发现：当前 Ubuntu initrd 在 3.53s 已加载/ probe 面板模块，EXT4 root mount 3.53s
+  之后；所以只有 modprobe.d 不会在下次启动生效（与本机 Android boot.img 嵌入 initrd
+  有关）。用户确认选择“全功能 + 一次性更新 boot”。Phosh 当前缩放的持久方法是
+  `/etc/phosh/phoc.ini` `[output:DSI-1] scale`（`phosh-session` 存在 /etc 文件时优先），
+  runtime 可读 `org.gnome.Mutter.DisplayConfig.GetCurrentState`；不需要 gsettings
+  scaling-factor。当前 /etc 文件不存在、DSI-1 1440x3168@120 scale3.0。
+- 新增 `tools/ams678-resolution-switcher/`：`ams678-resolution-switcher`（GTK4/Adw），
+  `ams678-mode-helper`（stdlib、固定路径校验、原子写、备份 JSON、history、reboot），
+  desktop entry，sudoers，`initramfs/ams678-mode-hook`、`ams678-mode-local-bottom`、
+  `ams678-defer.conf`；`build/apply-nura-device-overlay.sh` 安装。应用自动读状态，
+  1080/1440 跨档设推荐缩放2/3，仅改刷新率保留现有缩放；首次应用保存原始 mode/scale/
+  phoc.ini 并支持恢复；sudo -n 只允许 helper。新增 13 项 helper 单测全部通过。
+- initrd 方案：hook 把模块、blacklist 和 local-bottom 脚本加入 initrd；脚本必须放
+  `/etc/initramfs-tools/scripts/local-bottom/` 并带 prereqs 函数，否则 get_source 会跳过，
+  ORDER 不含它（实际踩到并修正）。第一版 boot 用 blacklist 后显式 `modprobe mode=1`
+  仍被 modprobe 忽略，udev 于 root 阶段用 mode3 补载；日志 requested1 / driver3。
+  修正版在 local-bottom 删除 **initrd 内** `/etc/modprobe.d/ams678-defer.conf` 后显式加载。
+- 当前内核/DTB/cmdline 不变，仅新 initrd（`81507372…`,25,950,924B）重组 boot：
+  `720a9e6d…`（41,365,504B，boot_a 前缀 `e7dadde3…`）；原 boot `547fc213…`/前缀
+  `acb245…` 备份在 `.work/ams678-boot/`（含刷前整 boot_a 96MB 备份）。通过 root 写
+  `/dev/disk/by-partlabel/boot_a` 后读回 hash=720a…；多次重启成功。
+- 实测（每次真正重启，systemd 0 failed）：初始无配置→mode3 1440@120 scale3；
+  helper apply mode1 --scale2 --current-scale3 → `using mode 1080x2376@120` 且
+  DisplayConfig 1080x2376@120/scale2.0；apply mode0 不带 scale → `using mode
+  1080x2376@60`、scale仍2.0；apply mode2 --scale3 → `using mode1440x3168@60`、
+  scale3.0；helper restore → 两文件删除、重启后 `using mode1440x3168@120`、scale3.0。
+  每 boot 日志顺序 EXT4 mount→`ams678-mode: ... from rootfs mode=N`→driver `using mode`。
+  恢复后 `running=3 configured=3 mode_file_present=false phoc_scale=null backup_present=true`。
+- 首次尝试与后续走 DHCP/WiFi 不稳时用户帮助：发现新 IP .36/.66/.40 随机变化且 USB 断开；
+  用户连 USB 后固定 172.16.42.1 调试。最终测试结束手机在 Phosh slot a、默认 mode3，
+  USB NCM 正常；WiFi `192.168.7.82`（动态）。Waydroid 本次未复测。
+- Switch to Phosh 更新 2.2：asset EXPECT_BOOT 改 `e7dad…`；versionCode 4/name 2.2，
+  APK `out/switch-to-linux-android/SwitchToPhosh-2.2-debug.apk` 20,978B sha
+  `d24635b6…`。从 Phosh systemctl --reboot-argument=bootloader → fastboot set_active b →
+  Android b；adb install -r Success；UI dump 有 PREFLIGHT_OK 及 boot_a hash OK；通过
+  adb input 点按钮/确认（13:29:03），13:29:38 USB ping 回，slot a Phosh 正常启动，
+  新 boot local-bottom from rootfs mode=3 → using1440x3168@120，0 failed。旧 2.0/2.1
+  APK 移到 `.work/ams678-boot/superseded-switch-apks/`，out 只留2.2。
+- 产物：D `out/from-zero/boot.img` 已替换为新 boot，SHA256SUMS/BUILD-INFO 更新；
+  zst/sparse rootfs 未重打（仍 v6 原 rootfs，不含 app/helper/hook；新 boot 默认 fallback
+  mode3 兼容旧 rootfs）。live rootfs 已安装 app/helper/hook；最终 redeploy 修正后的 UI
+  逻辑并启动确认进程无报错。文档截图存 docs/P2-RESOLUTION-SELECTOR.png（300603B，
+  sha e1c2e0ce…，首次启动1440 UI）。新增 docs/P2-RESOLUTION-SWITCHER.md，更新 README/
+  STATUS/FEATURE-MATRIX/CLOSURE/SWITCH-TOOL/switch README/WORKLOG/lock。

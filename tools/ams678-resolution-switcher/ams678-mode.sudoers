@@ -1,0 +1,3 @@
+# Allow the desktop resolution selector to run only its fixed-purpose helper.
+# The helper validates all arguments and writes only root-owned fixed paths.
+mobian ALL=(root) NOPASSWD: /usr/libexec/ams678-mode-helper

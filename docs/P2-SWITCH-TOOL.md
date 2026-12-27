@@ -1,26 +1,26 @@
-# 双系统切换：Android → Ubuntu Phosh 一键应用（v5 from-zero 实测）
+# 双系统切换：Android → Ubuntu Phosh 一键应用（v6 + 2.2 实测）
 
-日期：2026-12-27。当前手机：v5 from-zero candidate，slot a = Ubuntu Phosh，slot b =
-ColorOS 13.1.0.190(CN01) + Magisk。本文记录当前 repo 里的 Android 侧切换工具、为什么
-只做一个方向、真机验证结果和 Linux → Android 的安全操作。
+日期：2026-12-27。当前手机：v6 from-zero + AMS678 动态模式 boot，slot a = Ubuntu
+Phosh，slot b = ColorOS 13.1.0.190(CN01) + Magisk。本文记录当前 repo 里的 Android
+侧切换工具、为什么只做一个方向、真机验证结果和 Linux → Android 的安全操作。
 
-![Switch to Phosh confirm dialog](P2-SWITCH-TOOL-ANDROID.png)
+![Switch to Phosh confirm dialog（2.1 截图；2.2 仅改 boot hash/版本号，界面相同）](P2-SWITCH-TOOL-ANDROID.png)
 
 ## 结论 / 产物
 
-**可做，并且 Android b → Phosh a 已在 v4/v5 上实测成功。** 使用从旧仓库
+**可做，并且 Android b → Phosh a 已在 v4、v5 和当前 v6+AMS678 boot（2.2）上实测成功。** 使用从旧仓库
 `oneplus8pro-trixie/dualboot-switch/switch-to-linux-android` 适配的 **Switch to Phosh**
 APK；旧应用此前已由用户亲眼确认在 trixie 上切换有效。v4 首次适配；v5 from-zero
-换了新 boot.img 后，把 preflight hash 更新为 `acb245…` 并重新构建 2.1，再次真实
-走通整条链路。
+换 boot 后更新到 2.1；v6 收尾后重新构建 AMS678 分辨率 boot（前缀从 `acb245…`
+变成 `e7dadde3…`），当前是 **2.2**，已再次真实走通整条链路。
 
 | 项 | 值 |
 |---|---|
 | 源码 | [`tools/switch-to-linux-android/`](../tools/switch-to-linux-android/) |
-| APK（忽略目录 `out/`，非 Git） | `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.1-debug.apk` |
-| 大小 / SHA-256 | 20,978 B / `7f68a59019147e4cd7185d128154df2f48b2ceaa20366342a8ec4a95de6640b2` |
+| APK（忽略目录 `out/`，非 Git） | `D:\Oneplus-debian-phosh\out\switch-to-linux-android\SwitchToPhosh-2.2-debug.apk` |
+| 大小 / SHA-256 | 20,978 B / `d24635b6ccbff6aa49d3352a39b6bd27ee0338a149c744b73a6e07393e8f4e11` |
 | package / label | `org.oneplus8pro.switchtolinux` / **Switch to Phosh** |
-| version | versionCode 3 / versionName 2.1；minSdk 26，targetSdk 35 |
+| version | versionCode 4 / versionName 2.2；minSdk 26，targetSdk 35 |
 | 签名 | debug keystore（与旧安装包同一把，可用于 `adb install -r` 覆盖更新） |
 | 权限 | 无 INTERNET；通过 Magisk `su` 执行自身 helper |
 
@@ -38,12 +38,31 @@ dualboot-switch/docs/SECURITY-AUDIT-2026-12-20.md`）已经指出：`qbootctl 0.
 2026-11 仍未合并）；旧设备已经历过 GPT 事故。**因此当前工具继续禁用机内通用切槽，
 Linux → Android 仍用 fastboot `set_active b`；不把 qbootctl -s 作为日常方案。**
 
-v4 的 boot hash 是 `6669623c…`；v5 from-zero 刷了新 boot.img 后是 **`acb245…`**。
-`dtbo_a` 仍 `e227e0c8…`（本轮没有刷 dtbo）。所以每次换 boot.img 都必须重建 APK；
-2.0 在新 boot 上会正确拒绝，2.1 已适配并验证。详情见
+v4 的 boot hash 是 `6669623c…`；v5/v6 原 boot.img 是 `acb245…`；**收尾后 AMS678
+分辨率工具重建 boot.img，当前前缀是 `e7dadde3…`**（完整 boot `720a9e6d…`）。
+`dtbo_a` 仍 `e227e0c8…`（没有刷 dtbo）。所以每次换 boot.img 都必须重建 APK；
+旧 2.0/2.1 在当前 boot 上会正确拒绝，它们的旧 APK 已移到 `.work`、不在交付目录。详情见
 [tools/switch-to-linux-android/README.md](../tools/switch-to-linux-android/README.md)。
 
-## 真机预检（v5 from-zero，Android b）
+## 2.2 真机验证（2026-12-27，v6 + AMS678 boot，当前）
+
+1. 从 Phosh 用 `systemctl --reboot-argument=bootloader reboot`，Windows
+   `fastboot set_active b` + `fastboot reboot` 进入已验证的 Android b。
+2. `adb install -r out/switch-to-linux-android/SwitchToPhosh-2.2-debug.apk` → **Success**；
+   `dumpsys package` 读回 `versionCode=4 versionName=2.2`。应用自动跑只读预检，UI dump
+   包含所有 `[OK]`、`[OK] boot_a 前 22831104 字节匹配已验证 Linux boot`、
+   `[OK] dtbo_a 匹配已验证 Phosh dtbo` 和 `PREFLIGHT_OK`（Magisk root uid=0）。
+3. 用 ADB 点击“切换并重启进入 Linux →”，确认对话框显示调用
+   `update_engine_client --oplus_switch_slot`；再点“切换并重启”。从 13:29:03 确认到
+   13:29:38 USB NCM `172.16.42.1` 回 ping，约 35 秒；回到的是 slot a 的 Ubuntu Phosh。
+4. 返回后：新 boot hook 读 `/etc/ams678-mode` 不存在 → 默认 mode3 →
+   `panel-samsung-ams678uw01 ... using mode 1440x3168@120`；systemd failed 0；
+   测试前应用已恢复原始配置（`/etc/ams678-mode`、`/etc/phosh/phoc.ini` 不存在）。
+   **结论：2.2 的新 boot hash 校验和真实按钮切槽均通过。**
+
+工具及 boot 细节见 [P2-RESOLUTION-SWITCHER.md](P2-RESOLUTION-SWITCHER.md)。
+
+## 历史真机预检（v5 from-zero，Android b，2.1）
 
 通过 ADB 装到原 package 上（`adb install -r` Success），启动 `Switch to Phosh`。
 首次需要用户在 Magisk 里允许该 App 的 su 请求；授权后按“重新运行只读预检”，界面显示：
@@ -69,7 +88,7 @@ PREFLIGHT_OK
 （`ro.boot.slot_suffix=_b`，`ro.product.model=IN2020`，ColorOS build `.190`，
 `ro.virtual_ab.enabled=true`；`su -c id` = uid=0/magisk。截图见上方 P2-SWITCH-TOOL-ANDROID.png。）
 
-## 真机实际切换（2026-12-26）
+## 历史真机实际切换（v5 from-zero，2.1，2026-12-26/27）
 
 1. 先按 **安全的 fastboot 路径**进入 Android b：在 Phosh 通过 USB SSH
    `systemctl --reboot-argument=bootloader reboot` → 等 fastboot → PC
@@ -85,7 +104,7 @@ PREFLIGHT_OK
    又手动验证拉取）。即切换没有破坏 v5 的
    camera/sensor/Flathub 状态。
 
-**结果：Android b → Phosh a 的按钮方案在 v4 与 v5 真机通过。** 不能由此推断
+**结果：Android b → Phosh a 的按钮方案在 v4、v5 与当前 v6+AMS678 boot（2.2）真机通过。** 不能由此推断
 `qbootctl -s`、`bootctl` 或 vendor 接口在任意设备/任意修改的 GPT 上安全；只验证了
 当前布局与 build，且保留了 fastboot 恢复路径。
 
@@ -116,6 +135,7 @@ cd D:/Oneplus-debian-phosh
 bash tools/switch-to-linux-android/tests/test_switch_helper.sh
 # 在这个 WSL 环境（JDK + /usr/lib/android-sdk platform 35/build-tools 35）：
 wsl.exe -d Debian -u root -- bash /mnt/d/Oneplus-debian-phosh/tools/switch-to-linux-android/build-apk.sh
+# 输出 out/switch-to-linux-android/SwitchToPhosh-2.2-debug.apk
 ```
 
 本次 helper 测试输出 `SWITCH HELPER TESTS PASS`（覆盖 preflight OK、dry-run 不调用

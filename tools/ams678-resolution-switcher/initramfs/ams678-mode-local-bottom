@@ -1,0 +1,50 @@
+#!/bin/sh
+# Sourced by initramfs-tools' /scripts/local-bottom/ORDER after the root
+# filesystem has been mounted but before /sbin/init is started.
+#
+# Reads the plain mode selected by ams678-mode-helper and explicitly probes the
+# AMS678 panel with that module parameter. A missing or invalid file falls back
+# to mode 3 (1440x3168@120), the panel driver's own default.
+
+# initramfs-tools calls its source scripts with the "prereqs" argument while
+# building the initrd (and requires a function with that name).
+PREREQ=""
+prereqs()
+{
+    echo "$PREREQ"
+}
+case "$1" in
+    prereqs)
+        prereqs
+        exit 0
+        ;;
+esac
+
+ams678_mode=3
+ams678_value=""
+if [ -r "${rootmnt}/etc/ams678-mode" ]; then
+    ams678_value=$(tr -d '[:space:]' < "${rootmnt}/etc/ams678-mode" 2>/dev/null || true)
+    case "${ams678_value}" in
+        0|1|2|3)
+            ams678_mode="${ams678_value}"
+            ;;
+        *)
+            ams678_mode=3
+            ;;
+    esac
+fi
+
+if [ -r /sys/module/panel_samsung_ams678uw01/parameters/mode ]; then
+    ams678_already=$(cat /sys/module/panel_samsung_ams678uw01/parameters/mode 2>/dev/null || true)
+    echo "<6>ams678-mode: panel already loaded (mode ${ams678_already:-unknown}); wanted ${ams678_mode}" > /dev/kmsg 2>/dev/null || true
+else
+    # The initrd-only blacklist suppresses automatic probing before this point;
+    # modprobe would also ignore an explicit request while it is present. Drop
+    # only the initrd's copy now, then load with the rootfs-selected parameter.
+    rm -f /etc/modprobe.d/ams678-defer.conf
+    echo "<6>ams678-mode: loading panel-samsung-ams678uw01 from rootfs mode=${ams678_mode}" > /dev/kmsg 2>/dev/null || true
+    if ! /sbin/modprobe panel-samsung-ams678uw01 "mode=${ams678_mode}"; then
+        echo "<3>ams678-mode: module load with mode=${ams678_mode} failed; retrying driver default" > /dev/kmsg 2>/dev/null || true
+        /sbin/modprobe panel-samsung-ams678uw01 || true
+    fi
+fi

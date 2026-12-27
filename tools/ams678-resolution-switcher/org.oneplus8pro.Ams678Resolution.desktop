@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=Screen Resolution
+Name[zh_CN]=屏幕分辨率
+Comment=Switch the OnePlus 8 Pro AMS678 panel mode (reboot required)
+Comment[zh_CN]=切换 OnePlus 8 Pro 的 AMS678 面板分辨率与刷新率，并管理 Phosh 缩放
+Exec=ams678-resolution-switcher
+Icon=preferences-desktop-display
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Settings;
+OnlyShowIn=Phosh;
+StartupNotify=true
+Keywords=screen;display;resolution;refresh;phosh;AMS678;
+Keywords[zh_CN]=屏幕;显示;分辨率;刷新率;缩放;

@@ -44,6 +44,11 @@ Wayland display: wayland-0
 `suspend_action=freeze`。没有再验收 FROZEN → 解锁/打开 UI 的恢复，故不写成当前持续
 RUNNING；收尾本身没有再改手机上的 Waydroid、镜像或配置。
 
+收尾后为 AMS678 分辨率工具多次重启设备；最终 `waydroid status` 为
+`Session: STOPPED`（安装时用 SSH setsid 启动的 session 不会随重启自动拉起，符合
+“未做安装后 reboot 复验”的边界）。可从 Phosh 应用抽屉打开 Waydroid 再启动；
+这不是卸载或镜像丢失，`waydroid-container.service` 的 enabled 状态未改。
+
 ## 本地镜像校验
 
 原目录的 `SHA256SUMS` 只覆盖 Nura install/update tar，**没有覆盖这两个 Waydroid zip**；
