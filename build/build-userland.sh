@@ -111,6 +111,14 @@ build_camera_spa() {
         -Dauto_features=disabled -Dlibcamera=enabled \
         -Dexamples=disabled -Dtests=disabled -Dsession-managers=
     ninja -C "$b" -j"$JOBS" spa/plugins/libcamera/libspa-libcamera.so
+    # Ubuntu's libspa-0.2-libcamera package rewrites this file on apt upgrade
+    # (observed again after the 2026-12-27 19:57 dist-upgrade, which replaced
+    # our libcamera-0.8 plugin with the packaged libcamera-0.7 one). Register a
+    # local file diversion so future package writes go to *.distrib and do not
+    # overwrite the tuned plugin installed below.
+    if ! dpkg-divert --list "$so" 2>/dev/null | grep -F -e "$so" >/dev/null; then
+        dpkg-divert --local --rename --add "$so"
+    fi
     install -Dm755 "$b/spa/plugins/libcamera/libspa-libcamera.so" "$so"
     # Do not pipe into `grep -q`: with pipefail, an early grep exit can give
     # the upstream command SIGPIPE (141) and abort an otherwise good build.

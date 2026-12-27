@@ -5,6 +5,19 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
+> **2026-12-27 21:49 内置相机调色再次丢失：已恢复并由 dpkg-divert 保护**：
+> 用户报告“设备自己的相机调色出现丢失”。根因是 19:55–20:01 的用户侧
+> `apt dist-upgrade` 在 19:57:22 重装了 Ubuntu 133,472 B 的
+> `libspa-libcamera.so`，`ldd` 链回 libcamera 0.7；journal 为 `libcamera v0.7.0`，
+> 五个内置相机全回退 `uncalibrated.yaml`。已从 v6 镜像取出并重装之前验证过的
+> 231,808 B 插件（SHA-256 `950c5c8e…`, 链接 libcamera 0.8），备份到
+> `/var/backups/p105/`，并登记 `dpkg-divert` 使以后 apt 升级只写 `.so.distrib`。
+> 重启 pipewire/wireplumber 后两个进程均为 `libcamera v0.8.0`，五个 tuning YAML
+> 全部加载；重新打开 Snapshot 后 `imx689:capture_1` active，预览颜色恢复正常。
+> `build/build-userland.sh` 的 camera-spa 步骤已同步加入 diversion 防护。
+> 内核、boot、tuning YAML 未改。详见
+> [P2-CAMERA-TUNING.md](docs/P2-CAMERA-TUNING.md)。
+>
 > **2026-12-27 21:20 外接 USB：UVC 相机已可用，AR9271 监听模式已真机抓包**：
 > 原 7.2.0 内核同时关闭了 `MEDIA_USB_SUPPORT`/`USB_VIDEO_CLASS`/`ATH9K_HTC`，且缺
 > AR9271 固件。已用同一源码/配置只编译安装 6 个匹配模块并安装

@@ -1618,3 +1618,37 @@
   到检查结束约 1.5 分钟持续正常（未做长时间 soak）。最初那个 12M hub 的端点
   问题仍然成立。更新 README/STATUS/WORKLOG/lock；无新代码/boot 改动，未动
   Magisk-v31.1.apk。
+
+## 2026-12-27 21:45–21:50 — 内置相机调色再次丢失：apt 覆盖 camera-spa，恢复并加 dpkg-divert
+
+- 用户报告“设备自己的相机调色出现丢失”。截屏见 Snapshot 预览全黑，且
+  `org.gnome.Snapshot last-camera-id` 一度是 Color Filter Camera、随后
+  Telephoto/Main Camera（用户切换）。查实不是硬件、tuning YAML 或 USB 导致。
+- 根因：19:55:56–20:01:37 用户侧 `apt dist-upgrade` 在 **19:57:22** 重装
+  `/usr/lib/aarch64-linux-gnu/spa-0.2/libcamera/libspa-libcamera.so`：当前
+  133,472 B，sha256 `2ab1ccc5…`，`ldd` 链接 libcamera.so.0.7/base 0.7；
+  `dpkg -V` 认为与 `libspa-0.2-libcamera 1.6.2-1ubuntu1.3` 一致。21:18 的
+  journal 两个服务均 `libcamera v0.7.0`，imx689/imx471/s5k3m5/imx586/gc5035
+  全部 `falling back to .../ipa/simple/uncalibrated.yaml`；五个 tuning YAML 仍在。
+- 从仓库 v6 `out/from-zero/ubuntu-resolute-phosh.sparse.img` 用 `simg2img` 转
+  `/root/p105-rootfs-v6.raw`（8GiB，WSL），`debugfs dump` inode14107 的插件：
+  231,808 B、sha256 **950c5c8e28beddcfa9d198db531cbe65b87383d260ce2e909941f85cfb37e46d**，
+  `readelf -d` NEEDED `libcamera.so.0.8` / `libcamera-base.so.0.8`。scp 到手机
+  `/tmp/p105-libspa-libcamera.so` 后复核 sha。
+- 备份到 `/var/backups/p105/`：apt 0.7 原插件 `libspa-libcamera.so.apt-0.7`
+  （2ab1ccc5…）与 0.8 插件 `libspa-libcamera.so.camera-spa-0.8`（950c5c8e…）。
+  对插件路径执行 `dpkg-divert --local --rename --add`，apt 文件移至同目录
+  `.so.distrib`（2ab1ccc5…）；install -m755 恢复 0.8 插件到原路径，sha/ldd
+  确认。以后 apt 重装会写 `.distrib`，不再覆盖调色插件。
+- 关闭 Snapshot，`systemctl --user restart pipewire wireplumber`（mobian），两者
+  active。21:48:40–42 journal：两服务 **libcamera v0.8.0**，五个相机均
+  `Using tuning file /usr/share/libcamera/ipa/softisp/{imx689,imx471,s5k3m5,
+  imx586,gc5035}.yaml`；旧的 colourGains/offsets warning 是前文已知 tuning 状态，
+  不再有 uncalibrated fallback。
+- 重开 Snapshot（last-camera-id Main Camera）：`wpctl` stream `input_1 <
+  imx689:capture_1 [active]>`；截图 `.work/p105-camera-after-fix.png` 可见红箱、
+  紫书、黄书封面等颜色恢复（不再全黑/未校准）。尚未收到用户主观确认。
+- 仓库改动：`build/build-userland.sh` 的 build_camera_spa 在 install 前确保
+  `dpkg-divert --local --rename --add "$so"`，以后 from-zero 构建带防覆盖；
+  更新 docs/P2-CAMERA-TUNING.md、README、STATUS、WORKLOG、lock。未改 tuning YAML、
+  内核、boot 或 USB 模块；WSL 8GiB 临时 raw 为 ignored/待清理。

@@ -35,6 +35,16 @@
 > 内核/GPU 驱动/boot/镜像；旧 terminal 需 `hash -r`。详见
 > [P2-GLMARK2.md](P2-GLMARK2.md)。
 
+> **2026-12-27 21:49 内置相机调色再次丢失：已恢复并加 dpkg-divert 防护**。
+> 用户侧 `apt dist-upgrade` 在 19:57:22 把定向重编的
+> `libspa-libcamera.so` 覆盖回 Ubuntu 133,472 B/libcamera 0.7 插件；journal
+> `libcamera v0.7.0` 且五个内置相机全回退 `uncalibrated.yaml`。从 v6 镜像提取
+> 并恢复 231,808 B 的 libcamera 0.8 插件（sha `950c5c8e…`），备份 0.7 到
+> `/var/backups/p105/`，`dpkg-divert` 已登记；重启 pipewire/wireplumber 后
+> 五路 tuning 全部重新加载，重开 Snapshot 可见预览颜色恢复，`build-userland.sh`
+> 已同步加入防护。未改内核/boot/tuning 文件；详见
+> [P2-CAMERA-TUNING.md](P2-CAMERA-TUNING.md)。
+
 > **2026-12-27 21:20 外接 USB：UVC 相机 + AR9271 监听（已真机验证）**。原内核
 > 关闭 `MEDIA_USB_SUPPORT`、`USB_VIDEO_CLASS`、`ATH9K_HTC` 且缺固件。用锁定源码
 > 同配置只编译安装 6 个匹配模块到 live 的 `extra/p103` 并装
