@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "status": "v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
-  "date": "2026-12-27T12:05:00+08:00",
+  "status": "CLOSED 2026-12-27: user confirmed project goal complete; final delivery v6 from-zero power-fix. Project is in maintenance-only mode pending user-reported device issues; no further feature work is active. Waydroid camera passthrough was NOT pursued (research only, not implemented). See docs/PROJECT-CLOSURE.md. Prior state: v6-from-zero-power-fix: v5 from-zero rootfs rebuilt with SDX55 modem-wakeup-off + battery-only auto-suspend (battery 900s/ac 0s); flashed and final cold boot verified; prior v4 67%->6% overnight drain root-cause fix; 239s automatic s2idle verified live on v5; final v6 first boot wakeups stay disabled after oneplus-mhi-retry; public GitHub workflow still unrun and no full-night v6 battery measurement; storage cleaned 2026-12-27: only final v6 artifacts retained on D, old WSL/candidate caches and duplicate C artifact copy removed (C 46.17->51.68GB, D 6.74->50.40GB free); waydroid 1.6.3 installed on live v6 from user's local Nura VANILLA/MAINLINE zips (no OTA download), Android13 running in Phosh with network; not embedded in the D v6 image artifact",
+  "date": "2026-12-27T12:15:00+08:00",
   "base": "ubuntu-resolute-26.04.1",
   "rootfs": {
     "source_rootfs": "v6 from-zero power-fix candidate: same fresh mmdebstrap P1 / resolute rootfs and same freshly built kernel 7.2.0 as v5, re-overlaid with tracked modem-wakeup-off service (ordered After oneplus-mhi-retry/bootstrap/ModemManager) and mobian dconf battery900/ac0 policy. Includes full Nura userland camera-spa 0.8, local-only Nura firmware overlay, owner voice/sensor/TA data, seeded local Flatpak cache. Still contains build deps (1635 packages).",
@@ -348,8 +348,10 @@
     "last_android_roundtrip": "fastboot set_active b -> ColorOS b (ADB + Magisk); installed Switch to Phosh 2.0; PREFLIGHT_OK; clicked app switch -> vendor --oplus_switch_slot -> reboot -> v4 a; state running/mobile stable.",
     "boot_a_prefix_22831104": "acb245aabd69b0d2721cd3a72bb4c86259a60cc96f58149376f65e52923eed80",
     "power": "v6 final: battery auto-suspend timeout=900s type suspend; AC timeout=0; modem-wakeup-off enabled, After oneplus-mhi-retry/bootstrap/ModemManager; mhi0/mhi1/modem PCI wakeups all disabled after stable cold boot.",
-    "waydroid": "Waydroid 1.6.3 on live v6, local Nura Lineage20 VANILLA system + MAINLINE vendor (no OTA); Session/Container RUNNING, Android13 boot_completed=1, IP192.168.240.112, network/UI verified; not in D v6 image artifact",
-    "rootfs_size": "resize2fs to 79G; 7.6G used / 72G free after Waydroid install and staging cleanup"
+    "waydroid": "Waydroid 1.6.3 on live v6, local Nura Lineage20 VANILLA system + MAINLINE vendor (no OTA); at install acceptance Session/Container RUNNING, Android13 boot_completed=1, IP192.168.240.112, network/UI verified; after read-only camera research and idle, last observation Session RUNNING / Container FROZEN (suspend_action=freeze), recovery not retested; not in D v6 image artifact",
+    "rootfs_size": "resize2fs to 79G; 7.6G used / 72G free after Waydroid install and staging cleanup",
+    "waydroid_camera": "no passthrough; user decided not to pursue; research only with no implementation changes",
+    "closeout": "user confirmed goal complete 2026-12-27; maintenance-only; see docs/PROJECT-CLOSURE.md"
   },
   "previous_initial_candidate": {
     "note": "The restored first-Phosh 8GiB candidate that was on the phone before this clean rebuild, kept for rollback/reference.",
@@ -438,6 +440,7 @@
     "USB network: phone side fixed and reboot-verified (NM manages usb0; Developer mode 172.16.42.1/16; unudhcpd active; usb-moded-notify active and got USB connected event; mobile auto-reconnected). USB mode picker was missing because only usb-signaller was installed; usb-moded-notify (upstream f97ccef1) is now a mobian user service. usb-signaller rebuilt with local OS descriptor patch (WINNCM, use=1, b_vendor_code=0xcd, qw_sign=MSFT100, os_desc/c.1); os_desc verified automatic after reboot. WINDOWS END-TO-END STILL PENDING: current PnP still USB Composite Device CM_PROB_FAILED_START 0xC000000E from stale state; usbipd list still shows phone busid 1-6 Shared, left from an earlier experimental usbipd bind. This session is not administrator so usbipd unbind --busid 1-6, pnputil restart and a physical replug could not be done. After that, if still unknown, select Microsoft -> UsbNcm Host Device per Nura README. Also Windows phone IP changed after reboot (192.168.7.20 -> .84 due to randomized Wi-Fi MAC); mDNS oneplus8pro.local did not resolve. See docs/P2-USB-NETWORK.md."
   ],
   "warnings": [
+    "PROJECT CLOSED 2026-12-27 by user-confirmed goal completion. Final delivery remains v6 from-zero power-fix; only D out/from-zero retained (zst/sparse/boot/dtbo + manifests). Waydroid camera passthrough NOT pursued: research only, no kernel/module/provider/overlay/image/APK change; current Android camera remains 0 devices. Waydroid install is live-only; after read-only research/idle last state Session RUNNING / Container FROZEN (suspend_action=freeze), UI recovery not retested. Maintenance mode: wait for user-reported device issues, then fix/verify/update repo. See docs/PROJECT-CLOSURE.md.",
     "Waydroid live install 2026-12-27 12:05: official waydroid1.6.3 from repo.waydro.id resolute + python3-gbinder/lxc; local user-specified Nura zips sha5fb8179e.../20a49c11... extracted to /etc/waydroid-extra/images; init -f rc0 OTA None; Session/Container RUNNING Android13 boot_completed1 network verified. This is LIVE-ONLY (not in D v6 image); reflash loses it; rootfs had to be resized7.8G->79G first. VANILLA no GAPPS; no camera passthrough; no post-install reboot test. Details docs/P2-WAYDROID.md.",
     "Storage cleanup 2026-12-27 11:40 CST: only final v6 delivery remains in D out/from-zero (zstd/sparse/boot/dtbo + manifests). WSL raw8GiB and old build trees removed; zstd verified to reproduce raw hash5997222b... before deletion. D free 6.74->50.40GB; C free 46.17->51.68GB. WSL v6 kernel-out/nura-firmware/flatpak-state and D .work source/local backups kept; old external snapshots and phone backup untouched. See docs/P2-STORAGE-CLEANUP.md.",
     "Current candidate v6 from-zero power-fix (2026-12-27 11:20 CST): sparse 8dbd2455... (4,354,352,000 B), zstd 321d109c... (1,554,417,500 B), raw 5997222b...; boot.img 547fc213... unchanged. Rootfs = same fresh from-zero rootfs+new kernel as v5, rebuilt with power fix. See docs/P2-STANDBY-POWER.md.",
@@ -628,6 +631,74 @@
       "Waydroid has no camera passthrough; screenshot includes a toast after accidentally tapping camera app.",
       "Session was started via SSH setsid in mobian's Phosh Wayland session; no post-install reboot test. waydroid-container.service enabled; opening Waydroid launcher after reboot should start the session.",
       "Waydroid is only on live v6 rootfs; D v6 artifact does not contain it and reflash loses it. No boot.img/kernel change was needed."
-    ]
+    ],
+    "camera_passthrough": {
+      "status": "not pursued per user closeout decision; research only, not implemented",
+      "observed": "dumpsys media.camera 0 camera devices; CameraX No available camera can be found",
+      "changes": "none to kernel/module/host/provider/overlay/XML/image/APK; probe files cleaned",
+      "doc": "docs/P2-WAYDROID.md (camera section)"
+    },
+    "post_install_observation": "after read-only camera research and idle: Session RUNNING / Container FROZEN (suspend_action=freeze); the earlier Session/Container RUNNING values in verification.status are the install-acceptance measurement; FROZEN->UI recovery was not retested"
+  },
+  "project_closeout": {
+    "date": "2026-12-27",
+    "doc": "docs/PROJECT-CLOSURE.md",
+    "result": "user confirmed the project goal complete; closed at v6; maintenance only, waiting for user-reported device issues, then fix, verify and update repository",
+    "final_version": "v6 from-zero power-fix",
+    "repository": {
+      "branch": "main",
+      "remote_configured": false,
+      "note": "code/docs/lock are committed locally; out/ is gitignored and the final binary artifacts exist only on D out/from-zero"
+    },
+    "final_artifacts": {
+      "directory": "out/from-zero",
+      "entry_manifest": "out/from-zero/SHA256SUMS",
+      "retained_files": [
+        "ubuntu-resolute-phosh.img.zst",
+        "ubuntu-resolute-phosh.sparse.img",
+        "boot.img",
+        "dtbo.img",
+        "BUILD-INFO.txt",
+        "SHA256SUMS",
+        "e2fsck.log"
+      ],
+      "single_retained_copy": true,
+      "raw_removed_recover_from_zstd": true,
+      "sha256_rechecked_at_closeout": {
+        "result": "all four files matched out/from-zero/SHA256SUMS",
+        "files": [
+          "ubuntu-resolute-phosh.img.zst",
+          "ubuntu-resolute-phosh.sparse.img",
+          "boot.img",
+          "dtbo.img"
+        ],
+        "date": "2026-12-27"
+      }
+    },
+    "live_device": {
+      "state": "v6 from-zero power-fix on slot a; Waydroid 1.6.3 installed only on live rootfs",
+      "waydroid_in_delivered_v6_image": false,
+      "reflash_warning": "reflash loses Waydroid and requires resize2fs /dev/sda23 and replaying docs/P2-WAYDROID.md",
+      "waydroid_last_observation": "install acceptance: Session RUNNING / Container RUNNING; after read-only camera research and idle: Session RUNNING / Container FROZEN (suspend_action=freeze); FROZEN->UI recovery was not retested"
+    },
+    "not_pursued": {
+      "item": "Waydroid camera passthrough",
+      "user_decision": "not now; included in project closeout",
+      "status": "research-only, not implemented, not a delivered feature or accepted route",
+      "evidence_at_acceptance": "dumpsys media.camera reported 0 camera devices; CameraX: No available camera can be found; /dev/video0..15 visible in container are Qualcomm CAMSS nodes, not UVC; host lacks v4l2loopback module and CONFIG_MEDIA_TEST_SUPPORT",
+      "routes_researched_not_implemented": [
+        "host libcamera -> MJPEG HTTP/RTSP preview for apps that accept IP streams (not Android system Camera2)",
+        "v4l2loopback module + ported ARM custom external camera provider/gralloc overlay for virtual front/back cameras (PoC, no ARM port executed)"
+      ],
+      "changes_made": "read-only inspection and research only; no kernel/module/host capture/provider/overlay/XML/image/APK changes; temporary probe files removed"
+    },
+    "known_boundaries": [
+      "v6 power fix verified by 239s automatic s2idle on live v5 with same config and final v6 cold-boot readback; no full-night v6 battery measurement",
+      "GitHub Actions full workflow was not run remotely; local from-zero used non-git firmware/sensor/Flatpak seed inputs",
+      "historical live validation and v6 retest coverage differ; FEATURE-MATRIX untested/partial rows remain untested/partial",
+      "Waydroid is live-only, VANILLA without GAPPS, no camera passthrough, no post-install reboot retest, and the container was later observed FROZEN after idle",
+      "user confirmed project goal complete with these documented boundaries; closure does not change evidence"
+    ],
+    "maintenance_mode": "inactive until the user reports a device issue; then reproduce, fix, verify on device, update docs/lock and commit"
   }
 }

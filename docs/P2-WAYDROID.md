@@ -3,6 +3,9 @@
 在 OnePlus 8 Pro 当前运行的 **v6 Ubuntu Phosh（slot a）** 上，用用户指定的本地
 Nura 发布目录安装并跑起了 Waydroid。**没有从 Waydroid OTA 下载 system/vendor 镜像**。
 
+> **收尾状态（2026-12-27）**：项目已收尾，Waydroid 安装保留在当前 live v6 rootfs；
+> **相机直通不做**（用户决定，仅调研、未实施）。总交接见 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。
+
 - 本地来源：`C:\Users\xiany\Downloads\oneplus-instantnoodlep-nura-unofficial-main`
 - 软件：`waydroid 1.6.3`（官方 `https://repo.waydro.id/ resolute main`）、
   `python3-gbinder 1.3.1`、`libgbinder 1.1.45`、`libglibutil 1.0.80`、`lxc 1:6.0.6-1`
@@ -10,7 +13,7 @@ Nura 发布目录安装并跑起了 Waydroid。**没有从 Waydroid OTA 下载 s
   **MAINLINE** vendor。下载/本地 zip 均来自该 Nura 目录，镜像安装到
   `/etc/waydroid-extra/images/`（Waydroid `preinstalled_images_paths` 的第一项）。
 
-## 状态（实测）
+## 安装验收时的状态（实测）
 
 ```text
 Session:        RUNNING
@@ -35,6 +38,11 @@ Wayland display: wayland-0
 - 清理临时文件后手机 rootfs：`/dev/sda23 79G，已用 7.6G，可用 72G`；
   `/home/mobian/waydroid-local` 1GB zip 暂存已删除，只保留安装后的
   `/etc/waydroid-extra/images`（2.3GB）。
+
+上述两个 `RUNNING` 是安装验收时的实测。收尾前进行只读相机可行性调查、结束清理后，
+设备空闲时最后读到 `Session: RUNNING`、`Container: FROZEN`；`waydroid.cfg` 配置为
+`suspend_action=freeze`。没有再验收 FROZEN → 解锁/打开 UI 的恢复，故不写成当前持续
+RUNNING；收尾本身没有再改手机上的 Waydroid、镜像或配置。
 
 ## 本地镜像校验
 
@@ -79,6 +87,21 @@ c5371756f0f97ca56c0d114de14b352eaf926e81c4664d2b3e9862a0ab47642d  vendor.img   (
 7. 截图验证后删除了手机临时 `waydroid-local` zips；为截图 `apt install grim`（15KB 小包），
    不是 Waydroid 依赖。
 
+## 相机直通：停止项（仅调研，未实现）
+
+- 安装验收时 Android `dumpsys media.camera` 报 **0 camera devices**，
+  CameraX 日志 `No available camera can be found`；误点相机得到的 toast 是
+  “未发现设备上的相机，无法启动应用程序”。
+- `cameraserver` 与 `android.hardware.camera.provider@2.7-external-service` 在运行，
+  容器能看到 `/dev/video0..15`，但这些是宿主 Qualcomm CAMSS 节点，不是 external
+  provider 能枚举的 UVC 摄像设备。宿主内核无 `v4l2loopback` 模块，
+  `CONFIG_MEDIA_TEST_SUPPORT` 未开。
+- 用户于 2026-12-27 决定**先不做 Waydroid 相机**，项目收尾。本轮只读调研确认了将来
+  可另开任务评估的路线（IP 摄像头预览，或 `v4l2loopback` + 移植 ARM 定制 provider），
+  **均未实现**。没有安装内核模块/虚拟摄像头，没有改宿主采集、Waydroid provider、
+  overlay、external camera XML、boot/kernel 或 rootfs 镜像，也没有新增 APK；临时探针
+  已清理。不要将此节当作可用功能或已交付路线。
+
 ## 持久化 / 重刷注意事项
 
 - **Waydroid 只安装在当前手机 live v6 rootfs 上；D 盘已交付的 v6 镜像本身不含它。**
@@ -93,6 +116,6 @@ c5371756f0f97ca56c0d114de14b352eaf926e81c4664d2b3e9862a0ab47642d  vendor.img   (
  并 probe `memfd` 代替 ashmem；因此可运行（不是依赖 Ubuntu 常见 binderfs）。
 - 镜像为 **VANILLA 无 GAPPS**：无 Google Play 服务/商店，侧载 APK 可用（纯本地镜像）。
   若需要 GAPPS 要另用 GAPPS system 镜像重新 init。
-- Waydroid **无相机直通**（截图 toast）；不要期待 Android 相机/硬件专属传感器完全可用。
+- Waydroid **无相机直通**（已决定不实施，见上节）；不要期待 Android 相机/硬件专属传感器完全可用。
   Waydroid 正在运行时也占用内存/CPU，和 v6 待机策略的交互未做长测。
 - 手机在安装前已空闲挂起策略为 battery=900s suspend / AC=0；安装了 `grim` 仅用于验证。

@@ -5,6 +5,13 @@
 内核、硬件适配、移动通信、相机、传感器、指纹、休眠等做到与 Nura 参考项目相同的
 可用状态。
 
+> **2026-12-27 项目收尾（用户确认目标完成）**：最终交付为 **v6（from-zero + 待机修复）**，
+> 当前手机运行同一个 v6 live rootfs（另有仅 live 安装的 Waydroid 1.6.3）。项目进入
+> 等待设备反馈的维护状态：不主动继续功能开发，用户报告问题后再修复、验证并更新仓库。
+> **Waydroid 相机直通不做**：本轮仅只读调研，未改内核、provider、overlay 或镜像；
+> Android 相机仍是 0 devices。收尾状态、最终文件、重刷注意与已知边界见
+> [`docs/PROJECT-CLOSURE.md`](docs/PROJECT-CLOSURE.md)。
+>
 > **2026-12-27 11:20 当前状态（v6，待机耗电修复）**：用户反馈 v4 午夜 67% →
 > 08:00 6%（约 7.6%/小时）。定位为 **SDX55 PCIe/MHI 每 2–4 秒把 SoC 从 s2idle
 > 唤醒**（旧 trixie `SLEEP.md` 已有同一问题），同时 GNOME 的 AC 自动挂起=900s 在
@@ -253,6 +260,7 @@ Nura 源文件 / 补丁 / 脚本（reference/nura，字节锁定）
 | [`docs/P2-STANDBY-POWER.md`](docs/P2-STANDBY-POWER.md) | v6 待机耗电修复：SDX55 wakeup 中止 s2idle 的根因、239 秒自动休眠实测、取舍与最终 hashes |
 | [`docs/P2-STORAGE-CLEANUP.md`](docs/P2-STORAGE-CLEANUP.md) | 2026-12-27 清理：保留最新 v6 与重建输入，删除旧候选/中间树/重复副本；D/C 空间释放记录 |
 | [`docs/P2-WAYDROID.md`](docs/P2-WAYDROID.md)、[本地截图](docs/P2-WAYDROID-APPS.png) | 用 C 盘本地 Nura system/vendor 镜像在 v6 live 安装 Waydroid 1.6.3：步骤、hash、运行验证与限制 |
+| [`docs/PROJECT-CLOSURE.md`](docs/PROJECT-CLOSURE.md) | 项目收尾与维护交接：最终 v6 交付文件、live 状态、Waydroid 相机停止项、已知边界与后续反馈方式 |
 | [`build/p2-from-zero-build.sh`](build/p2-from-zero-build.sh)、[`build/p2-rootfs-build.sh`](build/p2-rootfs-build.sh) | 从新 P1 tar + 锁定 kernel 到 rootfs/boot/镜像的 from-zero 驱动；[`build-full-candidate.yml`](.github/workflows/build-full-candidate.yml) 已加未远程跑 |
 | [`tools/switch-to-linux-android/`](tools/switch-to-linux-android/)、[`docs/P2-SWITCH-TOOL.md`](docs/P2-SWITCH-TOOL.md) | Android b → Ubuntu Phosh a 的 Switch to Phosh 2.1 APK（v5/v6 相同 boot hash）、预检与真机验证（反向仍用 fastboot） |
 | `scripts/`、`packaging/` | 探针脚本；用户态 fork 的正式 Debian 打包仍待实现 |
@@ -267,16 +275,14 @@ python3 tests/check_repo.py
 python3 tests/check_repo.py --local-inputs
 ```
 
-## 下一步（按门槛推进）
+## 项目收尾与后续维护
 
-1. **P0 完成**：参考树、输入锁、功能/组件清单、静态 CI 自检。
-2. **P1 基线验证**：分别对 Debian/Ubuntu 做最小 arm64 Phosh rootfs，验证 Nura
-   关键组件能否在该基线编译。依据真实阻塞点选基线。
-3. **P2 最小可启动**：内核 + boot 镜像 + rootfs，能启动到 Phosh。
-4. **P3 核心硬件**：音频、蓝牙、传感器、休眠/唤醒、充电等。
-5. **P4 通信**：移动数据、SMS、VoLTE、GNSS。
-6. **P5 完整功能**：五摄、视频编解码、指纹、NFC、外接显示等。
-7. **P6 发布**：可重复构建；CI 全绿；真机验收有记录；发布镜像和校验和。
+用户于 **2026-12-27** 确认目标完成，项目收尾在 **v6**；后续是等待反馈的维护模式，
+不主动继续功能开发，也不做 Waydroid 相机直通。最终交付、重刷与 Waydroid 注意事项、
+已知验收边界见 [`docs/PROJECT-CLOSURE.md`](docs/PROJECT-CLOSURE.md)。
+
+设备出现问题时的反馈：说明现象、大致发生时间和最近操作/刷机历史。收到后从 v6 与
+当前 live 状态复现、修复并重新验证，再更新文档、lock 与仓库提交；未复测的项目不写成通过。
 
 ## 参考项目与署名
 

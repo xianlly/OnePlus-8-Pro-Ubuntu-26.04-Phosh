@@ -1380,3 +1380,27 @@
   未做安装后reboot复验；session是用SSH setsid启动，正常可从Phosh Waydroid.desktop打开。
   没改boot/kernel。新增docs/P2-WAYDROID.md、两张截图、README/STATUS/FEATURE-MATRIX
   F3/WORKLOG/PROVENANCE/lock waydroid_local_install+current_device_state+warning。
+
+## 2026-12-27 12:05 起 — Waydroid 相机调研停止、项目收尾与维护交接
+
+- 用户问 Waydroid 能否访问相机、有无实现方案。只读排查确认当前不能：
+  `cameraserver` 与 `android.hardware.camera.provider@2.7-external-service` 在运行，
+  `ro.hardware.camera=v4l2`，但 `dumpsys media.camera` 为 **0 camera devices**；
+  Aperture CameraX 日志 `No available camera can be found`。容器可见的
+  `/dev/video0..15` 是 Qualcomm CAMSS 节点，不是 external provider 可枚举的 UVC；
+  宿主没有 `v4l2loopback` 模块，内核配置也无 `CONFIG_MEDIA_TEST_SUPPORT`。
+- 调研过的候选（未实施、未验证交付）：宿主 libcamera → MJPEG HTTP/RTSP 给 Android
+  浏览器/支持 IP 摄像头的 App 预览（不是系统 Camera2）；或编译加载 v4l2loopback
+  并用 ARM 定制 external provider/gralloc overlay 发布虚拟前/后摄（开源参考实现构建
+  脚本原写死 x86，本机 `/dev/video10` 还被 CAMSS 节点占用，需要移植与适配）。
+  没有改内核/模块、宿主采集链路、Waydroid provider/overlay/XML 或镜像，没有新增 APK。
+- 用户明确**不做 Waydroid 相机，项目目标完成、收尾**；以后设备有问题再反馈修复、
+  更新仓库。临时探针/日志已清理；在只读相机调查结束后、设备空闲时最后读到 Waydroid
+  `Session RUNNING / Container FROZEN`（配置 `suspend_action=freeze`），未再验收 UI 恢复；
+  安装验收时的双 RUNNING 记录保留为当时实测。
+- 收尾整理：新增 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)（最终交付/文件位置/live 状态/
+  停止项/验收边界/维护方式）；在 README、STATUS、FEATURE-MATRIX、P2-WAYDROID、
+  WORKLOG 与 `config/p2-candidate.lock.json` 记录收尾。清除生成的 Python `__pycache__`；
+  `.work` 顶层只留 `src`、`android-vendor-config`、`p92-local-sensors` 三个本地输入。
+  未再改手机、boot 或 `out/from-zero`；最终 v6 四文件与 manifests 保留在 D 盘唯一副本；
+  收尾时复算四个产物 SHA-256，全部与 `SHA256SUMS` 相等。

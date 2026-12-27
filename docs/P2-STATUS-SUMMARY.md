@@ -1,4 +1,9 @@
-# P2 大总结 / 当前状态（2026-12-27 11:40 CST，v6 + 存储清理）
+# P2 大总结 / 最终状态（2026-12-27 收尾，v6 + 存储清理）
+
+> **项目已收尾**：用户确认目标完成，最终交付为 **v6**。项目不再主动推进功能；
+> 用户反馈设备问题后再修复、验证并更新仓库。完整交接见
+> [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。Waydroid 相机直通已列入停止项：
+> 仅调研、未实现，当前 Android `dumpsys media.camera` 仍为 0 个设备。
 
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
@@ -21,8 +26,10 @@ hash `5997222b…`。C 可用 46.17→51.68GB，D 可用 6.74→50.40GB；本地
 `waydroid 1.6.3`，使用本地 VANILLA system + MAINLINE vendor 镜像
 （`system_ota=None vendor_ota=None`，无 OTA 下载）。Session/Container RUNNING，
 Android 13、`sys.boot_completed=1`、IP `192.168.240.112`，Android 内 ping/curl 成功；
-截图确认 Phosh 中可见 Android 锁屏和应用抽屉。当前安装只在手机 live rootfs，
-**D 盘 v6 镜像不含 Waydroid**；VANILLA 无 GAPPS、Waydroid 无相机直通；安装前手机
+截图确认 Phosh 中可见 Android 锁屏和应用抽屉。安装验收时 Session/Container 均为
+RUNNING；收尾前设备空闲后曾读到 `Session RUNNING / Container FROZEN`
+（`suspend_action=freeze`）。安装只在手机 live rootfs，**D 盘 v6 镜像不含 Waydroid**；
+VANILLA 无 GAPPS、Waydroid 无相机直通（用户决定不实施，仅调研）；安装前手机
 rootfs 已在线扩到79G（7.6G used /72G free）。详见 [P2-WAYDROID.md](P2-WAYDROID.md)。
 
 **上一版 v5 = 首次真正 from-zero 本地构建**：新的 mmdebstrap Ubuntu Phosh P1 根树 + 重新编译的
@@ -137,7 +144,11 @@ TimeoutStartSec=90、dash 前缀**，live 测试 1.9s 返回且不 failed；v4 �
 | 音频/通话/SMS/休眠/GNSS/蓝牙/指纹登记 | 旧 live 有证据，v4 注入 TA/voicecal 且 loader active；未在 v4 全复测 |
 | GitHub Actions 默认 OTA | 默认=1 代码已留，当前离线未实跑；from-zero 待复测 |
 
-## 5. 仍未做 / 下一步
+## 5. v4 阶段历史遗留清单（不代表 v6 收尾状态）
+
+以下为 v4 当时记录的遗留项，保留供追溯；最终交付与 v6 的已知边界以
+[PROJECT-CLOSURE.md](PROJECT-CLOSURE.md) 和文首为准。后续项目已按用户决定收尾在 v6，
+不再把这些旧项列作待办。
 
 1. **完整 from-zero GitHub Actions**：v4 仍从 prepared P1 probe rootfs 重建；
    空 base → build-userland → kernel/initramfs → overlay → 默认 OTA → 8GiB image

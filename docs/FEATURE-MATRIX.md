@@ -1,5 +1,9 @@
 # Nura 功能基线与验收矩阵
 
+> **2026-12-27 项目收尾**：用户确认目标完成，最终交付 **v6**；本表保留为验收证据，
+> 未测/部分通过/未做的项目不因收尾变为通过。Waydroid 相机直通列为**停止项**：仅只读
+> 调研，未实现，Android 仍 0 camera devices。见 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。
+
 > **v6 待机修复（2026-12-27 11:20，当前）**：用户报告 v4 夜间掉电约 7.6%/h；
 > 根因是 SDX55 MHI/PCIe wakeup 每 2–4s 中止 s2idle，且 AC 自动挂起在充电时
 > EBUSY。v6 已加入 modem-wakeup-off 与 battery900/AC0 策略；live 实测自动 s2idle
@@ -100,7 +104,13 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 
 | ID | 能力 | 参考/实现 | 验收 | 当前 |
 |---|---|---|---|---|
-| W01 | Android 13 Waydroid 容器 | 用户指定本地 Nura 目录中的 `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` + `MAINLINE...vendor.zip`；官方 `waydroid 1.6.3` | 用本地镜像初始化（无 OTA 下载）；Session/Container RUNNING；Android boot completed；UI 可见；Android 内网络可用 | **通过（live v6）**：镜像 SHA-256/zip 校验 → `/etc/waydroid-extra/images`，`waydroid init -f` rc0 且 `system_ota=None vendor_ota=None`；Session/Container RUNNING、Android13、`sys.boot_completed=1`、`eth0 192.168.240.112`、ping 8.8.8.8 + curl 成功；Phosh 截图见 [P2-WAYDROID-APPS.png](P2-WAYDROID-APPS.png)。未做安装后 reboot 复验；无 GAPPS；Waydroid 相机无直通（截图 toast），且该安装在 live rootfs，D 盘 v6 镜像本身不含。 |
+| W01 | Android 13 Waydroid 容器 | 用户指定本地 Nura 目录中的 `lineage-20.0-20260927-VANILLA-waydroid_arm64-system.zip` + `MAINLINE...vendor.zip`；官方 `waydroid 1.6.3` | 用本地镜像初始化（无 OTA 下载）；Session/Container RUNNING；Android boot completed；UI 可见；Android 内网络可用 | **通过（live v6，安装验收时）**：镜像 SHA-256/zip 校验 → `/etc/waydroid-extra/images`，`waydroid init -f` rc0 且 `system_ota=None vendor_ota=None`；Session/Container RUNNING、Android13、`sys.boot_completed=1`、`eth0 192.168.240.112`、ping 8.8.8.8 + curl 成功；Phosh 截图见 [P2-WAYDROID-APPS.png](P2-WAYDROID-APPS.png)。未做安装后 reboot 复验；无 GAPPS；Waydroid 相机无直通（截图 toast），且该安装在 live rootfs，D 盘 v6 镜像本身不含。收尾前空闲后曾读到 Session RUNNING / Container FROZEN，未再验收恢复。 |
+
+**W01 相机直通（停止项）**：用户决定不做。现状为 `dumpsys media.camera` 0 设备，
+external provider 无法枚举宿主 Qualcomm CAMSS `/dev/video0..15`，内核也无
+`v4l2loopback`/`CONFIG_MEDIA_TEST_SUPPORT`。只做过只读调研；IP 预览与虚拟摄像头
+移植路线均未实现，未改内核/provider/overlay/镜像。详见
+[P2-WAYDROID.md](P2-WAYDROID.md) 与 [PROJECT-CLOSURE.md](PROJECT-CLOSURE.md)。
 
 ## G. Nura 明确的限制（不要求超过）
 
