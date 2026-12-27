@@ -24,6 +24,18 @@
 > 仓库构建 overlay；未重打的 v6 sparse/zst 仍不含应用。**详见
 > [P2-RESOLUTION-SWITCHER.md](docs/P2-RESOLUTION-SWITCHER.md)。
 >
+> **2026-12-27 收尾后修复：主摄对焦/镜头异常抖动（用户确认已修复）**：根因是
+> AMS678 重建后的 initrd 额外带入 `qcom_q6v5_pas` 等 remoteproc 模块，在 initrd
+> 阶段、DSP 固件尚不可见时就 probe 失败，导致 SLPI offline、无
+> `/dev/fastrpc-sdsp`，`ssccli` 读取陀螺仪失败，主摄 OIS 没有陀螺流，对焦在预览中
+> 剧烈来回。修复只改 rootfs：`dsp-firmware.service` 完成后调用
+> `oneplus-remoteproc-retry` 重新加载驱动并等 SLPI/fastrpc 就绪；已安装 live
+> rootfs 并纳入 `build/apply-nura-device-overlay.sh`。冷启动后 SLPI/CDSP/ADSP 均
+> running，加速度计/陀螺仪可读，用户打开相机确认问题消失。**boot.img / initrd /
+> Switch APK 未再改**（boot hash 仍 `720a9e6d…`，Switch 仍 2.2）；旧的 v6 zst/sparse
+> rootfs 不含此修复。详见
+> [P2-CAMERA-FOCUS-JITTER.md](docs/P2-CAMERA-FOCUS-JITTER.md)。
+>
 > **2026-12-27 11:20 当前状态（v6，待机耗电修复）**：用户反馈 v4 午夜 67% →
 > 08:00 6%（约 7.6%/小时）。定位为 **SDX55 PCIe/MHI 每 2–4 秒把 SoC 从 s2idle
 > 唤醒**（旧 trixie `SLEEP.md` 已有同一问题），同时 GNOME 的 AC 自动挂起=900s 在

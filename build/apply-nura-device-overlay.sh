@@ -104,6 +104,16 @@ ln -sfn /lib/firmware/postmarketos/qcom/sdx55m "$ROOTFS/usr/lib/firmware/qcom/sd
 install -Dm755 "$REPO/build/device-files/oneplus-mhi-retry" "$ROOTFS/usr/local/sbin/oneplus-mhi-retry"
 install -Dm644 "$REPO/build/device-files/oneplus-mhi-retry.service" "$ROOTFS/etc/systemd/system/oneplus-mhi-retry.service"
 
+# The AMS678 resolution-switcher initrd also preloads qcom_q6v5_pas before the
+# SLPI/CDSP/ADSP firmware copied by dsp-firmware.service is visible. Its probe
+# fails with -2 and leaves SLPI (sensor DSP) offline. Retry the probe after the
+# firmware copy and before udev-trigger, the same ordering used for MHI above.
+# Without SLPI the gyroscope stream for the main-camera OIS never starts.
+install -Dm755 "$REPO/build/device-files/oneplus-remoteproc-retry" \
+    "$ROOTFS/usr/local/sbin/oneplus-remoteproc-retry"
+install -Dm644 "$REPO/build/device-files/dsp-firmware-remoteproc-retry.conf" \
+    "$ROOTFS/etc/systemd/system/dsp-firmware.service.d/10-remoteproc-retry.conf"
+
 echo "== bootmac (Bluetooth controller gets no MAC from the chip)"
 BOOTMAC="$REPO/vendor/bootmac-0.7.1"
 install -Dm755 "$BOOTMAC/bootmac" "$ROOTFS/usr/bin/bootmac"

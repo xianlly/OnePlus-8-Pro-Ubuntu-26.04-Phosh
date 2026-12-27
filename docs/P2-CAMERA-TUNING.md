@@ -85,3 +85,10 @@ warning；Nura docs 说明没有 manual colour temperature curve、AWB 自动 on
 sha `950c5c8e…`，`libcamera.so.0.8` 链接正常；两次冷启动日志均加载五个 tuning
 YAML。用户确认颜色正常的记录仍是 v4 的同 sha 插件；v5 未另行拍照复验。详见
 [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。
+
+## 后续：主摄异常抖动不是 AF tuning 问题
+
+2026-12-27 用户报告切主摄后对焦模组疯狂抖动。最终定位为 AMS678 新 initrd 预加载
+qcom_q6v5_pas 导致 SLPI/sensor DSP 启动失败、OIS 陀螺流消失；恢复 SLPI 后用户确认
+抖动消失。本轮未改 imx689.yaml、AF 代码或 AK7375 驱动。修复和残余 rescan 日志说明见
+[P2-CAMERA-FOCUS-JITTER.md](P2-CAMERA-FOCUS-JITTER.md)。

@@ -14,6 +14,19 @@
 > hook 只在 live rootfs 与构建 overlay；D 盘 zst/sparse rootfs 未重打、不含工具。
 > 详见 [P2-RESOLUTION-SWITCHER.md](P2-RESOLUTION-SWITCHER.md)。
 
+> **2026-12-27 收尾后修复：主摄对焦/镜头异常抖动（用户确认通过）**。根因是 AMS678
+> 新 initrd 相对原 v6 多带入 `qcom_q6v5_pas` 等 remoteproc 模块，在 initrd 阶段
+> 固件不可见时 probe 返回 -2，SLPI（sensor DSP）保持 offline；无 fastrpc/QMI，
+> `ssccli --sensor gyroscope` 失败，ois-gyro 没有常驻陀螺流，主摄 OIS 失去陀螺输入
+> 后镜头/对焦剧烈抖动。修复只在 rootfs：给既有 `dsp-firmware.service` 加
+> `ExecStartPost` 调 `oneplus-remoteproc-retry`（卸/重载 qcom_q6v5_pas，等待 SLPI
+> 和 `/dev/fastrpc-sdsp` 就绪），并安装到 live rootfs 和 build overlay。14:44 冷
+> 启动的日志自动记录重载成功；slpi/cdsp/adsp 全 running，加速计/陀螺仪可读，
+> 用户打开相机确认问题消失。**本轮不再改 boot.img/initrd/APK**（boot 仍
+> `720a9e6d…`、Switch 2.2）；D 盘旧 zst/sparse rootfs 不含修复，重刷需跑 overlay。
+> AF 连续模式仍会记录少量 rescan，用户确认物理抖动消失，本轮不动 AF tuning。
+> 详见 [P2-CAMERA-FOCUS-JITTER.md](P2-CAMERA-FOCUS-JITTER.md)。
+
 **v6 = from-zero + 待机耗电修复**：用户反馈 v4 午夜 67% → 08:00 6%（约 7.6%/小时）。
 根因是 SDX55 PCIe/MHI 唤醒每 2–4 秒中止 s2idle（旧 trixie SLEEP.md 已记录同一问题），
 且 GNOME 的 AC 自动挂起=900s 在充电时 EBUSY。v6 在 v5 的 fresh P1 + 新内核上加入

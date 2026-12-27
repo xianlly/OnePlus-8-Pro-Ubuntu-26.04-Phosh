@@ -1,0 +1,48 @@
+#!/bin/sh
+# The rebuilt AMS678 initramfs also carries qcom_q6v5_pas. Its early probe runs
+# before the root filesystem (and therefore the SLPI/CDSP firmware copied by
+# dsp-firmware.service) is visible, so all three DSPs stay offline. SLPI is the
+# sensor DSP; without it the gyroscope stream used by the main-camera OIS is
+# unavailable.
+#
+# dsp-firmware.service runs before systemd-udev-trigger. This script is its
+# ExecStartPost: after the firmware copy, unload the driver whose probes failed
+# and load it again. On an initramfs that did not preload the driver yet this
+# is a no-op and the normal udev coldplug below loads it.
+set -u
+
+slpi=
+for r in /sys/class/remoteproc/remoteproc*; do
+    if [ "$(cat "$r/name" 2>/dev/null)" = slpi ]; then
+        slpi=$r
+    fi
+done
+[ -n "$slpi" ] || exit 0
+[ "$(cat "$slpi/state" 2>/dev/null)" = running ] && exit 0
+
+# Do not retry before dsp-firmware has made the signed SLPI firmware visible.
+[ -s /lib/firmware/updates/postmarketos/slpi.mbn ] || exit 0
+
+echo "oneplus-remoteproc-retry: SLPI is offline after the initramfs probe; reloading qcom_q6v5_pas"
+if ! modprobe -r qcom_q6v5_pas; then
+    echo "oneplus-remoteproc-retry: could not unload qcom_q6v5_pas" >&2
+    exit 1
+fi
+if ! modprobe qcom_q6v5_pas; then
+    echo "oneplus-remoteproc-retry: could not reload qcom_q6v5_pas" >&2
+    exit 1
+fi
+
+i=0
+while [ "$i" -lt 100 ]; do
+    if [ "$(cat "$slpi/state" 2>/dev/null)" = running ] &&
+       [ -e /dev/fastrpc-sdsp ]; then
+        echo "oneplus-remoteproc-retry: SLPI is running and /dev/fastrpc-sdsp is ready"
+        exit 0
+    fi
+    sleep 0.2
+    i=$((i + 1))
+done
+
+echo "oneplus-remoteproc-retry: SLPI did not come up after reloading qcom_q6v5_pas" >&2
+exit 1

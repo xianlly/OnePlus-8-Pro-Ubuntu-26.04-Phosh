@@ -169,3 +169,17 @@ v6 原 rootfs，不含本应用/helper/hook；live rootfs 已安装。新 boot �
 - 重刷 rootfs/重装系统会丢 live 安装的 app/helper/hook（D 盘 v6 rootfs 产物不含）；
   从新构建或重新安装 overlay 后可恢复。回滚原 boot 用
   `.work/ams678-boot/boot-v6-original.img`（若 recovery 需要 fastboot，先确认设备状态）。
+
+## 后续发现与修复：重建 initrd 还带入了 qcom remoteproc 模块
+
+2026-12-27 用户报告主摄对焦模组疯狂抖动。对比确认本轮重建的 initrd 相对原 v6
+initrd 额外包含 `qcom_q6v5_pas`、`qcom_q6v5`、`qcom_common`、`qcom_pil_info`；
+它们在 initrd 阶段因 DSP 固件尚不可见而 probe 失败，导致 SLPI offline、OIS 陀螺流
+缺失（不是本工具的面板 defer hook 造成）。已在 rootfs 加入
+`oneplus-remoteproc-retry` + `dsp-firmware.service.d` 重试并真机冷启动验证；
+**没有再改本节的 boot.img/initrd/APK**，boot hash 仍为 `720a9e6d…`。
+细节见 [P2-CAMERA-FOCUS-JITTER.md](P2-CAMERA-FOCUS-JITTER.md)。
+
+另：13:47 的 `history.log` 记录用户又执行了 `apply 1 scale=2`；最终 live 状态为
+`/etc/ams678-mode=1`、`/etc/phosh/phoc.ini` scale2（1080×2376@120），不是上表
+13:21 恢复后的 mode3。相机修复测试在此用户所选模式下进行，本轮未改该选择。

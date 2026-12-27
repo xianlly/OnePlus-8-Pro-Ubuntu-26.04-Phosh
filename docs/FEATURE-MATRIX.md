@@ -82,7 +82,7 @@ Nura README 的总体状态是：除明确列出的限制外，显示、触摸�
 | ID | 能力 | Nura 参考状态 | 验收 | 当前 |
 |---|---|---|---|---|
 | M01 | 五个摄像头：主摄、超广角、长焦、色彩滤镜、前置 | README：全部工作；包含多摄驱动、C-PHY、libcamera 0.8.0 补丁 | 每个摄像头可枚举、取流、拍照；名称正确 | 部分：Front + Main Snapshot 实拍；v4 5 个 camera 都枚举、libcamera v0.8.0 + 五个 tuning YAML 在两次 boot 日志中加载（v3 uncalibrated 回归已修）；其余 3 摄实拍未验 |
-| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 部分：v4 重编 camera-spa 链接 libcamera 0.8，用户热更新后重拍确认**颜色正常**，v4 两次启动日志确认 same plugin/tuning；AF/OIS/夜景动态范围未单测 |
+| M02 | 自动对焦、OIS、tuning | README：工作；主摄/超广角/长焦 AF；有已知白平衡限制 | 对焦在可接受时间内完成；画面有颜色与曝光；放大镜才可判定 | 部分：v4 颜色正常；2026-12-27 修复新 initrd 预加载 qcom_q6v5_pas 导致 SLPI offline/无 OIS 陀螺流的异常抖动，冷启动后 slpi/cdsp/adsp running、加速计/陀螺仪可读，用户在冷启动后开主摄确认物理抖动消失（[细节](P2-CAMERA-FOCUS-JITTER.md)）；AF 日志仍会按阈值小幅 rescan，夜景动态范围未测 |
 | M03 | 硬件视频编解码 | README：H.264/HEVC/VP8/VP9 等；V4L2 接口 | `v4l2-ctl --list-devices` 看到 venus/iris；ffmpeg/GStreamer 实际编解码 | 未测 |
 
 ## F. 电源、指示灯、外接显示

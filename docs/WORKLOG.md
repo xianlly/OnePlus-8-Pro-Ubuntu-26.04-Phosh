@@ -1455,3 +1455,53 @@
   逻辑并启动确认进程无报错。文档截图存 docs/P2-RESOLUTION-SELECTOR.png（300603B，
   sha e1c2e0ce…，首次启动1440 UI）。新增 docs/P2-RESOLUTION-SWITCHER.md，更新 README/
   STATUS/FEATURE-MATRIX/CLOSURE/SWITCH-TOOL/switch README/WORKLOG/lock。
+
+## 2026-12-27 13:50–14:55 — 收尾后修复：主摄对焦/镜头疯狂抖动（DSP/OIS gyro）
+
+- 用户两次复现切主摄后对焦模组疯狂抖动；AF debug 显示主摄 `4000x3000-BGGR-10-CSI2P`
+  约每 1–3 s `Sharpness changed ... rescanning`、镜头在 0–2000+ 间来回；AK7375 I2C
+  无错误。先开启 user pipewire/wireplumber `LIBCAMERA_LOG_LEVELS=IPASoftAf:DEBUG`。
+- 深查发现主摄开着时 OIS I2C `20-0024` active，但 ois-gyro 无 `ssccli` 子进程；
+  手动 gyro 报 `SSC QMI Service not found`。三个 remoteproc slpi/cdsp/adsp 均 offline，
+  `/dev/fastrpc-*` 不存在，hexagonrpcd-sdsp/iio-sensor-proxy 等因 Condition 被跳过；
+  `systemctl --failed` 为空因此起初容易被忽略。
+- 对比 `.work/ams678-boot/{old,new}/ramdisk`：新 AMS678 initrd 比原 v6 多出
+  `qcom_q6v5_pas`、`qcom_q6v5`、`qcom_common`、`qcom_pil_info` 四模块。新 initrd
+  3.757s probe 时固件不可见，slpi/cdsp/adsp 的 `request_firmware` 全 -2；root 的
+  dsp-firmware 只是复制 firmware，无重试。原 v6 initrd 无这些模块，root udev 在
+  dsp-firmware 后加载所以正常。故障链：新 initrd 预加载驱动→probe -2→SLPI offline/
+  无 fastrpc/QMI→无 OIS gyro→主摄镜头/对焦抖动；不是 AF tuning 或 AK7375。
+- 14:33 在 live 手动 `modprobe -r qcom_q6v5_pas && modprobe qcom_q6v5_pas`（此时
+  dsp-firmware 已复制固件）：slpi/adsp running，start hexagonrpcd-sdsp 后
+  `ssccli --sensor accelerometer/gyroscope` rc=0；用户开主摄后 20-0024 active，
+  ois-gyro 出现 `ssccli --sensor gyroscope --timeout 86400` 常驻子进程，用户确认
+  “已修复，计入仓库”。临时 modprobe 重启失效，故必须固化。
+- 新增 `build/device-files/oneplus-remoteproc-retry`（0755）和
+  `build/device-files/dsp-firmware-remoteproc-retry.conf`，overlay 安装到
+  `/usr/local/sbin/oneplus-remoteproc-retry` 与
+  `/etc/systemd/system/dsp-firmware.service.d/10-remoteproc-retry.conf`（ExecStartPost）。
+  脚本仅在 slpi 存在/offline 且 updates slpi.mbn 存在时卸载并重载 qcom_q6v5_pas，
+  最多等 20s 到 running 且 `/dev/fastrpc-sdsp`；无 qcom 模块或 slpi 已 running 时
+  不碰驱动。此顺序复用既有 dsp-firmware 的 Before=systemd-udev-trigger。
+- 踩坑：第一版还检查 `updates/postmarketos/adsp.mbn`，但本机 ADSP 固件实际在
+  `postmarketos/adsp.mbn`，导致 14:39 冷启动脚本提前退出仍 offline；改为只以
+  slpi.mbn 为门槛，重装后 14:43 再重启。
+- 最终冷启动 boot id `50302a26-f0a9-495b-9e6f-2e575017d9c3`：14:44:53 dsp-firmware
+  journal 自动记录 retry“SLPI is offline after the initramfs probe; reloading
+  qcom_q6v5_pas” → 1s 后“SLPI is running and /dev/fastrpc-sdsp is ready”；
+  slpi/cdsp/adsp 全部 running，/dev/fastrpc-{sdsp,adsp,cdsp,cdsp-secure} 在；
+  hexagonrpcd-sdsp active running（enabled）、iio-sensor-proxy active、ois-gyro active。
+  ssccli accel `1.0285/0.3783/9.8110 m/s²`、gyro `-0.9517/0.4459/0.7453 m/s`，rc=0。
+- 用户冷启动后于 14:50 自行开相机复测，答复“我已自己验证，没问题”。AF debug 下
+  12s 内仍有 5 次按阈值 `Sharpness changed ... rescanning`（lens 930→960→909→895→1114），
+  但物理剧烈抖动已消失；本轮不改 AF tuning，文档诚实保留该残余。
+- 14:46/14:55 最终 `systemctl is-system-running=running`、failed units 0；当前
+  `/etc/ams678-mode=1`、phoc scale=2 是用户 13:47 history `apply 1 scale=2` 所设，
+  本轮未改。已删除两个 99-af-debug.conf drop-in 并 daemon-reload/restart
+  pipewire+wireplumber；active，新进程环境无 LIBCAMERA_LOG_LEVELS。
+- **未改 boot.img/initrd/内核/DTB/cmdline/Switch APK**：hash 仍
+  `720a9e6da06225fa0f1212c5c41723975585c4c8bb26296fbd8c1c065d268241`（41,365,504 B），
+  Switch to Phosh 2.2 仍匹配。新增修复只在 live rootfs 和 build overlay，未重打 D 的
+  zst/sparse rootfs，因此旧产物不含修复，重刷后需重跑 overlay/from-zero。
+  新增 docs/P2-CAMERA-FOCUS-JITTER.md；更新 README/STATUS/FEATURE-MATRIX/
+  CAMERA-TUNING/RESOLUTION-SWITCHER/WORKLOG/lock。
