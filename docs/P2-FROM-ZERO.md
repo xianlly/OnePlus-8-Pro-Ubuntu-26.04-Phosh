@@ -197,15 +197,18 @@ camera-spa → hexagonrpc → libfprint → 81voltd → qsee → usb-signaller �
   `build/p2-from-zero-build.sh`；安装 mmdebstrap、内核工具、dtc、mkbootimg 等，
   下载 kernel/pmaports 锁定 tar、构建并上传产物。**收尾时的这个版本只上传 artifact，
   不创建 Release。**
-- 收尾时没有配置 GitHub remote；之后已配置。**截至 2026-12-28，该 workflow 仍未实际在
-  GitHub 运行**。本地 from-zero 是用 WSL x86_64+qemu 手动完成；CI runner 是 arm64
-  native，未知环境差异、磁盘和时长可能暴露。
+- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28 首次远程 run 已实际运行**：
+  P1 rootfs、内核编译和 Nura 固件提取成功，在 ModemManager 归档格式变化处失败；已改为
+  固定 commit 的 git 拉取，重跑尚未完成。初次运行用 GitHub 托管
+  `ubuntu-24.04-arm`，日志显示 4 vCPU/约15GiB RAM、`/dev/root` 145G（启动时可用
+  106G），失败不是磁盘不足。本地旧 from-zero 仍是 WSL x86_64+qemu 完成，不能替代新
+  Actions 产物真机验收。
 - **2026-12-28 更新**：workflow 已扩展为 `build-release`，新增
   `build/fetch-nura-firmware.sh` 从固定版本 Nura `v2026.11.29` release 下载并校验
   `oneplus-instantnoodlep-install.zip`，只提取 `/usr/lib/firmware`（483 文件/约 273MB）
   给 runner 构建使用；还增加 zstd 压缩 sparse 发布包、tag 冲突保护和显式
-  `publish=true` 的 Release job，公开构建仍设置 `ENABLE_OTA_FETCH=1`。这些改动尚未
-  远程运行；**public OTA 路径仍未验证**，见 [CI.md](CI.md) 和主 README。
+  `publish=true` 的 Release job，公开构建仍设置 `ENABLE_OTA_FETCH=1`。
+  **public OTA 路径仍未验证**，见 [CI.md](CI.md) 和主 README。
 - v5 仍包含编译依赖（1635 packages，比 v4 1625 多），还未做 slim 清理/包拆分。
 - 旧 live 的音频/相机各模式/通话/SMS/休眠/GNSS/蓝牙/指纹登记等未在 v5 全复测；
   实际 Flathub app install/GNOME Software UI、sensor 动态行为仍未测。

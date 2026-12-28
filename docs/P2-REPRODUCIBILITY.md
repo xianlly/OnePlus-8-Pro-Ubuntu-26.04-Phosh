@@ -13,13 +13,15 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote，但截至 2026-12-28 **仍未远程运行**。本地使用了不入 Git 的 Nura firmware
-> overlay/voice/sensor 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未
-> 验证。from-zero rootfs 仍含 build deps。
+> remote。**2026-12-28 首次远程 run 52302682952 已成功完成 P1 rootfs、内核编译与
+> Nura 固件提取，但在 ModemManager 归档格式变化处失败**；已改为固定 commit 的 git
+> 拉取，重跑仍未完成。本地旧验证使用了不入 Git 的 Nura firmware overlay/voice/sensor
+> 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs
+> 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
-> Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；仍未远程执行，
-> 尚无 Release。详见 [CI.md](CI.md)。
+> Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
+> 见 [CI.md](CI.md)，尚无成功 artifact 或 Release。
 
 > **v4 历史记录（2026-12-26，已被 v5 取代）**：v3 用本地 sensor + Nura localhost
 > Range 代理引导 Flathub cache；v4 重编 `camera-spa` 链接 libcamera 0.8（231,808
@@ -109,18 +111,19 @@ erofs-utils、net-tools）。
 build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 ```
 
-- 9 个 tar 源（iio、libcamera、ModemManager、hexagonrpc、libfprint、81voltd、
+- 9 个 tar 源（iio、libcamera、pipewire、hexagonrpc、libfprint、81voltd、
   qsee-supplicant、usb-signaller、NetworkManager）：下载缺失的归档并逐个校验
-  SHA-512，重新解包后按已验证顺序打 Nura 补丁并断言数量（共 **44** 个补丁）；
-- libssc / libqmi：按 lock 的精确 git commit `0cf77b93…` / `1cad4859…` 获取
-  并校验 `rev-parse HEAD`；libqmi 使用订正后的 commit
+  SHA-512，重新解包后按已验证顺序打 Nura 补丁并断言数量；
+- libssc / libqmi / ModemManager：按 lock 的精确 git commit 获取并校验
+  `rev-parse HEAD`（ModemManager 为 `2c0ecd73fc024f3f906a38b4490f31bee65b437e`，
+  2026-12-28 从网页归档改为 commit 拉取）；libqmi 使用订正后的 commit
   `1cad48593c8335b9b18992f97bf5320b110a112a`；
 - 准备 `libcamera-patches/`（含 tuning YAML）与 `networkmanager-patches/`
   （含配置文件）等供构建脚本使用；
 - 支持 `GITHUB_GATEWAY`（本地 WSL codeload.github.com 需 `curl --resolve` 时）；
   CI 可直接下载。
 
-**已在本机完整实测**：`FETCH_USERLAND_SOURCES_DONE`，11 个源全部通过校验/补丁。
+**已在本机完整实测**：`FETCH_USERLAND_SOURCES_DONE`，12 个源全部通过校验/补丁。
 锁定值同步在 `config/userland-sources.lock.json`。本轮也修正了 3 个文件里
 libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
 

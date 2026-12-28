@@ -1,10 +1,12 @@
 # GitHub Actions 构建与发布
 
 **状态（2026-12-28）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）**还没有在
-GitHub 上实际执行过，尚无 Release 创建记录**。下面的构建规格来自本地 from-zero 验证和
-源码，不是一次远程成功的声明。首次远程运行可能暴露 runner 的工具版本、时长、网络或磁盘
-差异。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已首次在
+GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，
+`publish=false`）：P1 rootfs 与内核编译成功，随后因 ModemManager 网页归档格式变化而
+哈希失败。已改为同 commit 的 git 校验拉取；**重跑尚未完成，尚无成功的 Actions
+artifact 或 Release**。下面的构建规格来自本地与这次远程日志，不是一次完整远程成功的
+声明。
 
 ## 工作流
 
@@ -94,24 +96,25 @@ GitHub 上实际执行过，尚无 Release 创建记录**。下面的构建规�
 - 发布镜像预期初始账号 **`mobian` / `1234`**（Actions env 的公开默认值）。用户必须
   首次登录后立刻 `passwd`；主 README 与 Release 正文都写明这一点。
 
-**磁盘/时长风险（不能忽略）**：
+**资源/时长（首次远程实测）**：
 
-- 公开 standard GitHub-hosted ARM64 runner 的官方表格是 **4 vCPU / 16 GB RAM / 14 GB
-  SSD**（<https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources>）。
-  仅 8 GiB raw + 4 GiB 以上的 sparse 就会超出这个容量，更不用说内核源码、mmdebstrap
-  rootfs、工具链和源码树。当前 workflow 打印 `df -h` 但不以猜测作硬门槛；**尚未在
-  14 GB 标准 runner 上成功，需通过 repository variable `ARM64_RUNNER` 选用容量更大的
-  ARM64 larger runner 或 self-hosted runner**（大 runner 的运行费用/可用性由仓库所有者
-  负责）。不要将“已添加 workflow”误当成“已在免费 hosted runner 跑通”。
-- `timeout-minutes: 600` 是工作流上限；GitHub-hosted job 还受平台最大执行时间限制，
-  实际远程耗时尚未测得。
+- 2026-12-28 首次 run 的 `ubuntu-24.04-arm` 日志：`nproc=4`；`free -h` 显示内存
+  **15 GiB**、Swap 3 GiB；`df -h` 显示 `/dev/root` **145G 总量，启动时 39G 已用 /
+  106G 可用**。GitHub 规格页当时列的是 14 GB SSD
+  （<https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources>），
+  与实际 run 报告不一致，**以 run 自身日志为准**。首次失败不是磁盘不足；重跑仍需继续
+  观察完整构建/打包/上传时的空间。
+- `timeout-minutes: 600` 是工作流上限；首次 run 从 13:15:17Z 开始、13:50:40Z 在第 7 步
+  失败（累计约 35 分钟），完整耗时仍待重跑。也可用 repository variable
+  `ARM64_RUNNER` 指向其它 ARM64 larger/self-hosted runner。
 - Actions artifact 7 天过期不等同于 Release；`publish=false` 的候选要重新跑并勾选
   `publish=true` 才会发布。
 
 ## 运行前检查清单（首次远程）
 
-1. 在仓库 Settings → Variables 配置容量足够的 ARM64 runner 标签 `ARM64_RUNNER`；确认
-   Actions 启用、权限允许上传 artifact。Public repo 下无需添加密码/账号 secret。
+1. 可选：在仓库 Settings → Variables 配置其它 ARM64 runner 标签 `ARM64_RUNNER`；不设
+   时用 `ubuntu-24.04-arm`（本次实测有 106 GB 启动可用空间）。确认 Actions 启用、权限
+   允许上传 artifact。Public repo 下无需添加密码/账号 secret。
 2. 先手动跑 **build-release**：`release_tag=v0.1.0-test`、`publish=false`。检查 build
    log 中固件提取、各个 from-zero 阶段、`PREPARE_RELEASE_ASSETS_DONE` 和 artifact 大小。
 3. 下载 artifact，重跑 `sha256sum -c SHA256SUMS`；离线解压 zstd 并检查 sparse/boot 魔数。
@@ -123,7 +126,31 @@ GitHub 上实际执行过，尚无 Release 创建记录**。下面的构建规�
 6. 在相应记录文档写实际 run URL、日志摘要、artifact/Release 哈希、真机验证结果；未做
    的项继续标未验证。
 
-## 本地预检（2026-12-28，不是 Actions 远程运行）
+## 首次远程运行记录（2026-12-28）
+
+- 手动通过 GitHub Actions API 触发 `build-release`：run
+  [52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，
+  `release_tag=v0.1.0-test1`、`publish=false`、`draft=true`、`prerelease=true`，
+  锁定 `main` 的提交 `d37f780`。作业使用 GitHub 托管 `ubuntu-24.04-arm`。
+- 步骤 1–6 成功：validate；安装构建工具；下载锁定 kernel/pmaports；下载并校验 Nura
+  v2026.11.29 install zip，实际从 rootfs 提取 **483 文件 / 273MB** 固件（日志
+  `NURA_FIRMWARE_FETCH_DONE`）。
+- 步骤 7 成功边界：全新 P1 rootfs **172.119 秒**，输出 3,116,725,760 B P1 tar；再完成
+  100 pmaports 补丁、232 内核补丁和内核编译（620 个 `.ko.zst`、401 DTB）。随后
+  `fetch-userland-sources.sh` 已成功获取 libssc、libqmi、iio-sensor-proxy、libcamera、
+  pipewire。
+- 失败点：`ModemManager-2c0ecd73…tar.gz` 的 SHA-512 不符：实际
+  `6f85675f…d67dae621`，锁期望 `46cda335…42bee8`。同一 URL 从本机用 curl 重下得到
+  完全相同的错误哈希，内容是 **ZIP（`PK` 头，2,984,119 B）却被命名为 `.tar.gz`**，顶层
+  `ModemManager-main/`，ZIP comment 是目标 commit。与本机已验证旧 tar 比对：
+  904 个文件路径一致，14 个差异是 ZIP 中相同内容的符号链接。即 GitLab 归档封装变化，
+  不是上游源码内容变化或仓库篡改。随后失败退出；**本轮没有 artifact，没有 Release/tag**。
+- 修复：ModemManager 移出 archive 列表，改成 `git fetch --depth 1 <commit>` + HEAD
+  校验（与 libqmi 相同），再应用 7 个 Nura 补丁；`config/userland-sources.lock.json`
+  同步。修复后的完整 userland fetch 重跑待第二次 Actions run 验证（本地 WSL 在
+  pipewire 下载时遇到本机 GitHub 连接失败，不能当 CI 网络结论）。
+
+## 本地预检（2026-12-28）
 
 - `python3 tests/check_repo.py` 通过；全部 `build/*.sh` 的 `bash -n` 通过；workflow 通过
   `actionlint 1.7.12`（workflow 表达式/结构检查，并可用内置 shell 语法检查）。YAML 可解析。
@@ -135,12 +162,13 @@ GitHub 上实际执行过，尚无 Release 创建记录**。下面的构建规�
   本地 v6 的 4,354,352,000 B sparse 做只写 `/var/tmp` 的实测：压缩包
   **1,554,038,757 B**，`zstd -t` 与 SHA-256 校验通过（脚本的 2 GiB 上限检查也通过）。
   这个测试不在仓库内、从未上传，不是 Release 产物。
-- **没有执行** GitHub Actions 的 build-release，也没有创建 Release；上面不能替代首次
-  远程构建与真机验收。
+- 上面是本地静态/单脚本检查加第一次远程运行记录；仍没有成功的 artifact 或 Release，
+  不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 尚未远程跑通 build-release；没有 Release；标准 14GB runner 不足，需 larger runner。
+- 首次远程 run 已到内核/P1 成功，后在 ModemManager 归档处失败；已改为 commit 校验拉取，
+  需重跑验证后续 userland、镜像打包、artifact 与 Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

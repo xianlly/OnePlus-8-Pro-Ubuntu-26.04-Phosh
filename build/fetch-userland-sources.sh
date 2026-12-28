@@ -110,10 +110,12 @@ unpack_into pipewire-1.6.12.tar.gz pipewire-1.6.12
 
 # ----------------------------------------------------------------- ModemManager
 echo "=== ModemManager 1.25.95_git20261117"
-fetch_archive ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz \
-    "https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/archive/2c0ecd73fc024f3f906a38b4490f31bee65b437e/ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz" \
-    46cda33561b3283d88170a5536d2fe0664a21847a1aa0f8a266a5cb9cadf29ebc911ab0ac697abafd034d8a0694a1a66b1c449ee1144e582935d4c719642bee8
-unpack_into ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz modemmanager-src
+# GitLab's web archive endpoint started returning a ZIP (named .tar.gz) for
+# this project on 2026-12-28. That changed the archive hash without changing
+# the source tree. Pull the pinned commit over git and verify HEAD instead,
+# using the same checked commit-fetch path as libqmi.
+git_fetch_commit "modemmanager-src" "https://gitlab.freedesktop.org/mobile-broadband/ModemManager.git" \
+    "2c0ecd73fc024f3f906a38b4490f31bee65b437e"
 copy_patch_dir "$PMAPORTS/temp/modemmanager" . modemmanager-patches
 apply_glob_patches modemmanager-src modemmanager-patches 7
 

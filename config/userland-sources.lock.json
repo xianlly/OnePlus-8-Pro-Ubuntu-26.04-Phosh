@@ -3,7 +3,7 @@
   "script": "build/fetch-userland-sources.sh",
   "pmaports_commit": "435205da9604633a7691d3cb9489f3aa89262c82",
   "patch_source": "pmaports after Nura 100-patch series (config/pmaports-after-apply.sha256)",
-  "patches_total": 44,
+  "patches_total": 46,
   "git_sources": [
     {
       "id": "libssc",
@@ -18,6 +18,14 @@
       "url": "https://gitlab.freedesktop.org/mobile-broadband/libqmi.git",
       "commit": "1cad48593c8335b9b18992f97bf5320b110a112a",
       "patches": 0
+    },
+    {
+      "id": "ModemManager",
+      "version": "1.25.95_git20261117",
+      "url": "https://gitlab.freedesktop.org/mobile-broadband/ModemManager.git",
+      "commit": "2c0ecd73fc024f3f906a38b4490f31bee65b437e",
+      "patches": 7,
+      "note": "Switched from GitLab web archive to pinned commit fetch on 2026-12-28: the archive endpoint returned a ZIP named .tar.gz with a different compressed-byte hash but the same commit tree."
     }
   ],
   "archive_sources": [
@@ -44,14 +52,6 @@
       "url": "https://github.com/PipeWire/pipewire/archive/refs/tags/1.6.12.tar.gz",
       "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
       "patches": 0
-    },
-    {
-      "id": "ModemManager",
-      "version": "1.25.95_git20261117",
-      "file": "ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz",
-      "url": "https://gitlab.freedesktop.org/mobile-broadband/ModemManager/-/archive/2c0ecd73fc024f3f906a38b4490f31bee65b437e/ModemManager-2c0ecd73fc024f3f906a38b4490f31bee65b437e.tar.gz",
-      "sha512": "46cda33561b3283d88170a5536d2fe0664a21847a1aa0f8a266a5cb9cadf29ebc911ab0ac697abafd034d8a0694a1a66b1c449ee1144e582935d4c719642bee8",
-      "patches": 7
     },
     {
       "id": "hexagonrpc",

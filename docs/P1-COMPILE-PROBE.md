@@ -99,6 +99,9 @@ libqmi 都不足以兼容 Nura 该提交；两边都需要自建 libqmi 1.39.1�
 - ModemManager 上游 commit `2c0ecd73fc024f3f906a38b4490f31bee65b437e`
   （Nura 命名为 1.25.95_git20261117）。源码 archive SHA-512 与 Nura APKBUILD 的
   `46cda335…42bee8` 完全一致。
+  **2026-12-28 备注**：GitLab 网页归档端点后来改为返回 ZIP（仍命名 `.tar.gz`），
+  archive 字节哈希变化；当前 `fetch-userland-sources.sh` 改为按同一 commit 做
+  `git fetch` 并校验 HEAD，本段旧 archive 哈希只保留为当时探针证据。
 - Nura 的 7 个补丁（从成功应用的 pmaports 树取出）：从
   `0001-intel-XMM7360-fix-big-endian-handling-of-ASN-integer.patch` 到
   `0007-broadband-modem-qmi-reset-only-real-net-ports.patch`。全部 `patch -p1` 干净应用。

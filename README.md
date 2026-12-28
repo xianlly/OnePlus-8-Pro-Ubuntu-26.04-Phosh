@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | 新的 `build-release` 工作流已加入：从锁定源码编译、在 runner 上取固件、打包附件，并可由独立 job 创建 Release。**它还没有在 GitHub 上运行过，所以目前没有通过该流程发布的 Release。** |
+| GitHub Actions | `build-release` 已首次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，`publish=false`）：P1 rootfs 与内核编译成功，但在 ModemManager 归档下载处发现上游归档格式变化并失败。已改为按固定 git commit 拉取并校验；**尚未完成重跑，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -228,22 +228,24 @@ fastboot reboot
    `publish=true` 只允许从 `main` 分支触发；其它分支只能构建 artifact。不需要配置 PAT
    或 SSH 密钥。
 
-**Runner 与运行状态**：默认 `runs-on` 是 `ubuntu-24.04-arm`，或在仓库 Variable 设置
-`ARM64_RUNNER` 后使用该标签。GitHub 公共标准 ARM64 runner 的规格只列 **14 GB SSD**
-（[官方 runner 规格](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#supported-runners-and-hardware-resources)）；
-这个全量 from-zero 构建（内核、rootfs、编译器、中间镜像）预计需要大得多的磁盘，**尚未在
-标准 14 GB runner 上验证成功**。请给 `ARM64_RUNNER` 配置容量足够的 ARM64 larger runner
-或 self-hosted runner。第一次请先用 `publish=false` 跑通；成功后在本地下载并真机验证，
-再以 `publish=true`、`draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前
-清单见 [docs/CI.md](docs/CI.md)。
+**Runner 与运行状态**：默认 `runs-on` 是 `ubuntu-24.04-arm`，也可在仓库 Variable 设置
+`ARM64_RUNNER` 后使用该标签。2026-12-28 首次 run 的实际日志显示该标准 runner 为
+4 vCPU、约 15 GiB 内存，`/dev/root` 为 **145 GB、启动时可用 106 GB**（
+[run 日志](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)；
+它和官方规格页当时列出的 14 GB 不同，以 run 自身报告为准）。这次失败**不是磁盘不足**。
+第一次仍请用 `publish=false` 跑通；成功后在本地下载并真机验证，再用 `publish=true`、
+`draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
+[docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：这个完整工作流尚未在 GitHub 上实际执行，尚无 Release 创建记录。旧的
-本地 v6 真机验证不能替代对新 Actions 产物的验证。
+**目前仍未验证**：首次远程运行在前半段因上游源码归档封装变化失败；ModemManager 已改成
+固定 commit 的 git 源，但尚未重跑出完整产物，尚无 artifact 或 Release。旧的本地 v6
+真机验证不能替代对新 Actions 产物的验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链未跑通**：还没证明 hosted/larger ARM64 runner 的磁盘、时长和网络能完整
-  产出可启动镜像；尚无 Release。请先按上面的 `publish=false` 流程验收。
+- **Actions 发布链尚未跑通**：首次远程 run 的 P1 rootfs 与内核已编译成功，但在获取
+  ModemManager 源码时因 GitLab 归档格式变化失败；已修复为 commit 校验拉取，仍需重跑完成
+  打包、artifact 与 Release。尚无 Release。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，
