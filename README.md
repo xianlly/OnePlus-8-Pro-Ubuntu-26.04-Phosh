@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已首次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，`publish=false`）：P1 rootfs 与内核编译成功，但在 ModemManager 归档下载处发现上游归档格式变化并失败。已改为按固定 git commit 拉取并校验；**尚未完成重跑，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 已首次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，`publish=false`）：P1 rootfs 与内核编译成功，但在 ModemManager 归档下载处发现上游归档格式变化并失败。已改为按固定 git commit 拉取并校验；**尚未完成重跑，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -28,7 +28,7 @@
 
 ## 下载
 
-发布入口：[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/releases)。
+发布入口：[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases)。
 **首次 Release 出现之前，下载区为空是预期状态**；可以按[从源码构建与发布](#从源码构建与发布)
 手动生成候选产物。
 
@@ -231,7 +231,7 @@ fastboot reboot
 **Runner 与运行状态**：默认 `runs-on` 是 `ubuntu-24.04-arm`，也可在仓库 Variable 设置
 `ARM64_RUNNER` 后使用该标签。2026-12-28 首次 run 的实际日志显示该标准 runner 为
 4 vCPU、约 15 GiB 内存，`/dev/root` 为 **145 GB、启动时可用 106 GB**（
-[run 日志](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)；
+[run 日志](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)；
 它和官方规格页当时列出的 14 GB 不同，以 run 自身报告为准）。这次失败**不是磁盘不足**。
 第一次仍请用 `publish=false` 跑通；成功后在本地下载并真机验证，再用 `publish=true`、
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见

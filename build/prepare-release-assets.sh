@@ -81,7 +81,7 @@ zstd -q -T0 -3 --long=27 -f "$SPARSE" -o "$RELEASE_DIR/$ZST_NAME"
 zstd -q -t "$RELEASE_DIR/$ZST_NAME"
 
 COMMIT=${GITHUB_SHA:-$(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)}
-REPO_SLUG=${GITHUB_REPOSITORY:-xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop}
+REPO_SLUG=${GITHUB_REPOSITORY:-xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh}
 RUN_URL=""
 if [ -n "${GITHUB_RUN_ID:-}" ]; then
     RUN_URL="${GITHUB_SERVER_URL:-https://github.com}/$REPO_SLUG/actions/runs/$GITHUB_RUN_ID"

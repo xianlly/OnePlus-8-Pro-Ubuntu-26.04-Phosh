@@ -2,7 +2,7 @@
 
 **状态（2026-12-28）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
 运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已首次在
-GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，
+GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，
 `publish=false`）：P1 rootfs 与内核编译成功，随后因 ModemManager 网页归档格式变化而
 哈希失败。已改为同 commit 的 git 校验拉取；**重跑尚未完成，尚无成功的 Actions
 artifact 或 Release**。下面的构建规格来自本地与这次远程日志，不是一次完整远程成功的
@@ -129,7 +129,7 @@ artifact 或 Release**。下面的构建规格来自本地与这次远程日志�
 ## 首次远程运行记录（2026-12-28）
 
 - 手动通过 GitHub Actions API 触发 `build-release`：run
-  [52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952)，
+  [52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，
   `release_tag=v0.1.0-test1`、`publish=false`、`draft=true`、`prerelease=true`，
   锁定 `main` 的提交 `d37f780`。作业使用 GitHub 托管 `ubuntu-24.04-arm`。
 - 步骤 1–6 成功：validate；安装构建工具；下载锁定 kernel/pmaports；下载并校验 Nura

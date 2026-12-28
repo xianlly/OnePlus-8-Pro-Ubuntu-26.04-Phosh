@@ -23,7 +23,7 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | The first real GitHub run of `build-release` ([run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952), `publish=false`) built the P1 rootfs and kernel successfully, then failed when ModemManager's upstream archive format changed. It now fetches the pinned git commit and verifies it instead. **The rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | The first real GitHub run of `build-release` ([run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952), `publish=false`) built the P1 rootfs and kernel successfully, then failed when ModemManager's upstream archive format changed. It now fetches the pinned git commit and verifies it instead. **The rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -35,7 +35,7 @@ Actions runner.
 
 ## Downloads
 
-Releases: **[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/releases)**.
+Releases: **[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases)**.
 **Until the first Release exists, an empty downloads page is expected.** You can
 build a candidate by hand using [Build and publish from source](#build-and-publish-from-source).
 
@@ -287,7 +287,7 @@ not upload one from a local machine.
 label in the repository Variable `ARM64_RUNNER` when set. The actual log of the
 first run on 2026-12-28 reports a 4-vCPU runner with about 15 GiB RAM and a
 **145 GB `/dev/root` with 106 GB free at start**
-([run log](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu26.04-Phosh-mobile-desktop/actions/runs/52302682952);
+([run log](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952);
 this differs from the 14 GB listed in GitHub's specification table at the time,
 so trust the run's own report). **This failure was not due to disk space.**
 First run with `publish=false`; after a successful build, download and validate
