@@ -1,29 +1,58 @@
-name: build-full-candidate
+name: build-release
 
-# Explicit/manual full from-zero candidate: fresh Phosh rootfs + locked kernel
-# + userland build + overlay + initramfs + ext4/sparse/zstd + boot/dtbo.
-# This workflow has not been run remotely (the repo has no remote configured
-# yet); local from-zero evidence is tracked in docs/P2-FROM-ZERO.md.
+# Manual, from-source release candidate builder.
+# 1. Reproduce the arm64 Phosh image from locked tarballs and pinned Nura
+#    firmware on the runner (nothing is uploaded from a developer machine).
+# 2. Upload an artifact-only release bundle; publishing is a separate job with
+#    contents:write that runs only when the dispatcher sets publish=true.
+# The GitHub public arm64 runner is documented as having a 14 GB SSD. This
+# full build is expected to need a larger ARM64 runner; set the repository
+# variable ARM64_RUNNER to its label. The remote path has not been run yet.
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag, e.g. v0.1.0-test (must start with v)"
+        required: true
+        type: string
+      publish:
+        description: "Create a GitHub Release from this run's freshly built artifact"
+        required: true
+        type: boolean
+        default: false
+      draft:
+        description: "Create the Release as a draft (used only when publish=true)"
+        required: true
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark the Release as a prerelease (used only when publish=true)"
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-full-candidate-${{ github.ref }}
+  group: build-release-${{ inputs.release_tag }}
   cancel-in-progress: false
 
 jobs:
-  full-candidate:
+  build:
     runs-on: ${{ vars.ARM64_RUNNER || 'ubuntu-24.04-arm' }}
     timeout-minutes: 600
     env:
       WORK_DIR: ${{ github.workspace }}/.work/from-zero
       OUT_DIR: ${{ github.workspace }}/out/from-zero
+      RELEASE_DIR: ${{ github.workspace }}/out/release
+      NURA_FIRMWARE_DIR: ${{ github.workspace }}/.work/from-zero/nura-firmware/firmware
       JOBS: "4"
       ENABLE_OTA_FETCH: "1"
+      # Public, documented initial password requested by the project owner
+      # (same convention as Nura's released image). Not a secret.
+      MOBIAN_PASSWORD: "1234"
       UBUNTU_MIRROR: ${{ vars.UBUNTU_MIRROR || 'http://ports.ubuntu.com/ubuntu-ports/' }}
       KERNEL_TAR: ${{ github.workspace }}/inputs/linux-sm8250-7.2.0_git20261010.tar.gz
       PMAPORTS_TAR: ${{ github.workspace }}/inputs/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
@@ -32,48 +61,176 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install from-zero build tools
+      - name: Validate release request
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PUBLISH_INPUT: ${{ inputs.publish }}
+          DRAFT_INPUT: ${{ inputs.draft }}
+          PRERELEASE_INPUT: ${{ inputs.prerelease }}
         run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9][0-9A-Za-z._+-]{0,63}$ ]]; then
+            echo "::error::release_tag must start with v, followed by a digit, and use only letters/digits/._+- (max 65 chars)"
+            exit 2
+          fi
+          test "${MOBIAN_PASSWORD:-}" = "1234"
+          if [ "$PUBLISH_INPUT" = "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::publish=true is allowed only when build-release is dispatched from main"
+            exit 2
+          fi
+          echo "release_tag=$RELEASE_TAG publish=$PUBLISH_INPUT draft=$DRAFT_INPUT prerelease=$PRERELEASE_INPUT"
+          df -h / "$GITHUB_WORKSPACE"
+          nproc
+          free -h
+          if [ "${RUNNER_ARCH:-}" != ARM64 ]; then
+            echo "::warning::this workflow expects an ARM64 runner; continuing so the build log records the environment"
+          fi
+          {
+            echo "### build-release request"
+            echo "- tag: $RELEASE_TAG"
+            echo "- publish: $PUBLISH_INPUT (draft: $DRAFT_INPUT, prerelease: $PRERELEASE_INPUT)"
+            echo "- runner: ${RUNNER_NAME:-unknown} (${RUNNER_ARCH:-unknown})"
+            echo "- initial login after flashing: mobian / 1234 (change immediately)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install from-source build and extraction tools
+        shell: bash
+        run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential clang lld llvm make flex bison bc pahole \
             libssl-dev libelf-dev libdw-dev python3 git patch cpio kmod \
-            zstd lz4 xz-utils ca-certificates curl \
+            zstd lz4 xz-utils ca-certificates curl unzip \
             meson ninja-build pkg-config \
             mmdebstrap fakeroot e2fsprogs device-tree-compiler \
             android-sdk-libsparse-utils
-          # mkbootimg/unpack_bootimg live in a separate package on some releases
-          # and in android-sdk-build-tools on others.
+          # mkbootimg may be a separate package or live in android-sdk-build-tools.
           sudo apt-get install -y --no-install-recommends mkbootimg || \
             sudo apt-get install -y --no-install-recommends android-sdk-build-tools
-          command -v mkbootimg
-          command -v img2simg
-          command -v dtc
+          for c in mkbootimg img2simg simg2img dtc debugfs zstd unzip; do
+            command -v "$c"
+          done
 
       - name: Fetch locked kernel and pmaports archives
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p inputs
           curl -fL --retry 3 -o "$KERNEL_TAR" \
             https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/archive/sm8250-7.2.0_git20261010/linux-sm8250-7.2.0_git20261010.tar.gz
           curl -fL --retry 3 -o "$PMAPORTS_TAR" \
             https://gitlab.postmarketos.org/postmarketOS/pmaports/-/archive/435205da9604633a7691d3cb9489f3aa89262c82/pmaports-435205da9604633a7691d3cb9489f3aa89262c82.tar.gz
 
-      - name: Build full candidate from clean P1 rootfs and kernel tarballs
+      - name: Fetch pinned Nura release firmware for the clean runner
+        shell: bash
         run: |
-          sudo --preserve-env=WORK_DIR,OUT_DIR,JOBS,ENABLE_OTA_FETCH,UBUNTU_MIRROR,KERNEL_TAR,PMAPORTS_TAR \
-            bash build/p2-from-zero-build.sh
+          set -euo pipefail
+          bash build/fetch-nura-firmware.sh "$NURA_FIRMWARE_DIR"
 
-      - name: Upload full candidate artifacts
+      - name: Build full candidate from clean P1 rootfs and kernel tarballs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT_DIR"
+          sudo --preserve-env=WORK_DIR,OUT_DIR,JOBS,ENABLE_OTA_FETCH,UBUNTU_MIRROR,KERNEL_TAR,PMAPORTS_TAR,MOBIAN_PASSWORD,NURA_FIRMWARE_DIR \
+            bash build/p2-from-zero-build.sh 2>&1 | tee "$OUT_DIR/build.log"
+
+      - name: Free transient build tree and non-release images
+        shell: bash
+        run: |
+          set -euo pipefail
+          du -sh "$WORK_DIR" "$OUT_DIR" || true
+          # The build ran as root, so its work tree may contain root-owned
+          # directories; remove transient state with sudo.
+          sudo rm -rf -- "$WORK_DIR"
+          sudo rm -f -- "$OUT_DIR/ubuntu-resolute-phosh.img" "$OUT_DIR/ubuntu-resolute-phosh.img.zst"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Prepare boot, compressed sparse rootfs and checksums
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          bash build/prepare-release-assets.sh "$OUT_DIR" "$RELEASE_DIR"
+
+      - name: Remove bulky staging output, keep only the release bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          du -sh "$OUT_DIR" "$RELEASE_DIR"
+          sudo rm -rf -- "$OUT_DIR"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Upload this run's release bundle as an Actions artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: oneplus-phosh-full-candidate-${{ github.run_number }}
-          path: |
-            out/from-zero/ubuntu-resolute-phosh.img.zst
-            out/from-zero/ubuntu-resolute-phosh.sparse.img
-            out/from-zero/SHA256SUMS
-            out/from-zero/e2fsck.log
-            out/from-zero/boot.img
-            out/from-zero/dtbo.img
-            out/from-zero/BUILD-INFO.txt
+          name: oneplus-phosh-release-${{ github.run_number }}
+          path: out/release/
           if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      RELEASE_DIR: ${{ github.workspace }}/out/release
+      DRAFT: ${{ inputs.draft }}
+      PRERELEASE: ${{ inputs.prerelease }}
+    steps:
+      - name: Download the build job's freshly built release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: oneplus-phosh-release-${{ github.run_number }}
+          path: out/release
+
+      - name: Verify bundle and refuse to overwrite an existing tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RELEASE_DIR"
+          test -s ubuntu-resolute-phosh.sparse.img.zst
+          test -s boot.img
+          test -s BUILD-INFO.txt
+          test -s RELEASE-NOTES.md
+          test ! -e dtbo.img
+          sha256sum -c SHA256SUMS
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9][0-9A-Za-z._+-]{0,63}$ ]]; then
+            echo "::error::invalid release tag in publish job"
+            exit 2
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::tag $RELEASE_TAG already exists; refusing to move it or publish a duplicate"
+            exit 1
+          fi
+          echo "Bundle verified; tag $RELEASE_TAG does not exist."
+          ls -lh
+
+      - name: Create GitHub Release from this run's artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            release create "$RELEASE_TAG"
+            --repo "$GITHUB_REPOSITORY"
+            --target "$GITHUB_SHA"
+            --title "OnePlus 8 Pro Phosh $RELEASE_TAG"
+            --notes-file "$RELEASE_DIR/RELEASE-NOTES.md"
+          )
+          if [ "$DRAFT" = "true" ]; then args+=(--draft); fi
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh "${args[@]}" \
+            "$RELEASE_DIR/ubuntu-resolute-phosh.sparse.img.zst" \
+            "$RELEASE_DIR/boot.img" \
+            "$RELEASE_DIR/SHA256SUMS" \
+            "$RELEASE_DIR/BUILD-INFO.txt"

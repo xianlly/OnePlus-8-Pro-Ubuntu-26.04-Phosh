@@ -12,10 +12,12 @@
 
 ## 最终交付在哪里
 
-- **代码、补丁、构建脚本与文档**：本仓库 `D:\Oneplus-debian-phosh` 的 `main` 分支；
-  收尾提交见 `git log`。当前没有配置 Git remote，推送需用户另行指定远端。
-- **镜像产物**：唯一交付副本为 D 盘 [`out/from-zero/`](../out/from-zero/)（Git 忽略，不入库），
-  其中 `out/from-zero/SHA256SUMS` 只列下面四个实际保留文件。
+- **代码、补丁、构建脚本与文档**：本仓库的 `main` 分支；收尾提交见 `git log`。收尾时
+  （2026-12-27）没有配置 Git remote；之后已配置公开的 GitHub remote 并推送。
+- **镜像产物**：收尾时唯一交付副本为本地 [`out/from-zero/`](../out/from-zero/)（Git 忽略，
+  不入库），其中 `out/from-zero/SHA256SUMS` 只列下面四个实际保留文件。**下表是收尾时的
+  本地 v6 验证产物，不是 2026-12-28 新增的 GitHub Actions 发布链产物，也没有作为
+  Release 上传。** 新发布链见 [README](../README.md) 与 [CI.md](CI.md)。
 
 | 文件（`out/from-zero/`） | 大小（bytes） | SHA-256 |
 |---|---:|---|

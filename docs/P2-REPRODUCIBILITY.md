@@ -12,9 +12,14 @@
 > path、fastrpc 账户等 clean-rootfs 缺口。v5 sparse `82d6140f…`、boot.img
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
-> `.github/workflows/build-full-candidate.yml` 但 GitHub 无 remote、**未远程运行**；
-> 本地使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；
-> public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
+> `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
+> remote，但截至 2026-12-28 **仍未远程运行**。本地使用了不入 Git 的 Nura firmware
+> overlay/voice/sensor 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未
+> 验证。from-zero rootfs 仍含 build deps。
+>
+> **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
+> Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；仍未远程执行，
+> 尚无 Release。详见 [CI.md](CI.md)。
 
 > **v4 历史记录（2026-12-26，已被 v5 取代）**：v3 用本地 sensor + Nura localhost
 > Range 代理引导 Flathub cache；v4 重编 `camera-spa` 链接 libcamera 0.8（231,808
@@ -141,11 +146,12 @@ libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
 - v5 from-zero 本地已跑通上述流水线，但新增 GitHub Actions
-  `build-full-candidate.yml` **尚未在远程运行**（无 git remote）；目前只有本地
+  `build-full-candidate.yml` **截至 2026-12-28 尚未在远程运行**；目前只有本地
   WSL qemu 验证。
-- workflow 没有提供 `NURA_FIRMWARE_DIR` 的下载/提取；公开 OTA 路径
-  `ENABLE_OTA_FETCH=1` 未本地/CI 验证。本地 from-zero 使用了不入 Git 的 Nura
-  firmware 483 文件/273MB、owner voice/sensor 备份、Flatpak state seed、WiFi。
+- **2026-12-28** 起 workflow 会用 `build/fetch-nura-firmware.sh` 下载固定 Nura
+  release 并提取固件 483 文件/273MB；它尚未远程执行。公开 OTA 路径
+  `ENABLE_OTA_FETCH=1` 仍未做端到端验证；本地旧 from-zero 验证用了 owner
+  voice/sensor 备份、Flatpak state seed 和 WiFi，这些不入库。
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。
 - v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记
