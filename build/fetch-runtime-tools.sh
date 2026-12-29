@@ -2,7 +2,7 @@
 # Fetch the two small runtime tools used by the Nura device overlay:
 #   pil-squasher (split PIL .mdt/.bNN -> .mbn) and unudhcpd (USB developer-mode DHCP).
 # Run on the host; output source trees in SRC_DIR (default <repo>/.work/src).
-# Env: SRC_DIR, GITHUB_GATEWAY (same meaning as fetch-userland-sources.sh).
+# Env: SRC_DIR.
 set -euo pipefail
 REPO=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 SRC_DIR=${SRC_DIR:-"$REPO/.work/src"}
@@ -10,24 +10,24 @@ mkdir -p "$SRC_DIR"
 cd "$SRC_DIR"
 
 PIL_COMMIT=3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4
-PIL_SHA512=bfa517d2e35346bfd1b3743f42e9efe6b83edd63e9f068e89f870d24c3fa7bcb6a40a1a4e3e837c6a8d66fd6390e9c946a6037dda4dc5a1ac3b13a661c86cb53
 UNUDHCPD_COMMIT=456d6cf02e7b1b5946c3be137251c48e21e6f26e
 UNUDHCPD_SHA512=f7ee846f0e2bfb24832ecf45a0bfc7bae1de459596e1dd5899290c8245c78012b5e4e3eb3207dd46a42664652403b5105281cded9e09f13107052e86c1546467
 
-if [ ! -f pil-squasher.tar.gz ]; then
-    url="https://codeload.github.com/linux-msm/pil-squasher/tar.gz/$PIL_COMMIT"
-    if [ -n "${GITHUB_GATEWAY:-}" ]; then
-        curl -fL -k --resolve "codeload.github.com:443:$GITHUB_GATEWAY" --max-time 180 "$url" -o pil-squasher.tar.gz
-    else
-        curl -fL --max-time 180 "$url" -o pil-squasher.tar.gz
-    fi
-fi
-got=$(sha512sum pil-squasher.tar.gz | awk '{print $1}')
-[ "$got" = "$PIL_SHA512" ] || { echo "pil-squasher sha512 mismatch: $got" >&2; exit 1; }
-rm -rf pil-squasher-src; mkdir pil-squasher-src
-tar -xzf pil-squasher.tar.gz --strip-components=1 -C pil-squasher-src
-echo "pil-squasher SHA512 OK commit=$PIL_COMMIT"
+# The codeload archive bytes and top-level directory name changed on 2026-12-29
+# while the 6 source files stayed identical. Do not depend on archive bytes:
+# fetch the pinned commit over git and verify HEAD, then checkout its tree.
+echo "=== pil-squasher"
+rm -rf pil-squasher-src
+mkdir -p pil-squasher-src
+git -C pil-squasher-src init -q
+git -C pil-squasher-src remote add origin https://github.com/linux-msm/pil-squasher.git
+timeout 180 git -C pil-squasher-src fetch -q --depth 1 origin "$PIL_COMMIT"
+git -C pil-squasher-src checkout -q FETCH_HEAD
+got=$(git -C pil-squasher-src rev-parse HEAD)
+[ "$got" = "$PIL_COMMIT" ] || { echo "pil-squasher HEAD mismatch: $got" >&2; exit 1; }
+echo "pil-squasher git commit OK $PIL_COMMIT"
 
+echo "=== unudhcpd"
 if [ -f unudhcpd-0.5.0.tar.gz ]; then
     got=$(sha512sum unudhcpd-0.5.0.tar.gz | awk '{print $1}')
     [ "$got" = "$UNUDHCPD_SHA512" ] || { echo "unudhcpd tar sha512 mismatch: $got" >&2; exit 1; }

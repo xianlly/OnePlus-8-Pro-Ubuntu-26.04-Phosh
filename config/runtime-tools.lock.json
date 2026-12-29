@@ -9,9 +9,8 @@
       "id": "pil-squasher",
       "version": "git master at 2024-06-11",
       "commit": "3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4",
-      "url": "https://codeload.github.com/linux-msm/pil-squasher/tar.gz/3c9f8b8756ba6e4dbf9958570fd4c9aea7a70cf4",
-      "archive_file": "pil-squasher.tar.gz",
-      "archive_sha512": "bfa517d2e35346bfd1b3743f42e9efe6b83edd63e9f068e89f870d24c3fa7bcb6a40a1a4e3e837c6a8d66fd6390e9c946a6037dda4dc5a1ac3b13a661c86cb53",
+      "url": "https://github.com/linux-msm/pil-squasher.git",
+      "note": "Switched from codeload archive to pinned commit fetch on 2026-12-29: the archive bytes and top-level directory changed while all 6 source files remained identical.",
       "license": "BSD-3-Clause",
       "build": "make CC=gcc; make prefix=/usr install",
       "installed": ["/usr/bin/pil-squasher", "/usr/bin/pil-splitter"]

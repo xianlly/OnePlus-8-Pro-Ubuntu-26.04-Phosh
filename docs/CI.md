@@ -1,13 +1,15 @@
 # GitHub Actions 构建与发布
 
-**状态（2026-12-28）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已两次在
+**状态（2026-12-29）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已三次在
 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)、
-[run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)，
-均 `publish=false`）：两次 P1 rootfs 与内核编译都成功，先后因 GitLab 网页归档的
-ModemManager、iio-sensor-proxy 封装/压缩格式变化而哈希失败。已把四个 GitLab 宿主源码
-改为精确 commit 的 git 校验拉取；**新一轮重跑尚未完成，尚无成功的 Actions artifact
-或 Release**。下面的构建规格来自本地与这两次远程日志，不是完整远程成功的声明。
+[run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)、
+[run 52549122770](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52549122770)，
+均 `publish=false`）：三次 P1 rootfs 与内核编译都成功；前两次依次在 GitLab 网页归档的
+ModemManager、iio-sensor-proxy 哈希失败，第三次通过了全部 12 个 userland 源与补丁，
+随后在 runtime 工具 pil-squasher 的 codeload 归档字节变化处失败。四个 GitLab 源与
+pil-squasher 已改为精确 commit 的 git 校验拉取；**新一轮重跑尚未完成，尚无成功的
+Actions artifact 或 Release**。
 
 ## 工作流
 
@@ -166,7 +168,21 @@ ModemManager、iio-sensor-proxy 封装/压缩格式变化而哈希失败。已�
   `0085ddf8…`）、libcamera（`v0.8.0` → `df8e348d…`）、81voltd（`v1.2.0` →
   `7c0cd944…`）都改成按精确 commit 的 git fetch + HEAD 校验；`git_sources` 共 6 项、
   `archive_sources` 剩 6 项（pipewire、hexagonrpc、libfprint、qsee-supplicant、
-  usb-signaller、NetworkManager），补丁计数 46 与各项求和一致。第三次 run 待触发/验证。
+  usb-signaller、NetworkManager），补丁计数 46 与各项求和一致。
+- **第三次 run** [52549122770](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52549122770)：
+  `release_tag=v0.1.0-test3`，提交 `4556823`，GitHub 托管 `ubuntu-24.04-arm`。P1 rootfs
+  **126.247 秒**；内核编译和 Nura 固件提取成功。六个 git 源都打印 `git commit OK` 且与
+  lock 的 commit 一致：libssc、libqmi、iio-sensor-proxy、libcamera、ModemManager、81voltd；
+  pipewire、hexagonrpc、libfprint、qsee-supplicant、usb-signaller、NetworkManager 的
+  archive SHA-512 也通过；日志出现 **`FETCH_USERLAND_SOURCES_DONE`**。说明把 GitLab
+  归档改成 commit 拉取已实际在 CI 验证成功。
+- 第三次失败点：下一步 `fetch-runtime-tools.sh` 下载 `pil-squasher.tar.gz` 后哈希不符：
+  实际 2,819 B、SHA-512 `8b41e5e9…4ce7c0`、gzip 合法，锁期望旧 codeload 归档
+  `bfa517d2…86cb53`。与本地 2,817 B 旧缓存解压对比：6 个源码文件逐个 SHA-256 完全一致，
+  仅顶层目录名 master → 锁定 commit hash 及 gzip 元数据变化。已改为从
+  `https://github.com/linux-msm/pil-squasher.git` 按 `3c9f8b87…` 做 `git fetch --depth 1`
+  + `rev-parse HEAD` 校验，`config/runtime-tools.lock.json` 同步；**本轮没有 artifact、
+  Release/tag**。
 
 ## 本地预检（2026-12-28）
 
@@ -184,14 +200,15 @@ ModemManager、iio-sensor-proxy 封装/压缩格式变化而哈希失败。已�
   `2c0ecd73…`，7 个补丁干净应用）；iio/libcamera/81voltd 的三个 peeled tag commit 用
   `git ls-remote` 确认存在。完整 fetch-userland 本地重跑受本机 GitHub 连接失败中断，
   不代表 CI 网络结果。
-- 上面是本地静态/单脚本检查加两次远程运行记录；仍没有成功的 artifact 或 Release，
+- 上面是本地静态/单脚本检查加三次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 两次远程 run 都到内核/P1 成功；先后在 ModemManager、iio-sensor-proxy 的 GitLab
-  归档封装变化处失败。四个 GitLab 宿主源现改为 commit 校验拉取，需第三次重跑验证后续
-  userland、镜像打包、artifact 与 Release。尚无 artifact/Release。
+- 三次远程 run 都到内核/P1 成功；依次在 ModemManager、iio-sensor-proxy、pil-squasher
+  的归档字节变化处失败。四个 GitLab 宿主源已改为 commit 校验拉取并已在 CI 验证；
+  pil-squasher 也改为 commit 拉取，需下一轮验证 runtime tools、镜像打包、artifact 与
+  Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧
