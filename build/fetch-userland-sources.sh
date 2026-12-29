@@ -82,19 +82,17 @@ git_fetch_commit "libqmi-master" "https://gitlab.freedesktop.org/mobile-broadban
 
 # --------------------------------------------------------------- iio-sensor-proxy
 echo "=== iio-sensor-proxy 3.9"
-fetch_archive iio-sensor-proxy-3.9.tar.gz \
-    "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/3.9/iio-sensor-proxy-3.9.tar.gz" \
-    a89c842f8db2a1a36c1c7c990434bb57fd905224459170cba2ec56e79f1272acc4cac4221937704d5e9247f957d86fde716d25e2d1ccb80d88fa643b47edfda6
-unpack_into iio-sensor-proxy-3.9.tar.gz iio-3.9-src
+# The GitLab archive endpoint changed its packaging while the build was being
+# validated. Fetch the signed tag's peeled commit and verify HEAD instead.
+git_fetch_commit "iio-3.9-src" "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy.git" \
+    "0085ddf8ecb173a1c5fcf2344aa40e561125354f"
 copy_patch_dir "$PMAPORTS/temp/iio-sensor-proxy" . iio-patches
 apply_glob_patches iio-3.9-src iio-patches 1
 
 # ------------------------------------------------------------------- libcamera
 echo "=== libcamera 0.8.0"
-fetch_archive libcamera-v0.8.0.tar.gz \
-    "https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.8.0/libcamera-v0.8.0.tar.gz" \
-    21ada092a1944c3476e0a254fe82d2775d2eb833d931dd051bd551a9f12ae596b3cd57f3792335d4ad86479e2247d23056d30e2631aa620897d067002c88e060
-unpack_into libcamera-v0.8.0.tar.gz libcamera-0.8.0
+git_fetch_commit "libcamera-0.8.0" "https://gitlab.freedesktop.org/camera/libcamera.git" \
+    "df8e348d64b4932a0676256ed24f0da3ee9438bc"
 copy_patch_dir "$PMAPORTS/temp/libcamera" . libcamera-patches
 apply_glob_patches libcamera-0.8.0 libcamera-patches 19
 
@@ -150,10 +148,8 @@ apply_glob_patches libfprint-src libfprint-patches 3
 
 # --------------------------------------------------------------------- 81voltd
 echo "=== 81voltd 1.2.0"
-fetch_archive 81voltd-v1.2.0.tar.gz \
-    "https://gitlab.nura.eco/modem/81voltd/-/archive/v1.2.0/81voltd-v1.2.0.tar.gz" \
-    23927aae6a0e4585a7f31589fe033a0fbe2dc65f820206d3e9427ee5d5b0cc7e8dea7d1240c50a1f3b6fe8b78da58a28dace779293c31cea613e5cf1499377fe
-unpack_into 81voltd-v1.2.0.tar.gz 81voltd-src
+git_fetch_commit "81voltd-src" "https://gitlab.nura.eco/modem/81voltd.git" \
+    "7c0cd9442d71b55260c9917c89ebc4bd20e283a8"
 copy_patch_dir "$PMAPORTS/temp/81voltd" . 81voltd-patches
 apply_glob_patches 81voltd-src 81voltd-patches 3
 

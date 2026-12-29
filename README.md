@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已首次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，`publish=false`）：P1 rootfs 与内核编译成功，但在 ModemManager 归档下载处发现上游归档格式变化并失败。已改为按固定 git commit 拉取并校验；**尚未完成重跑，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 已两次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)、[run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)，均 `publish=false`）。两次都成功编译 P1 rootfs 与内核，但 GitLab 网页归档先返回改名 `.tar.gz` 的 ZIP、后返回 bzip2 数据，先后导致 ModemManager 与 iio-sensor-proxy 的哈希失败。已把 ModemManager、iio-sensor-proxy、libcamera、81voltd 全部改为锁定 commit 的 git 拉取并校验 HEAD；**新一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -237,15 +237,16 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：首次远程运行在前半段因上游源码归档封装变化失败；ModemManager 已改成
-固定 commit 的 git 源，但尚未重跑出完整产物，尚无 artifact 或 Release。旧的本地 v6
-真机验证不能替代对新 Actions 产物的验证。
+**目前仍未验证**：两次远程 run 已成功编译 P1 rootfs 与内核，但分别因上游 GitLab 的
+ModemManager、iio-sensor-proxy 归档封装变化而失败。四个 GitLab 宿主源现已改成固定
+commit 的 git 源；第三次重跑尚未完成，尚无 artifact 或 Release。旧的本地 v6 真机验证
+不能替代对新 Actions 产物的验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链尚未跑通**：首次远程 run 的 P1 rootfs 与内核已编译成功，但在获取
-  ModemManager 源码时因 GitLab 归档格式变化失败；已修复为 commit 校验拉取，仍需重跑完成
-  打包、artifact 与 Release。尚无 Release。
+- **Actions 发布链尚未跑通**：两次远程 run 的 P1 rootfs 与内核已编译成功，但在获取
+  ModemManager、iio-sensor-proxy 源码时先后因 GitLab 归档封装变化失败；四个 GitLab
+  宿主源已改为 commit 校验拉取，仍需重跑完成打包、artifact 与 Release。尚无 Release。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，

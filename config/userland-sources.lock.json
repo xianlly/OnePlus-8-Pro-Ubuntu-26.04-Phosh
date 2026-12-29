@@ -26,25 +26,33 @@
       "commit": "2c0ecd73fc024f3f906a38b4490f31bee65b437e",
       "patches": 7,
       "note": "Switched from GitLab web archive to pinned commit fetch on 2026-12-28: the archive endpoint returned a ZIP named .tar.gz with a different compressed-byte hash but the same commit tree."
-    }
-  ],
-  "archive_sources": [
+    },
     {
       "id": "iio-sensor-proxy",
       "version": "3.9",
-      "file": "iio-sensor-proxy-3.9.tar.gz",
-      "url": "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy/-/archive/3.9/iio-sensor-proxy-3.9.tar.gz",
-      "sha512": "a89c842f8db2a1a36c1c7c990434bb57fd905224459170cba2ec56e79f1272acc4cac4221937704d5e9247f957d86fde716d25e2d1ccb80d88fa643b47edfda6",
-      "patches": 1
+      "url": "https://gitlab.freedesktop.org/hadess/iio-sensor-proxy.git",
+      "commit": "0085ddf8ecb173a1c5fcf2344aa40e561125354f",
+      "patches": 1,
+      "note": "Switched from GitLab web archive to pinned tag-commit fetch on 2026-12-28 after the archive endpoint changed packaging."
     },
     {
       "id": "libcamera",
       "version": "0.8.0",
-      "file": "libcamera-v0.8.0.tar.gz",
-      "url": "https://gitlab.freedesktop.org/camera/libcamera/-/archive/v0.8.0/libcamera-v0.8.0.tar.gz",
-      "sha512": "21ada092a1944c3476e0a254fe82d2775d2eb833d931dd051bd551a9f12ae596b3cd57f3792335d4ad86479e2247d23056d30e2631aa620897d067002c88e060",
-      "patches": 19
+      "url": "https://gitlab.freedesktop.org/camera/libcamera.git",
+      "commit": "df8e348d64b4932a0676256ed24f0da3ee9438bc",
+      "patches": 19,
+      "note": "Switched from GitLab web archive to pinned tag-commit fetch on 2026-12-28 after the archive endpoint changed packaging."
     },
+    {
+      "id": "81voltd",
+      "version": "1.2.0",
+      "url": "https://gitlab.nura.eco/modem/81voltd.git",
+      "commit": "7c0cd9442d71b55260c9917c89ebc4bd20e283a8",
+      "patches": 3,
+      "note": "Switched from GitLab web archive to pinned tag-commit fetch on 2026-12-28 after the archive endpoint changed packaging."
+    }
+  ],
+  "archive_sources": [
     {
       "id": "pipewire",
       "version": "1.6.12",
@@ -70,14 +78,6 @@
       "patches": 3
     },
     {
-      "id": "81voltd",
-      "version": "1.2.0",
-      "file": "81voltd-v1.2.0.tar.gz",
-      "url": "https://gitlab.nura.eco/modem/81voltd/-/archive/v1.2.0/81voltd-v1.2.0.tar.gz",
-      "sha512": "23927aae6a0e4585a7f31589fe033a0fbe2dc65f820206d3e9427ee5d5b0cc7e8dea7d1240c50a1f3b6fe8b78da58a28dace779293c31cea613e5cf1499377fe",
-      "patches": 3
-    },
-    {
       "id": "qsee-supplicant",
       "version": "0.1.1_git20261116",
       "file": "qsee-supplicant-36e06680cf7f690fccbdcd07abc2a64c4bb061d8.tar.gz",
@@ -92,7 +92,10 @@
       "url": "https://codeberg.org/DylanVanAssche/usb-signaller/archive/v0.4.3.tar.gz",
       "sha512": "10be75cccb2fa02bb818c2d02e57067b4bb9405041b0989537e0ecc53b9917e7bdc5ada4666a1cff3fa8e3f3c4593535ecf5470db86c6822b9b049d871f539dd",
       "patches": 3,
-      "local_patches": ["build/patches/usb-signaller/0002-ncm-microsoft-os-descriptor.patch", "build/patches/usb-signaller/0003-sanitize-usb-serial.patch"]
+      "local_patches": [
+        "build/patches/usb-signaller/0002-ncm-microsoft-os-descriptor.patch",
+        "build/patches/usb-signaller/0003-sanitize-usb-serial.patch"
+      ]
     },
     {
       "id": "networkmanager",

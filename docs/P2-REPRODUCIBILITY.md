@@ -13,11 +13,11 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28 首次远程 run 52302682952 已成功完成 P1 rootfs、内核编译与
-> Nura 固件提取，但在 ModemManager 归档格式变化处失败**；已改为固定 commit 的 git
-> 拉取，重跑仍未完成。本地旧验证使用了不入 Git 的 Nura firmware overlay/voice/sensor
-> 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs
-> 仍含 build deps。
+> remote。**2026-12-28 两次远程 run（52302682952、52311851608）都成功完成 P1 rootfs、
+> 内核编译与 Nura 固件提取，先后在 ModemManager、iio-sensor-proxy 的 GitLab 归档封装
+> 变化处失败**；已把四个 GitLab 宿主源改为固定 commit 的 git 拉取，重跑仍未完成。本地
+> 旧验证使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；
+> public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
 > Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
@@ -111,21 +111,24 @@ erofs-utils、net-tools）。
 build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 ```
 
-- 9 个 tar 源（iio、libcamera、pipewire、hexagonrpc、libfprint、81voltd、
-  qsee-supplicant、usb-signaller、NetworkManager）：下载缺失的归档并逐个校验
-  SHA-512，重新解包后按已验证顺序打 Nura 补丁并断言数量；
-- libssc / libqmi / ModemManager：按 lock 的精确 git commit 获取并校验
-  `rev-parse HEAD`（ModemManager 为 `2c0ecd73fc024f3f906a38b4490f31bee65b437e`，
-  2026-12-28 从网页归档改为 commit 拉取）；libqmi 使用订正后的 commit
-  `1cad48593c8335b9b18992f97bf5320b110a112a`；
+- 6 个 tar 源（pipewire、hexagonrpc、libfprint、qsee-supplicant、usb-signaller、
+  NetworkManager）：下载缺失的归档并逐个校验 SHA-512，重新解包后按已验证顺序打 Nura
+  补丁并断言数量；
+- 6 个 git 源（libssc、libqmi、ModemManager、iio-sensor-proxy、libcamera、81voltd）：
+  按 lock 的精确 commit 获取并校验 `rev-parse HEAD`；libqmi 使用订正后的 commit
+  `1cad48593c8335b9b18992f97bf5320b110a112a`。2026-12-28 GitLab 网页归档封装多次变化
+  （ZIP/bzip2 命名 .tar.gz），四个原 GitLab archive 源改为 pinned commit 拉取，见
+  [CI.md](CI.md) 的两次远程 run 记录；
 - 准备 `libcamera-patches/`（含 tuning YAML）与 `networkmanager-patches/`
   （含配置文件）等供构建脚本使用；
 - 支持 `GITHUB_GATEWAY`（本地 WSL codeload.github.com 需 `curl --resolve` 时）；
   CI 可直接下载。
 
-**已在本机完整实测**：`FETCH_USERLAND_SOURCES_DONE`，12 个源全部通过校验/补丁。
-锁定值同步在 `config/userland-sources.lock.json`。本轮也修正了 3 个文件里
-libqmi commit 的旧笔误（`…b101a112a` → `…b110a112a`）。
+此前已在本机完整实测旧版脚本：`FETCH_USERLAND_SOURCES_DONE`，12 个源全部通过校验/补丁。
+锁定值同步在 `config/userland-sources.lock.json`。2026-12-28 归档改 git 源后，本地已
+验证 ModemManager commit fetch + 7 补丁，并确认另三个 tag commit 存在；完整 12 源重跑
+待 Actions。此前还修正了 3 个文件里 libqmi commit 的旧笔误
+（`…b101a112a` → `…b110a112a`）。
 
 ### `build/fetch-runtime-tools.sh` + `build/build-runtime-tools.sh`
 

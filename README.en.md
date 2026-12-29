@@ -23,7 +23,7 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | The first real GitHub run of `build-release` ([run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952), `publish=false`) built the P1 rootfs and kernel successfully, then failed when ModemManager's upstream archive format changed. It now fetches the pinned git commit and verifies it instead. **The rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | `build-release` has run twice on GitHub ([run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952), [run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608), both `publish=false`). Both built the P1 rootfs and kernel, but GitLab's web archive first returned a ZIP named `.tar.gz` and then bzip2 data, causing hash failures for ModemManager and iio-sensor-proxy in turn. ModemManager, iio-sensor-proxy, libcamera and 81voltd now all use pinned-commit git fetches with HEAD verification. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -295,19 +295,20 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Still unverified:** the first remote run failed in its first half because an
-upstream source archive changed packaging. ModemManager now uses a pinned git
-commit, but a full rerun has not produced an artifact or Release yet. The old
-local v6 device validation does not substitute for validating a new Actions
-artifact.
+**Still unverified:** both remote runs built the P1 rootfs and kernel, then
+failed because upstream GitLab archive packaging changed for ModemManager and
+iio-sensor-proxy respectively. Four GitLab-hosted sources now use pinned git
+commits; the third run has not completed yet and there is still no artifact or
+Release. The old local v6 device validation does not substitute for validating a
+new Actions artifact.
 
 ## Known limitations and follow-up work
 
-- **Actions release path not finished:** the first remote run built the P1
-  rootfs and kernel, then failed while fetching ModemManager because GitLab
-  changed the archive packaging. It now uses a verified git-commit fetch; a
-  rerun still has to finish packaging, the artifact and a Release. There is no
-  Release yet.
+- **Actions release path not finished:** both remote runs built the P1 rootfs
+  and kernel, then failed while fetching ModemManager/iio-sensor-proxy because
+  GitLab changed archive packaging. Four GitLab-hosted sources now use verified
+  git-commit fetches; a rerun still has to finish packaging, the artifact and a
+  Release. There is no Release yet.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present
   this is only for devices that already have the `debian` partition from the

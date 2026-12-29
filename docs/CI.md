@@ -1,12 +1,13 @@
 # GitHub Actions 构建与发布
 
 **状态（2026-12-28）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已首次在
-GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，
-`publish=false`）：P1 rootfs 与内核编译成功，随后因 ModemManager 网页归档格式变化而
-哈希失败。已改为同 commit 的 git 校验拉取；**重跑尚未完成，尚无成功的 Actions
-artifact 或 Release**。下面的构建规格来自本地与这次远程日志，不是一次完整远程成功的
-声明。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已两次在
+GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)、
+[run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)，
+均 `publish=false`）：两次 P1 rootfs 与内核编译都成功，先后因 GitLab 网页归档的
+ModemManager、iio-sensor-proxy 封装/压缩格式变化而哈希失败。已把四个 GitLab 宿主源码
+改为精确 commit 的 git 校验拉取；**新一轮重跑尚未完成，尚无成功的 Actions artifact
+或 Release**。下面的构建规格来自本地与这两次远程日志，不是完整远程成功的声明。
 
 ## 工作流
 
@@ -126,7 +127,7 @@ artifact 或 Release**。下面的构建规格来自本地与这次远程日志�
 6. 在相应记录文档写实际 run URL、日志摘要、artifact/Release 哈希、真机验证结果；未做
    的项继续标未验证。
 
-## 首次远程运行记录（2026-12-28）
+## 远程运行记录（2026-12-28）
 
 - 手动通过 GitHub Actions API 触发 `build-release`：run
   [52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)，
@@ -147,8 +148,25 @@ artifact 或 Release**。下面的构建规格来自本地与这次远程日志�
   不是上游源码内容变化或仓库篡改。随后失败退出；**本轮没有 artifact，没有 Release/tag**。
 - 修复：ModemManager 移出 archive 列表，改成 `git fetch --depth 1 <commit>` + HEAD
   校验（与 libqmi 相同），再应用 7 个 Nura 补丁；`config/userland-sources.lock.json`
-  同步。修复后的完整 userland fetch 重跑待第二次 Actions run 验证（本地 WSL 在
-  pipewire 下载时遇到本机 GitHub 连接失败，不能当 CI 网络结论）。
+  同步。本地 checkout 得到目标 commit，7 个补丁均干净应用；完整 userland fetch
+  重跑待第二次 Actions run 验证（本地 WSL 在 pipewire 下载时遇到本机 GitHub 连接失败，
+  不能当 CI 网络结论）。
+- **第二次 run** [52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)：
+  `release_tag=v0.1.0-test2`，锁定修复提交 `a266343`（含 ModemManager git 源与新
+  canonical repo URL），仍使用 GitHub 托管 `ubuntu-24.04-arm`。步骤 1–6 成功；步骤 7
+  的 P1 rootfs 用时 **130.491 秒**，P1 tar 3,116,725,760 B SHA-256 `d9870e9c…`；内核
+  再次成功（620 `.ko.zst`、401 DTB）并进入 `fetch-userland-sources.sh`。
+- 第二次失败点：`iio-sensor-proxy-3.9.tar.gz` 下载后 SHA-512 实际
+  `397f8a6c…f69695`，锁期望 `a89c842f…edfda6`；内容以 `BZh9` 开头（bzip2）却被命名
+  `.tar.gz`。**同一 URL 在第一次 run（13:50Z 左右）还是旧 tar.gz 并哈希通过**，这次
+  已是 67,842 B 的新封装，说明 GitLab 正在切换归档封装，不能靠逐次改哈希追。这个 run
+  尚未实际走到 ModemManager 的 git fetch 修复，因此那次修复的 CI 验证仍待进行。
+  **本轮没有 artifact，没有 Release/tag。**
+- 采取的稳定化：除 ModemManager 外，再把 iio-sensor-proxy（tag `3.9` 的 peeled commit
+  `0085ddf8…`）、libcamera（`v0.8.0` → `df8e348d…`）、81voltd（`v1.2.0` →
+  `7c0cd944…`）都改成按精确 commit 的 git fetch + HEAD 校验；`git_sources` 共 6 项、
+  `archive_sources` 剩 6 项（pipewire、hexagonrpc、libfprint、qsee-supplicant、
+  usb-signaller、NetworkManager），补丁计数 46 与各项求和一致。第三次 run 待触发/验证。
 
 ## 本地预检（2026-12-28）
 
@@ -162,13 +180,18 @@ artifact 或 Release**。下面的构建规格来自本地与这次远程日志�
   本地 v6 的 4,354,352,000 B sparse 做只写 `/var/tmp` 的实测：压缩包
   **1,554,038,757 B**，`zstd -t` 与 SHA-256 校验通过（脚本的 2 GiB 上限检查也通过）。
   这个测试不在仓库内、从未上传，不是 Release 产物。
-- 上面是本地静态/单脚本检查加第一次远程运行记录；仍没有成功的 artifact 或 Release，
+- 本地对 ModemManager 做了 `git fetch --depth 1` 的实测（checkout 得到
+  `2c0ecd73…`，7 个补丁干净应用）；iio/libcamera/81voltd 的三个 peeled tag commit 用
+  `git ls-remote` 确认存在。完整 fetch-userland 本地重跑受本机 GitHub 连接失败中断，
+  不代表 CI 网络结果。
+- 上面是本地静态/单脚本检查加两次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 首次远程 run 已到内核/P1 成功，后在 ModemManager 归档处失败；已改为 commit 校验拉取，
-  需重跑验证后续 userland、镜像打包、artifact 与 Release。尚无 artifact/Release。
+- 两次远程 run 都到内核/P1 成功；先后在 ModemManager、iio-sensor-proxy 的 GitLab
+  归档封装变化处失败。四个 GitLab 宿主源现改为 commit 校验拉取，需第三次重跑验证后续
+  userland、镜像打包、artifact 与 Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧
