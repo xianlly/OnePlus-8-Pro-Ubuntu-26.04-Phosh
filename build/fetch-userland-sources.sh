@@ -63,11 +63,19 @@ apply_glob_patches() { # tree patchdir expected-count
 
 # ---------------------------------------------------------------- libssc (git)
 git_fetch_commit() { # dir URL commit
-    local dir=$1 url=$2 want=$3 got
+    local dir=$1 url=$2 want=$3 got ok=0 attempt
     rm -rf "$dir"; mkdir -p "$dir"
     git -C "$dir" init -q
     git -C "$dir" remote add origin "$url"
-    git -C "$dir" fetch -q --depth 1 origin "$want"
+    for attempt in 1 2 3 4; do
+        if timeout 180 git -C "$dir" fetch -q --depth 1 origin "$want"; then
+            ok=1
+            break
+        fi
+        echo "git fetch attempt $attempt/4 failed for $dir" >&2
+        [ "$attempt" -eq 4 ] || sleep $((attempt * 10))
+    done
+    [ "$ok" -eq 1 ] || die "git fetch failed after 4 attempts: $dir $want"
     git -C "$dir" checkout -q FETCH_HEAD
     got=$(git -C "$dir" rev-parse HEAD)
     [ "$got" = "$want" ] || die "$dir HEAD $got != $want"

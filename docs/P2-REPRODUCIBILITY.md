@@ -13,12 +13,13 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28/29/30 四次远程 run 都成功完成 P1 rootfs、内核编译与 Nura 固件
+> remote。**2026-12-28/29/30 五次远程 run 都成功完成 P1 rootfs、内核编译与 Nura 固件
 > 提取**：前三次依次解决 ModemManager、iio-sensor-proxy、pil-squasher 的上游归档变化；
 > 第四次通过全部 12 个 userland 源/补丁、runtime tools 构建和初始 Phosh 包安装，随后在
-> 临时 stonking 源硬编码 USTC 镜像处失败。已改用 `UBUNTU_MIRROR`，重跑仍未完成。本地旧
-> 验证使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；
-> public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
+> 临时 stonking 源硬编码 USTC 镜像处失败（已改用 `UBUNTU_MIRROR`）；第五次在内核后获取
+> libssc 时遇 Codeberg 504，git fetch 已加有限重试，重跑仍未完成。本地旧验证使用了不入
+> Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；public
+> `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
 > Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
@@ -120,6 +121,8 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
   `1cad48593c8335b9b18992f97bf5320b110a112a`。2026-12-28 GitLab 网页归档封装多次变化
   （ZIP/bzip2 命名 .tar.gz），四个原 GitLab archive 源改为 pinned commit 拉取，见
   [CI.md](CI.md) 的远程 run 记录；
+- `git_fetch_commit` 2026-12-30 起对每个源最多 4 次尝试、每次 180 秒超时、10/20/30 秒
+  退避（第五次 run 的 libssc Codeberg 504 是临时网络错误）；成功后仍校验 HEAD；
 - 准备 `libcamera-patches/`（含 tuning YAML）与 `networkmanager-patches/`
   （含配置文件）等供构建脚本使用；
 - 支持 `GITHUB_GATEWAY`（本地 WSL codeload.github.com 需 `curl --resolve` 时）；
@@ -156,11 +159,11 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
 - v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 远程
-  运行四次，第四次已通过全部 userland 源、Nura 固件提取、内核构建、runtime tools 构建
-  和初始 Phosh 包安装，随后停在临时 stonking 源的硬编码 USTC 镜像处；改用
-  `UBUNTU_MIRROR` 后下一轮尚未执行。公开 OTA 路径 `ENABLE_OTA_FETCH=1` 仍未做端到端
-  验证；本地旧 from-zero 验证用了 owner voice/sensor 备份、Flatpak state seed 和 WiFi，
-  这些不入库。
+  运行五次，第四次已通过全部 userland 源、runtime tools 和初始 Phosh 包安装后在 stonking
+  的 USTC 镜像失败，第五次在 libssc 的 Codeberg 504 失败。stonking 源已改用
+  `UBUNTU_MIRROR`，git fetch 已加有限重试，下一轮尚未完成。公开 OTA 路径
+  `ENABLE_OTA_FETCH=1` 仍未做端到端验证；本地旧 from-zero 验证用了 owner voice/sensor
+  备份、Flatpak state seed 和 WiFi，这些不入库。
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。
 - v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记

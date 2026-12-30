@@ -16,16 +16,29 @@ UNUDHCPD_SHA512=f7ee846f0e2bfb24832ecf45a0bfc7bae1de459596e1dd5899290c8245c78012
 # The codeload archive bytes and top-level directory name changed on 2026-12-29
 # while the 6 source files stayed identical. Do not depend on archive bytes:
 # fetch the pinned commit over git and verify HEAD, then checkout its tree.
+git_fetch_commit() { # dir URL commit label
+    local dir=$1 url=$2 want=$3 label=$4 got ok=0 attempt
+    rm -rf "$dir"; mkdir -p "$dir"
+    git -C "$dir" init -q
+    git -C "$dir" remote add origin "$url"
+    for attempt in 1 2 3 4; do
+        if timeout 180 git -C "$dir" fetch -q --depth 1 origin "$want"; then
+            ok=1
+            break
+        fi
+        echo "$label git fetch attempt $attempt/4 failed" >&2
+        [ "$attempt" -eq 4 ] || sleep $((attempt * 10))
+    done
+    [ "$ok" -eq 1 ] || { echo "$label git fetch failed after 4 attempts" >&2; exit 1; }
+    git -C "$dir" checkout -q FETCH_HEAD
+    got=$(git -C "$dir" rev-parse HEAD)
+    [ "$got" = "$want" ] || { echo "$label HEAD mismatch: $got" >&2; exit 1; }
+    echo "$label git commit OK $want"
+}
+
 echo "=== pil-squasher"
-rm -rf pil-squasher-src
-mkdir -p pil-squasher-src
-git -C pil-squasher-src init -q
-git -C pil-squasher-src remote add origin https://github.com/linux-msm/pil-squasher.git
-timeout 180 git -C pil-squasher-src fetch -q --depth 1 origin "$PIL_COMMIT"
-git -C pil-squasher-src checkout -q FETCH_HEAD
-got=$(git -C pil-squasher-src rev-parse HEAD)
-[ "$got" = "$PIL_COMMIT" ] || { echo "pil-squasher HEAD mismatch: $got" >&2; exit 1; }
-echo "pil-squasher git commit OK $PIL_COMMIT"
+git_fetch_commit "pil-squasher-src" \
+    "https://github.com/linux-msm/pil-squasher.git" "$PIL_COMMIT" pil-squasher
 
 echo "=== unudhcpd"
 if [ -f unudhcpd-0.5.0.tar.gz ]; then
@@ -40,14 +53,9 @@ else
     # The postmarketos.org URL redirects to gitlab.nura.eco; use the final host
     # directly and bound the connect time. Fetch into a temp dir before replacing.
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/unudhcpd-git.XXXXXX")
-    git -C "$tmp" init -q
-    git -C "$tmp" remote add origin https://gitlab.nura.eco/postmarketOS/unudhcpd.git
-    timeout 180 git -C "$tmp" fetch -q --depth 1 origin "$UNUDHCPD_COMMIT"
-    git -C "$tmp" checkout -q FETCH_HEAD
-    got=$(git -C "$tmp" rev-parse HEAD)
-    [ "$got" = "$UNUDHCPD_COMMIT" ] || { echo "unudhcpd HEAD mismatch: $got" >&2; exit 1; }
+    git_fetch_commit "$tmp" "https://gitlab.nura.eco/postmarketOS/unudhcpd.git" \
+        "$UNUDHCPD_COMMIT" unudhcpd
     rm -rf unudhcpd-0.5.0-src
     mv "$tmp" unudhcpd-0.5.0-src
-    echo "unudhcpd git commit OK $UNUDHCPD_COMMIT"
 fi
 echo "FETCH_RUNTIME_TOOLS_DONE"

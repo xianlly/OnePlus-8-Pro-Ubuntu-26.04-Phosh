@@ -1,14 +1,14 @@
 # GitHub Actions 构建与发布
 
 **状态（2026-12-30）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已四次在
-GitHub 实际运行（前三次 run 52302682952、52311851608、52549122770；最新
-[run 52555651974](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52555651974)，
-均 `publish=false`）：四次 P1 rootfs 与内核编译都成功；前三次依次解决 GitLab/codeload
-归档字节变化，第四次通过全部 userland 源、runtime tools 构建和初始 Phosh 包安装，随后
-因 Stevia/UIM 临时 `stonking` 源硬编码的 USTC 镜像不可达而失败。该源已改用
-`UBUNTU_MIRROR`（官方 ports）；**新一轮重跑尚未完成，尚无成功的 Actions artifact 或
-Release**。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已五次在
+GitHub 实际运行（前四次 run 52302682952、52311851608、52549122770、52555651974；最新
+[run 52767157655](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52767157655)，
+均 `publish=false`）：五次 P1 rootfs 与内核编译都成功；前三次依次解决 GitLab/codeload
+归档字节变化，第四次通过 userland/runtime tools 和初始包安装后在硬编码 USTC stonking
+镜像失败；该源已改用 `UBUNTU_MIRROR`。第五次在内核后第一次获取 libssc 时遇到 Codeberg
+临时 HTTP 504；已为 git fetch 加有限重试。**新一轮重跑尚未完成，尚无成功的 Actions
+artifact 或 Release**。
 
 ## 工作流
 
@@ -198,6 +198,17 @@ Release**。
   `dists/stonking/universe/binary-arm64/Packages.gz`：`phosh-osk-stevia 0.58.0-1`、
   `phosh-osk-stevia-uim 0.58.0-1`、`uim`/`uim-pinyin 1:1.9.6-1build7` 均存在，
   `stonking-updates` InRelease 也 200。**本轮没有 artifact，没有 Release/tag**。
+- **第五次 run** [52767157655](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52767157655)：
+  `release_tag=v0.1.0-test5`，提交 `a1eb142`（stonking 源改用 `UBUNTU_MIRROR`）。P1
+  rootfs **159.978 秒**，P1 tar SHA-256 `72a876d7…`；内核再次构建成功，随后第一次
+  `git_fetch_commit libssc` 在 14:43:08Z 失败：Codeberg 返回
+  `fatal: unable to access 'https://codeberg.org/DylanVanAssche/libssc.git/': The requested URL returned error: 504`，
+  脚本以 128 退出。属临时上游网关错误，**尚未跑到 stonking 修复**。本轮没有 artifact、
+  Release/tag。
+- 稳定性修复：`fetch-userland-sources.sh` 的 `git_fetch_commit` 和
+  `fetch-runtime-tools.sh` 的统一 git fetch helper 现在每源最多 **4 次**尝试，每次
+  `timeout 180`，失败后按 10/20/30 秒退避，全部失败才退出；最终仍以 `git rev-parse HEAD`
+  精确校验锁定 commit。归档下载原本已有 curl 重试。第六次 run 待触发/验证。
 
 ## 本地预检（2026-12-28）
 
@@ -212,18 +223,19 @@ Release**。
   **1,554,038,757 B**，`zstd -t` 与 SHA-256 校验通过（脚本的 2 GiB 上限检查也通过）。
   这个测试不在仓库内、从未上传，不是 Release 产物。
 - 本地对 ModemManager 做了 `git fetch --depth 1` 的实测（checkout 得到
-  `2c0ecd73…`，7 个补丁干净应用）；iio/libcamera/81voltd 的三个 peeled tag commit 用
-  `git ls-remote` 确认存在。完整 fetch-userland 本地重跑受本机 GitHub 连接失败中断，
-  不代表 CI 网络结果。
-- 上面是本地静态/单脚本检查加四次远程运行记录；仍没有成功的 artifact 或 Release，
+  `2c0ecd73…`，7 个补丁干净应用）；iio、81voltd 已实际 fetch/checkout 成功，libcamera 的
+  peeled tag commit 用 `git ls-remote` 确认存在（本机慢链路超时）。完整 fetch-userland
+  本地重跑受本机 GitHub 连接失败中断，不代表 CI 网络结果；第三次远程日志已验证六个 git
+  源全部 `git commit OK`。
+- 上面是本地静态/单脚本检查加五次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 四次远程 run 的 P1/内核均成功；依次解决 ModemManager、iio-sensor-proxy、pil-squasher
-  归档变化，第四次已通过 userland 源、runtime tools 构建和初始包安装，后在临时 stonking
-  源的 USTC 镜像失败。该源已改用 `UBUNTU_MIRROR`，需下一轮验证 Stevia/UIM、userland
-  编译、镜像打包、artifact 与 Release。尚无 artifact/Release。
+- 五次远程 run 的 P1/内核均成功；依次解决归档与 USTC 镜像问题，第五次在 libssc 的
+  Codeberg 504 失败，git fetch 已加有限重试。需下一轮验证 userland/runtime tools、
+  `UBUNTU_MIRROR` 的 Stevia/UIM 安装、userland 编译、镜像打包、artifact 与 Release。
+  尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧
