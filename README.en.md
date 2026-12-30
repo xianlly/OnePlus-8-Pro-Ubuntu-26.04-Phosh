@@ -23,7 +23,7 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | `build-release` has run three times on GitHub ([run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952), [run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608), [run 52549122770](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52549122770), all `publish=false`). All three built the P1 rootfs and kernel. The first two failed on hash changes in GitLab's ModemManager and iio-sensor-proxy archives; the third passed all 12 userland sources and patches, then failed on changed codeload bytes for the `pil-squasher` runtime tool. Four GitLab sources and `pil-squasher` now use pinned-commit git fetches with HEAD verification. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | `build-release` has run four times on GitHub (all `publish=false`; [latest run 52555651974](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52555651974), per-run history in [docs/CI.md](docs/CI.md)). The first three progressively addressed upstream archive changes. The fourth passed the P1 and kernel build, all 12 userland sources/patches, commit-verified pil-squasher/unudhcpd and the runtime-tools build, then failed during Phosh package installation because a hard-coded USTC `stonking` mirror was unreachable from the runner. It now uses the official ports source from `UBUNTU_MIRROR`. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -295,20 +295,21 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Still unverified:** all three remote runs built the P1 rootfs and kernel; the
-third also passed all userland sources (with four GitLab sources fetched and
-verified by commit), then failed when the pil-squasher codeload archive bytes
-changed. Four GitLab-hosted sources and pil-squasher now use pinned git commits;
-another run has not completed yet and there is still no artifact or Release. The
-old local v6 device validation does not substitute for validating a new Actions
-artifact.
+**Still unverified:** the fourth remote run passed the P1 and kernel build, all
+userland sources, the runtime-tools build and the initial Phosh runtime package
+installation, then failed while enabling the temporary `stonking` source because
+the hard-coded USTC mirror was unreachable. It now uses `UBUNTU_MIRROR` (the
+official ports mirror was verified to contain Stevia 0.58/UIM); another run has
+not completed yet and there is still no artifact or Release. The old local v6
+device validation does not substitute for validating a new Actions artifact.
 
 ## Known limitations and follow-up work
 
-- **Actions release path not finished:** all three remote runs built the P1 rootfs
-  and kernel, then failed in turn on changed archive bytes for ModemManager,
-  iio-sensor-proxy and pil-squasher. Four GitLab sources and pil-squasher now use
-  verified git-commit fetches; a rerun still has to finish runtime tools,
+- **Actions release path not finished:** four remote runs progressively fixed
+  archive and mirror issues. The latest passed all userland sources, runtime
+  tools and initial package installation, then stopped on a hard-coded USTC
+  mirror for the temporary `stonking` source. It now uses `UBUNTU_MIRROR`; a
+  rerun still has to finish Stevia/UIM installation, userland compilation,
   packaging, the artifact and a Release. There is no Release yet.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present

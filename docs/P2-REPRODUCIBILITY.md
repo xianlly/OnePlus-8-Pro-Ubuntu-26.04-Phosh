@@ -13,13 +13,12 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28/29 三次远程 run（52302682952、52311851608、52549122770）都成功
-> 完成 P1 rootfs、内核编译与 Nura 固件提取**：前两次在 ModemManager、iio-sensor-proxy
-> 的 GitLab 归档封装变化处失败；第三次通过全部 12 个 userland 源/补丁，随后在
-> pil-squasher 的 codeload 归档变化处失败。四个 GitLab 源和 pil-squasher 已改为固定
-> commit 的 git 拉取，重跑仍未完成。本地旧验证使用了不入 Git 的 Nura firmware
-> overlay/voice/sensor 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未
-> 验证。from-zero rootfs 仍含 build deps。
+> remote。**2026-12-28/29/30 四次远程 run 都成功完成 P1 rootfs、内核编译与 Nura 固件
+> 提取**：前三次依次解决 ModemManager、iio-sensor-proxy、pil-squasher 的上游归档变化；
+> 第四次通过全部 12 个 userland 源/补丁、runtime tools 构建和初始 Phosh 包安装，随后在
+> 临时 stonking 源硬编码 USTC 镜像处失败。已改用 `UBUNTU_MIRROR`，重跑仍未完成。本地旧
+> 验证使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；
+> public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
 > Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
@@ -148,19 +147,20 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
   `timeout 180 git fetch` 直连 `https://gitlab.nura.eco/postmarketOS/unudhcpd.git`
   并校验 commit。
 
-此前旧版已实测 fetch 通过（`FETCH_RUNTIME_TOOLS_DONE`），chroot 中
-`SKIP_DEPS=1 build-runtime-tools.sh` 编译安装通过（`RUNTIME_TOOLS_BUILD_DONE`）。
-2026-12-29 第三次远程全量 run 已到 fetch-runtime-tools，但 pil-squasher 旧归档哈希
-失败；改为 git 后待下一轮 run。unudhcpd 的 `git fetch` 与校验逻辑未改。
+2026-12-29 第三次远程全量 run 到 fetch-runtime-tools 时 pil-squasher 旧归档哈希失败；
+改为 git 后第四次 run 已出现 `pil-squasher git commit OK 3c9f8b87…`、
+`unudhcpd git commit OK 456d6cf0…`、`FETCH_RUNTIME_TOOLS_DONE` 和
+`RUNTIME_TOOLS_BUILD_DONE`。unudhcpd 的 `git fetch` 与校验逻辑未改。
 
 ## 仍未完成（诚实边界）
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
-- v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29 远程
-  运行三次，到第三次已通过全部 userland 源、Nura 483 文件固件提取和内核构建，随后停在
-  pil-squasher 归档变化处；fix 后下一轮尚未执行。公开 OTA 路径 `ENABLE_OTA_FETCH=1`
-  仍未做端到端验证；本地旧 from-zero 验证用了 owner voice/sensor 备份、Flatpak state
-  seed 和 WiFi，这些不入库。
+- v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 远程
+  运行四次，第四次已通过全部 userland 源、Nura 固件提取、内核构建、runtime tools 构建
+  和初始 Phosh 包安装，随后停在临时 stonking 源的硬编码 USTC 镜像处；改用
+  `UBUNTU_MIRROR` 后下一轮尚未执行。公开 OTA 路径 `ENABLE_OTA_FETCH=1` 仍未做端到端
+  验证；本地旧 from-zero 验证用了 owner voice/sensor 备份、Flatpak state seed 和 WiFi，
+  这些不入库。
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。
 - v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记

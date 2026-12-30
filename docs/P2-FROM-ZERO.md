@@ -197,11 +197,12 @@ camera-spa → hexagonrpc → libfprint → 81voltd → qsee → usb-signaller �
   `build/p2-from-zero-build.sh`；安装 mmdebstrap、内核工具、dtc、mkbootimg 等，
   下载 kernel/pmaports 锁定 tar、构建并上传产物。**收尾时的这个版本只上传 artifact，
   不创建 Release。**
-- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29 三次远程 run（52302682952、
-  52311851608、52549122770）均已实际运行**：P1 rootfs、内核编译和 Nura 固件提取成功，
-  前两次在 ModemManager、iio-sensor-proxy 的 GitLab 归档封装变化处失败，第三次通过全部
-  12 个 userland 源/补丁，随后在 pil-squasher 的 codeload 归档变化处失败。五个相关源已
-  改为固定 commit 的 git 拉取，第四轮重跑尚未完成。运行用 GitHub 托管
+- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29/30 四次远程 run（52302682952、
+  52311851608、52549122770、52555651974）均已实际运行**：P1 rootfs、内核编译和 Nura
+  固件提取成功，前三次依次处理 ModemManager、iio-sensor-proxy、pil-squasher 的上游归档
+  变化；第四次通过全部 12 个 userland 源/补丁、pil-squasher/unudhcpd commit 校验、
+  runtime tools 构建和初始 Phosh 包安装，随后在临时 stonking 源硬编码 USTC 镜像处失败。
+  已改为使用 `UBUNTU_MIRROR` 官方 ports，第五轮重跑尚未完成。运行用 GitHub 托管
   `ubuntu-24.04-arm`，日志显示 4 vCPU/约15GiB RAM、`/dev/root` 145G（启动时可用 106G），
   失败不是磁盘不足。本地旧 from-zero 仍是 WSL x86_64+qemu 完成，不能替代新 Actions
   产物真机验收。

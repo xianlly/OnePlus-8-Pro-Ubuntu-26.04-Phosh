@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已三次在 GitHub 实际运行（[run 52302682952](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52302682952)、[run 52311851608](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52311851608)、[run 52549122770](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52549122770)，均 `publish=false`）。三次都成功编译 P1 rootfs 与内核；前两次先后在上游 GitLab 归档的 ModemManager、iio-sensor-proxy 哈希失败，第三次已通过全部 12 个 userland 源与补丁，失败在 runtime 工具 `pil-squasher` 的 codeload 归档字节变化。已把四个 GitLab 源及 `pil-squasher` 改为锁定 commit 的 git 校验拉取；**最新一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 已四次在 GitHub 实际运行（均 `publish=false`；[最新 run 52555651974](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52555651974)，逐轮记录见 [docs/CI.md](docs/CI.md)）。前三次先后解决了上游归档变化；第四次已通过 P1、内核、全部 12 个 userland 源/补丁、pil-squasher/unudhcpd 的 commit 校验和 runtime tools 构建，进入 Phosh 包安装后因脚本硬编码的 USTC `stonking` 镜像在 runner 不可达而失败。已改为使用 `UBUNTU_MIRROR` 的官方 ports 源；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -237,17 +237,17 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：三次远程 run 已成功编译 P1 rootfs 与内核，第三次还通过了全部
-userland 源（四个 GitLab 源按 commit 校验），但随后因 pil-squasher 的 codeload 归档
-字节变化失败。四个 GitLab 源和 pil-squasher 现已改成固定 commit 的 git 源；下一轮重跑
+**目前仍未验证**：第四次远程 run 已通过 P1、内核、全部 userland 源、runtime tools
+构建及初始 Phosh runtime 包安装，但在启用临时 `stonking` 源时因硬编码 USTC 镜像不可达
+失败。已改为使用 `UBUNTU_MIRROR`（官方 ports 已验证含 Stevia 0.58/UIM 包）；下一轮重跑
 尚未完成，尚无 artifact 或 Release。旧的本地 v6 真机验证不能替代对新 Actions 产物的验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链尚未跑通**：三次远程 run 都编译出 P1 rootfs 与内核，依次在
-  ModemManager、iio-sensor-proxy、pil-squasher 的归档字节变化处失败；四个 GitLab 源与
-  pil-squasher 已改为 commit 校验拉取，仍需重跑完成 runtime tools、打包、artifact 与
-  Release。尚无 Release。
+- **Actions 发布链尚未跑通**：四次远程 run 已逐步解决归档与镜像问题，最新一次通过了
+  userland 源、runtime tools 和初始包安装，停在临时 `stonking` 源的硬编码 USTC 镜像；
+  已改用 `UBUNTU_MIRROR`，仍需重跑完成 Stevia/UIM 安装、userland 编译、镜像打包、
+  artifact 与 Release。尚无 Release。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，

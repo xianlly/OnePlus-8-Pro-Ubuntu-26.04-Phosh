@@ -86,9 +86,12 @@ echo "== installing Phosh full suite / apps / aligned packages (resolute)"
 run apt-get "${apt_opts[@]}" install "${want[@]}"
 
 echo "== enabling Ubuntu 26.10 stonking temporarily for Stevia 0.58 + UIM"
-cat > "$ROOTFS/etc/apt/sources.list.d/stonking.list" <<'EOF'
-deb http://mirrors.ustc.edu.cn/ubuntu-ports stonking main universe
-deb http://mirrors.ustc.edu.cn/ubuntu-ports stonking-updates main universe
+STONKING_MIRROR=${UBUNTU_MIRROR:-http://ports.ubuntu.com/ubuntu-ports/}
+STONKING_MIRROR=${STONKING_MIRROR%/}
+echo "== stonking mirror: $STONKING_MIRROR"
+cat > "$ROOTFS/etc/apt/sources.list.d/stonking.list" <<EOF
+deb $STONKING_MIRROR stonking main universe
+deb $STONKING_MIRROR stonking-updates main universe
 EOF
 run apt-get -qq update
 echo "== apt policy before upgrade:"
