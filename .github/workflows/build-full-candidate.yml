@@ -109,6 +109,20 @@ jobs:
           # mkbootimg may be a separate package or live in android-sdk-build-tools.
           sudo apt-get install -y --no-install-recommends mkbootimg || \
             sudo apt-get install -y --no-install-recommends android-sdk-build-tools
+          # Ubuntu noble's mkbootimg 1:34.0.4-1build3 imports a gki module that
+          # is not packaged in Ubuntu. Use Debian trixie's self-contained
+          # 1:34.0.5-12 (arch: all) for mkbootimg and unpack_bootimg instead.
+          MKBOOTIMG_DEB="$RUNNER_TEMP/mkbootimg-debian.deb"
+          curl -fsSL --retry 3 -o "$MKBOOTIMG_DEB" \
+            https://deb.debian.org/debian/pool/main/a/android-platform-tools/mkbootimg_34.0.5-12_all.deb
+          printf '%s  %s\n' \
+            46ab857742482bfc9ad7ac9003f4fd099d594a2102ae7e5b6749325337855572 \
+            "$MKBOOTIMG_DEB" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/mkbootimg-debian"
+          dpkg-deb -x "$MKBOOTIMG_DEB" "$RUNNER_TEMP/mkbootimg-debian"
+          echo "$RUNNER_TEMP/mkbootimg-debian/usr/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/mkbootimg-debian/usr/bin:$PATH"
+          mkbootimg --help >/dev/null
           for c in mkbootimg img2simg simg2img dtc debugfs zstd unzip; do
             command -v "$c"
           done

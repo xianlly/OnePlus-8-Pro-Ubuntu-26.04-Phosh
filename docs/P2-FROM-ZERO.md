@@ -197,17 +197,16 @@ camera-spa → hexagonrpc → libfprint → 81voltd → qsee → usb-signaller �
   `build/p2-from-zero-build.sh`；安装 mmdebstrap、内核工具、dtc、mkbootimg 等，
   下载 kernel/pmaports 锁定 tar、构建并上传产物。**收尾时的这个版本只上传 artifact，
   不创建 Release。**
-- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29/30 和 2027-01-02 共七次
-  远程 run（52302682952、52311851608、52549122770、52555651974、52767157655、
-  52773003671、53232598851）均已实际运行**：P1 rootfs、内核编译和 Nura 固件提取成功。
-  前三次处理上游归档；第四次通过 userland 源、runtime tools、初始包安装，后在硬编码
-  USTC stonking 镜像失败，已改用 `UBUNTU_MIRROR`；第五、六次遇 Codeberg libssc 504；
-  第七次 Codeberg 恢复，首次通过全部来源、runtime tools、官方 ports 的 stonking/Stevia
-  安装，并成功编译安装八个 userland 组件，随后在 `build_libfprint` 的未定义 `$b` bug
-  处退出，已修复（`local b="$BUILD_ROOT/libfprint"`）。第八轮尚未完成。运行用 GitHub
-  托管 `ubuntu-24.04-arm`，日志显示 4 vCPU/约15GiB RAM、`/dev/root` 145G（启动时可用
-  106G），失败不是磁盘不足。本地旧 from-zero 仍是 WSL x86_64+qemu 完成，不能替代新
-  Actions 产物真机验收。
+- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29/30 和 2027-01-02 共八次
+  远程 run（…、53232598851、53237009897）均已实际运行**：P1 rootfs、内核编译和 Nura
+  固件提取成功。前三次处理上游归档；第四次后在镜像/网络/shell 问题间逐步推进；第七次
+  通过全部来源、runtime tools、官方 ports 的 stonking/Stevia 安装和八个 userland 组件，
+  后因 `$b` 未定义退出并修复；第八次完成全部 12 个 userland 组件、overlay、initramfs
+  和内核安装（`USERLAND_BUILD_DONE`、`P2_ROOTFS_BUILD_DONE`），最后在 Ubuntu
+  mkbootimg 缺 `gki` 模块处失败。workflow 已改用固定 SHA-256 的 Debian mkbootimg 工具包，
+  下一轮尚未完成。运行用 GitHub 托管 `ubuntu-24.04-arm`，日志显示 4 vCPU/约15GiB RAM、
+  `/dev/root` 145G（启动时可用 106G），失败不是磁盘不足。本地旧 from-zero 仍是
+  WSL x86_64+qemu 完成，不能替代新 Actions 产物真机验收。
 - **2026-12-28 更新**：workflow 已扩展为 `build-release`，新增
   `build/fetch-nura-firmware.sh` 从固定版本 Nura `v2026.11.29` release 下载并校验
   `oneplus-instantnoodlep-install.zip`，只提取 `/usr/lib/firmware`（483 文件/约 273MB）

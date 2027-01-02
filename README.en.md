@@ -23,7 +23,7 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | `build-release` has run seven times on GitHub (all `publish=false`; [latest run 53232598851](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53232598851), per-run history in [docs/CI.md](docs/CI.md)). The seventh passed libssc, runtime tools, `UBUNTU_MIRROR` stonking/Stevia installation, and compiled/installed libssc, iio, libqmi, ModemManager, libcamera, camera-spa, hexagonrpc and libfprint; it then stopped on an unbound `$b` shell bug in `build-userland.sh`. That is fixed with a local build-directory variable. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | `build-release` has run eight times on GitHub (all `publish=false`; [latest run 53237009897](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53237009897), per-run history in [docs/CI.md](docs/CI.md)). The eighth completed all 12 userland components, overlay, initramfs and kernel installation (`USERLAND_BUILD_DONE`, `P2_ROOTFS_BUILD_DONE`), then stopped because Ubuntu 24.04's mkbootimg lacked the `gki` module. The workflow now uses the fixed-SHA-256 Debian mkbootimg 1:34.0.5-12. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -295,22 +295,22 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Still unverified:** the seventh remote run passed all userland sources,
-runtime tools, Stevia/UIM installation and the first eight userland component
-builds, then failed on an unbound `$b` in `build_libfprint`; it is now
-`local b="$BUILD_ROOT/libfprint"`. The last four components, image packaging,
-artifact and Release still need the next rerun; there is no artifact or Release.
-The old local v6 device validation does not substitute for validating a new
-Actions artifact.
+**Still unverified:** the eighth remote run completed all 12 userland components,
+overlay, initramfs and kernel installation, then failed because Ubuntu's
+mkbootimg lacked the `gki` module. The workflow now uses Debian mkbootimg
+1:34.0.5-12 (fixed SHA-256, prepended to PATH). The actual `boot.img`, image
+packaging, artifact and Release still need the next rerun; there is no artifact
+or Release. The old local v6 device validation does not substitute for
+validating a new Actions artifact.
 
 ## Known limitations and follow-up work
 
-- **Actions release path not finished:** seven remote runs progressively fixed
-  archive, mirror and network issues. The latest passed sources, runtime tools,
-  Stevia installation and eight userland components, then stopped on an unbound
-  `$b` after libfprint. That is fixed; a rerun still has to finish the remaining
-  userland components, packaging, the artifact and a Release. There is no
-  Release yet.
+- **Actions release path not finished:** eight remote runs progressively fixed
+  archive, mirror, network and userland-build issues. The latest completed all
+  12 userland components, initramfs and kernel installation, then stopped
+  because Ubuntu's `mkbootimg` lacked gki. It now uses a fixed-hash Debian
+  mkbootimg; a rerun still has to generate boot.img, package the images, upload
+  the artifact and create a Release. There is no Release yet.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present
   this is only for devices that already have the `debian` partition from the
