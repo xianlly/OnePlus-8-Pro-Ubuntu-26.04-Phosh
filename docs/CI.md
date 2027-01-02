@@ -1,11 +1,12 @@
 # GitHub Actions 构建与发布
 
 **状态（2027-01-02）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已八次在
-GitHub 实际运行（最新 [run 53237009897](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53237009897)，
-均 `publish=false`）。八次 P1 rootfs 与内核编译都成功；第七次修复 `$b` 后，第八次首次
-通过全部 12 个 userland 组件、overlay、initramfs 和内核安装。最后在 `mkbootimg` 处因
-Ubuntu 包的 gki 模块缺失退出；workflow 已改用固定 SHA-256 的 Debian 工具包。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已九次在
+GitHub 实际运行（最新 [run 53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395)，
+均 `publish=false`）。九次 P1 rootfs 与内核编译都成功；第八、九次通过全部 12 个
+userland 组件、overlay、initramfs 和内核安装。第九次固定 Debian mkbootimg 已下载并
+解包，但 sudo 的 PATH 重置让构建仍调用 Ubuntu 的 `/usr/bin/mkbootimg`，因缺 `gki`
+退出；现改为显式 `MKBOOTIMG`/`UNPACK_BOOTIMG` 绝对路径环境变量。
 **下一轮重跑尚未完成，尚无成功的 Actions artifact 或 Release**。
 
 ## 工作流
@@ -251,6 +252,19 @@ Ubuntu 包的 gki 模块缺失退出；workflow 已改用固定 SHA-256 的 Debi
   校验 SHA-256 `46ab8577…5572`，`dpkg-deb -x` 解包后把 `usr/bin` 写入 `GITHUB_PATH`
   前置（含可用的 mkbootimg 与 unpack_bootimg）。本地已解包并验证两脚本 `--help`
   可启动。**本轮没有 artifact，没有 Release/tag**。
+- **第九次 run** [53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395)：
+  `release_tag=v0.1.0-test9`，提交 `09a5822`。P1 rootfs **129.0505 秒**；全部 12 个
+  userland 组件、overlay/initramfs、内核安装再次成功（`USERLAND_BUILD_DONE`、
+  `P2_ROOTFS_BUILD_DONE`）。工具安装步骤的日志证明 Debian 包 SHA-256 校验 OK、
+  `command -v mkbootimg` 当时是
+  `/home/runner/work/_temp/mkbootimg-debian/usr/bin/mkbootimg`；但 p2 构建经
+  `sudo --preserve-env=…` 运行，sudo 的 secure_path 重置 PATH，`build-boot-img.sh`
+  仍执行 `/usr/bin/mkbootimg`，在 03:45:25Z 报同样的 `No module named 'gki'`。
+  **本轮没有 artifact，没有 Release/tag**。
+- 修复：`build-boot-img.sh` 接受 `MKBOOTIMG` / `UNPACK_BOOTIMG`（默认命令名不变）；
+  workflow 的 build 步骤 env 将两者设为 `${{ runner.temp }}/mkbootimg-debian/usr/bin/…`
+  并加入 `sudo --preserve-env=…` 列表，不再依赖 PATH 继承。安装步骤保留校验与
+  `--help` 自检，但不再把 `GITHUB_PATH` 当作 sudo 内的可用保证。第十次 run 待验证。
 
 ## 本地预检（2026-12-28）
 
@@ -275,16 +289,17 @@ Ubuntu 包的 gki 模块缺失退出；workflow 已改用固定 SHA-256 的 Debi
   正常）。第七次远程 run 中官方 Codeberg 恢复并直接成功，未实际触发镜像/archive 回退。
 - 本地下载官方 Debian mkbootimg .deb（25,220 B，SHA-256 与固定值一致），解包到
   `/var/tmp/mkbootimg-debian` 后 mkbootimg/unpack_bootimg `--help` 均正常，无 gki
-  报错；workflow 的下载/校验/解包/PATH 步骤待第九次 run 实跑。
-- 上面是本地静态/单脚本检查加八次远程运行记录；仍没有成功的 artifact 或 Release，
+  报错。已用 ShellCheck 0.10.0 `-S warning` 扫描 `build/*.sh`，仅剩两个 unused warning，
+  无 SC2154 未定义变量；`build-boot-img.sh` 的显式路径选择待第十次 run 实跑。
+- 上面是本地静态/单脚本检查加九次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 八次远程 run 的 P1/内核均成功；第八次已通过全部 12 个 userland 组件、overlay、
-  initramfs 与内核安装，因 Ubuntu mkbootimg 缺 gki 在最终生成 boot.img 前退出。已换用
-  固定 SHA-256 的 Debian 工具包；需下一轮验证 boot.img/dtbo、镜像打包、artifact 与
-  Release。尚无 artifact/Release。
+- 九次远程 run 的 P1/内核均成功；第九次已完成全部 12 个 userland 组件、overlay、
+  initramfs 和内核安装，但 sudo 的 PATH 重置让 Debian mkbootimg 未被使用。已改用显式
+  `MKBOOTIMG`/`UNPACK_BOOTIMG` 环境变量；需下一轮验证 boot.img/dtbo、镜像打包、artifact
+  与 Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

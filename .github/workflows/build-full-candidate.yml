@@ -120,9 +120,8 @@ jobs:
             "$MKBOOTIMG_DEB" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/mkbootimg-debian"
           dpkg-deb -x "$MKBOOTIMG_DEB" "$RUNNER_TEMP/mkbootimg-debian"
-          echo "$RUNNER_TEMP/mkbootimg-debian/usr/bin" >> "$GITHUB_PATH"
-          export PATH="$RUNNER_TEMP/mkbootimg-debian/usr/bin:$PATH"
-          mkbootimg --help >/dev/null
+          "$RUNNER_TEMP/mkbootimg-debian/usr/bin/mkbootimg" --help >/dev/null
+          "$RUNNER_TEMP/mkbootimg-debian/usr/bin/unpack_bootimg" --help >/dev/null
           for c in mkbootimg img2simg simg2img dtc debugfs zstd unzip; do
             command -v "$c"
           done
@@ -145,10 +144,13 @@ jobs:
 
       - name: Build full candidate from clean P1 rootfs and kernel tarballs
         shell: bash
+        env:
+          MKBOOTIMG: ${{ runner.temp }}/mkbootimg-debian/usr/bin/mkbootimg
+          UNPACK_BOOTIMG: ${{ runner.temp }}/mkbootimg-debian/usr/bin/unpack_bootimg
         run: |
           set -euo pipefail
           mkdir -p "$OUT_DIR"
-          sudo --preserve-env=WORK_DIR,OUT_DIR,JOBS,ENABLE_OTA_FETCH,UBUNTU_MIRROR,KERNEL_TAR,PMAPORTS_TAR,MOBIAN_PASSWORD,NURA_FIRMWARE_DIR \
+          sudo --preserve-env=WORK_DIR,OUT_DIR,JOBS,ENABLE_OTA_FETCH,UBUNTU_MIRROR,KERNEL_TAR,PMAPORTS_TAR,MOBIAN_PASSWORD,NURA_FIRMWARE_DIR,MKBOOTIMG,UNPACK_BOOTIMG \
             bash build/p2-from-zero-build.sh 2>&1 | tee "$OUT_DIR/build.log"
 
       - name: Free transient build tree and non-release images

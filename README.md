@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已八次在 GitHub 实际运行（均 `publish=false`；[最新 run 53237009897](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53237009897)，逐轮记录见 [docs/CI.md](docs/CI.md)）。第八次首次完成全部 12 个 userland 组件、overlay、initramfs 和内核安装（`USERLAND_BUILD_DONE`、`P2_ROOTFS_BUILD_DONE`）；最后因 Ubuntu 24.04 的 mkbootimg 缺少 `gki` 模块退出。workflow 已改用固定 SHA-256 的 Debian mkbootimg 1:34.0.5-12；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 已九次在 GitHub 实际运行（均 `publish=false`；[最新 run 53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395)，逐轮记录见 [docs/CI.md](docs/CI.md)）。第九次仍完成全部 12 个 userland、overlay、initramfs 和内核安装；虽然固定 Debian mkbootimg 已下载并解包，sudo 步骤的 PATH 重置使它仍调用了 Ubuntu 的 `/usr/bin/mkbootimg` 并报缺 `gki`。已改为通过 `MKBOOTIMG`/`UNPACK_BOOTIMG` 显式环境变量传绝对路径并纳入 sudo preserve-env；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -237,17 +237,18 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：第八次远程 run 已完成全部 12 个 userland 组件、overlay、initramfs
-和内核安装，随后在 `mkbootimg` 处因 Ubuntu 包缺 `gki` 模块失败。workflow 已改用
-Debian mkbootimg 1:34.0.5-12（校验固定 SHA-256 并 prepend PATH）；真正的 `boot.img`
-生成、镜像打包、artifact 与 Release 仍待下一轮重跑；尚无 artifact 或 Release。旧的
-本地 v6 真机验证不能替代对新 Actions 产物的验证。
+**目前仍未验证**：第九次远程 run 已完成全部 12 个 userland 组件、overlay、initramfs
+和内核安装；固定 Debian mkbootimg 已成功下载解包，但 sudo 重置 PATH 后仍调用 Ubuntu
+的 `/usr/bin/mkbootimg`，因缺 `gki` 失败。已改为通过 `MKBOOTIMG`/`UNPACK_BOOTIMG`
+显式传绝对路径并加入 sudo preserve-env；真正的 `boot.img` 生成、镜像打包、artifact
+与 Release 仍待下一轮重跑；尚无 artifact 或 Release。旧的本地 v6 真机验证不能替代对
+新 Actions 产物的验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链尚未跑通**：八次远程 run 已逐步解决归档、镜像、网络与 userland 构建
-  问题；最新一次已完成全部 12 个 userland 组件、initramfs 和内核安装，因 Ubuntu
-  `mkbootimg` 缺 gki 模块退出。已换用固定哈希的 Debian mkbootimg；仍需重跑完成
+- **Actions 发布链尚未跑通**：九次远程 run 已逐步解决归档、镜像、网络、userland 和
+  工具路径问题；最新一次已完成全部 12 个 userland 组件、initramfs 和内核安装，但 sudo
+  的 PATH 重置让 Debian mkbootimg 未被使用。已改为显式路径环境变量；仍需重跑完成
   `boot.img`、镜像打包、artifact 与 Release。尚无 Release。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
