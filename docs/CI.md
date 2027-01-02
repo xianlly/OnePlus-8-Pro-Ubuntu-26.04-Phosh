@@ -1,13 +1,12 @@
 # GitHub Actions 构建与发布
 
 **状态（2027-01-02）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已九次在
-GitHub 实际运行（最新 [run 53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395)，
-均 `publish=false`）。九次 P1 rootfs 与内核编译都成功；第八、九次通过全部 12 个
-userland 组件、overlay、initramfs 和内核安装。第九次固定 Debian mkbootimg 已下载并
-解包，但 sudo 的 PATH 重置让构建仍调用 Ubuntu 的 `/usr/bin/mkbootimg`，因缺 `gki`
-退出；现改为显式 `MKBOOTIMG`/`UNPACK_BOOTIMG` 绝对路径环境变量。
-**下一轮重跑尚未完成，尚无成功的 Actions artifact 或 Release**。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已十次在
+GitHub 实际运行。**第十次 [run 53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)
+（提交 `95ddea3`，`publish=false`）全部步骤成功**，产出并上传 artifact
+**`oneplus-phosh-release-10`**（artifact ID 18444709834，zip 1,537,488,652 B）。
+**尚无 GitHub Release**（publish job 跳过）；需再以新的 tag、`publish=true` 触发后由
+publish job 创建。该新构建尚未真机刷写验收。
 
 ## 工作流
 
@@ -264,7 +263,29 @@ userland 组件、overlay、initramfs 和内核安装。第九次固定 Debian m
 - 修复：`build-boot-img.sh` 接受 `MKBOOTIMG` / `UNPACK_BOOTIMG`（默认命令名不变）；
   workflow 的 build 步骤 env 将两者设为 `${{ runner.temp }}/mkbootimg-debian/usr/bin/…`
   并加入 `sudo --preserve-env=…` 列表，不再依赖 PATH 继承。安装步骤保留校验与
-  `--help` 自检，但不再把 `GITHUB_PATH` 当作 sudo 内的可用保证。第十次 run 待验证。
+  `--help` 自检，但不再把 `GITHUB_PATH` 当作 sudo 内的可用保证。
+- **第十次 run** [53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)：
+  `release_tag=v0.1.0-test10`，提交 `95ddea3`。**全部步骤成功**：P1 rootfs
+  **137.4634 秒**；04:16:39Z 内核完成；04:17:36Z `INSTALL_PHOSH_RUNTIME_PACKAGES_DONE`；
+  04:22:52Z `USERLAND_BUILD_DONE`（全部 12 组件）；04:23:03Z `BOOT_IMG_PAYLOADS_VERIFIED`
+  与 `BUILD_BOOT_IMG_DONE`；04:24:15Z `ASSEMBLE_P2_ROOTFS_IMAGE_DONE`（raw/zstd/sparse）；
+  04:24:23Z `P2_FROM_ZERO_BUILD_DONE`；04:24:51Z `PREPARE_RELEASE_ASSETS_DONE`；04:25:03Z
+  **artifact `oneplus-phosh-release-10` 上传成功**（ID 18444709834，1,537,488,652 B，
+  runner 上传 zip SHA-256 `8c51db8b…974bf`）。`publish` job 因 `publish=false` 跳过，
+  **没有创建 Release 或 tag**。
+- **第十次 artifact 独立校验（不是真机验收）**：将 artifact 下载到本机 `.work` 后核验：
+  zip 完整长度与 SHA-256 再次等于 runner 日志值；zip 含 5 个文件
+  `ubuntu-resolute-phosh.sparse.img.zst` 1,495,831,668 B、`boot.img` 41,652,224 B、
+  `BUILD-INFO.txt`、`SHA256SUMS`、`RELEASE-NOTES.md`，没有 `dtbo.img` 或 Switch APK。
+  内部 `SHA256SUMS` 三项全部匹配：
+  - `boot.img` `0958f607bca31ca63231b0ce41c600f60fe8f2a94393e341f46e316e91bd011b`
+  - `ubuntu-resolute-phosh.sparse.img.zst` `3f40ac6abf11107f37b2c2f4b1dbf909d38b915ce90897ef126a7c30822b075d`
+  - `BUILD-INFO.txt` `594858612b5b380483d7661c34fce30f0e3022f8fc98f659de3033fe5f23210b`
+  `zstd -t` 通过，解压后大小 **4,224,078,712 B**、前 4 字节 `3a ff 26 ed`（Android
+  sparse 魔数）；`unpack_bootimg` 读出 `ANDROID!` boot header v2、kernel 15,313,410 B、
+  ramdisk 26,181,162 B、DTB 148,942 B，cmdline 保持目标 a 槽/固定 ext4 UUID。
+  `BUILD-INFO.txt` 的 `git_commit=95ddea3f65bc404b67c261fc92f59a8d367f8746`，初始
+  `mobian/1234`。**这些验证不等于刷机；也未发布为 Release。**
 
 ## 本地预检（2026-12-28）
 
@@ -290,16 +311,15 @@ userland 组件、overlay、initramfs 和内核安装。第九次固定 Debian m
 - 本地下载官方 Debian mkbootimg .deb（25,220 B，SHA-256 与固定值一致），解包到
   `/var/tmp/mkbootimg-debian` 后 mkbootimg/unpack_bootimg `--help` 均正常，无 gki
   报错。已用 ShellCheck 0.10.0 `-S warning` 扫描 `build/*.sh`，仅剩两个 unused warning，
-  无 SC2154 未定义变量；`build-boot-img.sh` 的显式路径选择待第十次 run 实跑。
-- 上面是本地静态/单脚本检查加九次远程运行记录；仍没有成功的 artifact 或 Release，
-  不能替代完整远程构建与真机验收。
+  无 SC2154 未定义变量；第十次远程 run 已证明显式 `MKBOOTIMG` 路径生效。
+- 上面是本地静态/单脚本检查加十次远程运行记录；已有成功的 artifact（不是 Release），
+  仍不能替代真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 九次远程 run 的 P1/内核均成功；第九次已完成全部 12 个 userland 组件、overlay、
-  initramfs 和内核安装，但 sudo 的 PATH 重置让 Debian mkbootimg 未被使用。已改用显式
-  `MKBOOTIMG`/`UNPACK_BOOTIMG` 环境变量；需下一轮验证 boot.img/dtbo、镜像打包、artifact
-  与 Release。尚无 artifact/Release。
+- 第十次远程 run 已全步骤成功并产出经独立校验的 artifact；**尚无 GitHub Release**，
+  还需以 `publish=true` 的 workflow run 创建 draft/prerelease。该新镜像的真实硬件
+  启动/刷写验收未做；此前列出的局限性仍适用。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已九次在 GitHub 实际运行（均 `publish=false`；[最新 run 53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395)，逐轮记录见 [docs/CI.md](docs/CI.md)）。第九次仍完成全部 12 个 userland、overlay、initramfs 和内核安装；虽然固定 Debian mkbootimg 已下载并解包，sudo 步骤的 PATH 重置使它仍调用了 Ubuntu 的 `/usr/bin/mkbootimg` 并报缺 `gki`。已改为通过 `MKBOOTIMG`/`UNPACK_BOOTIMG` 显式环境变量传绝对路径并纳入 sudo preserve-env；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 第十次 run [53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)（提交 `95ddea3`，`publish=false`）**全步骤成功**，产出并上传 artifact **`oneplus-phosh-release-10`**（1,537,488,652 B）。它由 runner 从源码构建，含已验证的 `boot.img` 与压缩 sparse rootfs、`SHA256SUMS`、`BUILD-INFO.txt`。**GitHub Release 尚未创建**；该新构建也未做真机刷写验收。逐轮记录见 [docs/CI.md](docs/CI.md)。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -237,19 +237,19 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：第九次远程 run 已完成全部 12 个 userland 组件、overlay、initramfs
-和内核安装；固定 Debian mkbootimg 已成功下载解包，但 sudo 重置 PATH 后仍调用 Ubuntu
-的 `/usr/bin/mkbootimg`，因缺 `gki` 失败。已改为通过 `MKBOOTIMG`/`UNPACK_BOOTIMG`
-显式传绝对路径并加入 sudo preserve-env；真正的 `boot.img` 生成、镜像打包、artifact
-与 Release 仍待下一轮重跑；尚无 artifact 或 Release。旧的本地 v6 真机验证不能替代对
-新 Actions 产物的验证。
+**第十次 run 的独立校验**：我下载了该 artifact，整包 zip SHA-256
+`8c51db8b…974bf` 与 runner 上传日志一致；内部 `SHA256SUMS` 三项全部匹配
+（`boot.img` `0958f607…1b`、`ubuntu-resolute-phosh.sparse.img.zst` `3f40ac6a…75d`、
+`BUILD-INFO.txt` `59485861…10b`）。`zstd -t` 通过，解压出的 sparse 镜像魔数
+`3aff26ed`、大小 4,224,078,712 B；`boot.img` 为 `ANDROID!` v2（kernel 15,313,410 B、
+ramdisk 26,181,162 B、DTB 148,942 B）。**这不是 Release**：还没有创建 GitHub Release，
+也没有把这套新镜像刷入手机；旧本地 v6 的验证不能当成本次产物的真机验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链尚未跑通**：九次远程 run 已逐步解决归档、镜像、网络、userland 和
-  工具路径问题；最新一次已完成全部 12 个 userland 组件、initramfs 和内核安装，但 sudo
-  的 PATH 重置让 Debian mkbootimg 未被使用。已改为显式路径环境变量；仍需重跑完成
-  `boot.img`、镜像打包、artifact 与 Release。尚无 Release。
+- **Actions 发布仍未完成**：第十次远程 run 已全步骤成功，artifact 与内部哈希/镜像
+  结构均已独立验证；但还没有通过 workflow 的 `publish=true` job 创建 Release。该新镜像
+  尚未真机刷写验收；请仍按下面的警告与已知限制行事。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，

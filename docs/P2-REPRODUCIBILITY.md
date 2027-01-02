@@ -13,16 +13,13 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28/29/30 及 2027-01-02 共九次远程 run 都成功完成 P1 rootfs、内核
-> 编译与 Nura 固件提取**：前三次解决归档变化，第四次通过 userland 源/runtime tools 后
-> 遇硬编码 USTC stonking 镜像问题（已改用 `UBUNTU_MIRROR`），第五、六次遇 Codeberg
-> libssc 504；第七次官方 Codeberg 恢复并首次安装 Stevia，编译八个 userland 组件后因
-> `$b` 未定义退出并修复；第八、九次完成全部 12 个 userland 组件、overlay、initramfs
-> 和内核安装，最后在 mkbootimg 缺 `gki` 处失败（第九次 Debian 工具包已解包，但 sudo
-> 重置 PATH 仍执行 `/usr/bin/mkbootimg`；现改为显式 `MKBOOTIMG`/`UNPACK_BOOTIMG`，下次
-> run 尚未完成）。本地旧验证使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/
-> Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含
-> build deps。
+> remote。**2026-12-28/29/30 及 2027-01-02 共十次远程 run**：前九次逐步解决归档、镜像、
+> 网络、userland 和 mkbootimg 工具路径问题；**2027-01-02 第十次 run 53244101313
+> 全步骤成功**，从干净 rootfs/锁定源码到 boot.img、ext4 raw/sparse、发布 artifact
+> 全部完成。`oneplus-phosh-release-10`（1,537,488,652 B）已下载并独立验证整包/内部
+> SHA-256、zstd 和 sparse/boot 头；尚未真机刷写，也尚未创建 GitHub Release。本地旧验证
+> 使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；public
+> `ENABLE_OTA_FETCH=1` 路径仍未在设备上验证。from-zero rootfs 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
 > Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
@@ -166,12 +163,10 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
 - v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 及
-  2027-01-02 远程运行九次，第八、九次已通过全部 12 个 userland 组件、overlay、initramfs
-  与内核安装，随后因 mkbootimg 缺 `gki` 退出（第九次 sudo 的 PATH 重置让 Debian 工具
-  未生效；现改为显式 `MKBOOTIMG`/`UNPACK_BOOTIMG`）。stonking 源已改用 `UBUNTU_MIRROR`，
-  git fetch 有有限重试及 libssc 三级回退，下一轮尚未完成。公开 OTA 路径
-  `ENABLE_OTA_FETCH=1` 仍未做端到端验证；本地旧 from-zero 验证用了 owner voice/sensor
-  备份、Flatpak state seed 和 WiFi，这些不入库。
+  2027-01-02 远程运行十次；**第十次完整成功并上传 artifact**。
+  `ENABLE_OTA_FETCH=1` 仍未经设备端到端验证；本地旧 from-zero 验证用了 owner
+  voice/sensor 备份、Flatpak state seed 和 WiFi，这些不入库。**尚无真机刷写验收或
+  GitHub Release。**
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。
 - v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记

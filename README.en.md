@@ -23,7 +23,7 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | `build-release` has run nine times on GitHub (all `publish=false`; [latest run 53239743395](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53239743395), per-run history in [docs/CI.md](docs/CI.md)). The ninth again completed all 12 userland components, overlay, initramfs and kernel installation. The pinned Debian mkbootimg was downloaded and unpacked, but sudo's PATH reset made the build still call Ubuntu's `/usr/bin/mkbootimg`, which lacks `gki`. The build now receives absolute `MKBOOTIMG`/`UNPACK_BOOTIMG` paths through explicit environment variables in the sudo preserve-env list. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | `build-release` run 10 ([53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313), commit `95ddea3`, `publish=false`) **succeeded end-to-end** and uploaded artifact **`oneplus-phosh-release-10`** (1,537,488,652 B). It was built from source on the runner and contains a validated `boot.img`, compressed sparse rootfs, `SHA256SUMS` and `BUILD-INFO.txt`. **No GitHub Release has been created yet**, and this new build has not undergone a hardware flashing test. See [docs/CI.md](docs/CI.md) for the run history. |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -295,23 +295,23 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Still unverified:** the ninth remote run completed all 12 userland components,
-overlay, initramfs and kernel installation. The pinned Debian mkbootimg was
-downloaded and unpacked, but sudo's PATH reset meant the build still called
-Ubuntu's `/usr/bin/mkbootimg`, which lacks `gki`. It now receives explicit
-`MKBOOTIMG`/`UNPACK_BOOTIMG` absolute paths via the sudo preserve-env list. The
-actual `boot.img`, image packaging, artifact and Release still need the next
-rerun; there is no artifact or Release. The old local v6 device validation does
-not substitute for validating a new Actions artifact.
+**Independent check of run 10:** I downloaded the artifact. Its zip SHA-256
+`8c51db8b…974bf` matches the runner upload log, and all three entries in its
+`SHA256SUMS` match (`boot.img` `0958f607…1b`, `ubuntu-resolute-phosh.sparse.img.zst`
+`3f40ac6a…75d`, `BUILD-INFO.txt` `59485861…10b`). `zstd -t` passes; the
+decompressed sparse image has magic `3aff26ed` and is 4,224,078,712 B. `boot.img`
+is `ANDROID!` v2 (kernel 15,313,410 B, ramdisk 26,181,162 B, DTB 148,942 B).
+**This is not a Release:** no GitHub Release exists yet, and this new image has
+not been flashed to a phone. The old local v6 validation does not substitute for
+device validation of this artifact.
 
 ## Known limitations and follow-up work
 
-- **Actions release path not finished:** nine remote runs progressively fixed
-  archive, mirror, network, userland and tool-path issues. The latest completed
-  all 12 userland components, initramfs and kernel installation, but sudo's PATH
-  reset bypassed the Debian mkbootimg. It now passes explicit tool paths as
-  environment variables; a rerun still has to generate boot.img, package the
-  images, upload the artifact and create a Release. There is no Release yet.
+- **Actions publishing is still unfinished:** run 10 succeeded end-to-end and its
+  artifact and internal hashes/image structure were independently verified, but
+  no GitHub Release has yet been created through the workflow's `publish=true`
+  job. The new image has not been hardware-tested; the warnings and known
+  limitations below still apply.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present
   this is only for devices that already have the `debian` partition from the
