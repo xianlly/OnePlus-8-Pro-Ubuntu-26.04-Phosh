@@ -1,14 +1,14 @@
 # GitHub Actions 构建与发布
 
-**状态（2026-12-30）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已五次在
-GitHub 实际运行（前四次 run 52302682952、52311851608、52549122770、52555651974；最新
-[run 52767157655](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52767157655)，
-均 `publish=false`）：五次 P1 rootfs 与内核编译都成功；前三次依次解决 GitLab/codeload
+**状态（2027-01-02）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已六次在
+GitHub 实际运行（前四次 run 52302682952、52311851608、52549122770、52555651974；第五次
+52767157655；最新 [run 52773003671](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52773003671)，
+均 `publish=false`）：六次 P1 rootfs 与内核编译都成功；前三次依次解决 GitLab/codeload
 归档字节变化，第四次通过 userland/runtime tools 和初始包安装后在硬编码 USTC stonking
-镜像失败；该源已改用 `UBUNTU_MIRROR`。第五次在内核后第一次获取 libssc 时遇到 Codeberg
-临时 HTTP 504；已为 git fetch 加有限重试。**新一轮重跑尚未完成，尚无成功的 Actions
-artifact 或 Release**。
+镜像失败；该源已改用 `UBUNTU_MIRROR`。第五、六次在内核后获取 libssc 时被 Codeberg
+HTTP 504 阻断，第六次 4 次重试都失败；已加同 commit 镜像与固定哈希 archive 回退。
+**新一轮重跑尚未完成，尚无成功的 Actions artifact 或 Release**。
 
 ## 工作流
 
@@ -208,7 +208,21 @@ artifact 或 Release**。
 - 稳定性修复：`fetch-userland-sources.sh` 的 `git_fetch_commit` 和
   `fetch-runtime-tools.sh` 的统一 git fetch helper 现在每源最多 **4 次**尝试，每次
   `timeout 180`，失败后按 10/20/30 秒退避，全部失败才退出；最终仍以 `git rev-parse HEAD`
-  精确校验锁定 commit。归档下载原本已有 curl 重试。第六次 run 待触发/验证。
+  精确校验锁定 commit。归档下载原本已有 curl 重试。
+- **第六次 run** [52773003671](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52773003671)：
+  `release_tag=v0.1.0-test6`，提交 `eec43d4`。P1 rootfs **214.3712 秒**，内核编译成功；
+  随后 libssc 的 4 次尝试分别在 15:16:59Z、15:17:39Z、15:18:30Z、15:19:30Z 失败
+  （前三次/末次均 HTTP 504；每次记 `git fetch attempt n/4 failed for libssc-0.4.4`），
+  最后 `ERROR: git fetch failed after 4 attempts: libssc-0.4.4 0cf77b93…` 退出。
+  重试逻辑确实执行了，但 Codeberg 在该 runner/时段不可用；仍未走到 stonking/UIM。
+  **本轮没有 artifact、Release/tag**。
+- libssc 稳定化：`git_fetch_commit` 接受备用 URL；libssc 先试官方
+  `https://codeberg.org/DylanVanAssche/libssc.git`（仍 4 次退避），然后
+  `https://github.com/yzddmr6/libssc.git` 的同 commit（GitHub API 核实 commit
+  `0cf77b93…` 和 tree `2c94245c…`），最后回退到 Codeberg archive
+  `.../archive/0cf77b93….tar.gz`，固定 SHA-512
+  `9240970f…a5c170`。该 archive 的 70 个文件/符号链接逐个对比本地固定 commit 的 git
+  树完全一致。`config/userland-sources.lock.json` 记录回退。第七次 run 待验证。
 
 ## 本地预检（2026-12-28）
 
@@ -227,15 +241,19 @@ artifact 或 Release**。
   peeled tag commit 用 `git ls-remote` 确认存在（本机慢链路超时）。完整 fetch-userland
   本地重跑受本机 GitHub 连接失败中断，不代表 CI 网络结果；第三次远程日志已验证六个 git
   源全部 `git commit OK`。
-- 上面是本地静态/单脚本检查加五次远程运行记录；仍没有成功的 artifact 或 Release，
+- 本地下载并比对了 libssc 回退 archive（155,242 B，SHA-512 已固定，70 个条目与固定
+  commit 的本地 git 树完全一致）；通过 GitHub API 确认三个候选镜像都含同一 commit/tree。
+  2027-01-02 本机 `git ls-remote`/git fetch 到 GitHub 曾连接重置（CI 里 GitHub 网络一直
+  正常），因此镜像实际 fetch 由下一次 run 验证。
+- 上面是本地静态/单脚本检查加六次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 五次远程 run 的 P1/内核均成功；依次解决归档与 USTC 镜像问题，第五次在 libssc 的
-  Codeberg 504 失败，git fetch 已加有限重试。需下一轮验证 userland/runtime tools、
-  `UBUNTU_MIRROR` 的 Stevia/UIM 安装、userland 编译、镜像打包、artifact 与 Release。
-  尚无 artifact/Release。
+- 六次远程 run 的 P1/内核均成功；第五、六次在 libssc 的 Codeberg 504 失败，4 次重试
+  也用尽；已加同 commit GitHub 镜像与固定哈希 archive 回退。需下一轮验证 libssc 回退、
+  runtime tools、`UBUNTU_MIRROR` 的 Stevia/UIM 安装、userland 编译、镜像打包、artifact
+  与 Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

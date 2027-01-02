@@ -10,7 +10,15 @@
       "version": "0.4.4",
       "url": "https://codeberg.org/DylanVanAssche/libssc.git",
       "commit": "0cf77b93b55752da34dca2dcecc06fca8665184b",
-      "patches": 0
+      "patches": 0,
+      "fallback_urls": [
+        "https://github.com/yzddmr6/libssc.git"
+      ],
+      "fallback_archive": {
+        "url": "https://codeberg.org/DylanVanAssche/libssc/archive/0cf77b93b55752da34dca2dcecc06fca8665184b.tar.gz",
+        "sha512": "9240970f6a70f4900ef2d8fad337dac815ea2602b3b395943326fb086f59d24dcf59b76bdbc6014ebd3c450eaad5393465ca038c165845ffe99bf8e282a5c170"
+      },
+      "note": "Codeberg smart-HTTP git returned 504 on 2026-12-30. Fall back to a GitHub mirror that advertises the same commit (verified tree 2c94245c...) and then a pinned Codeberg archive whose 70 files matched the local git checkout at this commit."
     },
     {
       "id": "libqmi",

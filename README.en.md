@@ -18,12 +18,12 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 > [scope and prerequisites](#scope-and-prerequisites) and
 > [known limitations](#known-limitations-and-follow-up-work) first.
 
-## Project status (2026-12-28)
+## Project status (2027-01-02)
 
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | `build-release` has run five times on GitHub (all `publish=false`; [latest run 52767157655](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52767157655), per-run history in [docs/CI.md](docs/CI.md)). The first four progressively fixed upstream archive and mirror issues. The fifth built the P1 rootfs and kernel, then hit a transient Codeberg HTTP 504 while fetching libssc. All git fetches now have up to four attempts with backoff. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
+| GitHub Actions | `build-release` has run six times on GitHub (all `publish=false`; [latest run 52773003671](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52773003671), per-run history in [docs/CI.md](docs/CI.md)). The first four fixed upstream archive and mirror issues. The fifth and sixth built the P1 rootfs and kernel, then failed because Codeberg kept returning HTTP 504 for the libssc git fetch (the sixth tried four times). libssc now has a three-level fallback: Codeberg git → a GitHub mirror of the same commit → a fixed-SHA-512 Codeberg archive. **The next rerun has not completed yet, so there is no successful Actions artifact or Release yet.** |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
@@ -295,21 +295,22 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Still unverified:** the fifth remote run built the P1 rootfs and kernel, then
-hit a transient Codeberg HTTP 504 while fetching libssc; git fetches now have
-bounded retries. The previous `UBUNTU_MIRROR` stonking fix has not yet been
-reached in a new run. Another run has not completed and there is still no
-artifact or Release. The old local v6 device validation does not substitute for
-validating a new Actions artifact.
+**Still unverified:** the sixth remote run built the P1 rootfs and kernel, then
+Codeberg returned HTTP 504 for all four libssc fetch attempts. A same-commit
+GitHub mirror and a fixed-hash Codeberg archive are now fallbacks (the archive
+was checked file-by-file against that commit's tree). The previous
+`UBUNTU_MIRROR` stonking fix has still not been reached in a new run. Another
+run has not completed and there is still no artifact or Release. The old local
+v6 device validation does not substitute for validating a new Actions artifact.
 
 ## Known limitations and follow-up work
 
-- **Actions release path not finished:** five remote runs progressively fixed
-  archive and mirror issues. The latest hit a transient Codeberg HTTP 504 after
-  the P1 and kernel build; git fetches now have bounded retries. A rerun still
-  has to finish userland sources, runtime tools, Stevia/UIM installation,
-  userland compilation, packaging, the artifact and a Release. There is no
-  Release yet.
+- **Actions release path not finished:** six remote runs progressively fixed
+  archive, mirror and network issues. The latest exhausted four retries on
+  Codeberg's HTTP 504 for libssc; it now has a same-commit GitHub mirror and a
+  fixed-hash archive fallback. A rerun still has to finish userland sources,
+  runtime tools, Stevia/UIM installation, userland compilation, packaging, the
+  artifact and a Release. There is no Release yet.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present
   this is only for devices that already have the `debian` partition from the

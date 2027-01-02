@@ -62,28 +62,43 @@ apply_glob_patches() { # tree patchdir expected-count
 }
 
 # ---------------------------------------------------------------- libssc (git)
-git_fetch_commit() { # dir URL commit
+git_fetch_commit() { # dir URL commit [fallback-URL ...]
     local dir=$1 url=$2 want=$3 got ok=0 attempt
+    shift 3
+    local urls=("$url" "$@")
     rm -rf "$dir"; mkdir -p "$dir"
     git -C "$dir" init -q
-    git -C "$dir" remote add origin "$url"
-    for attempt in 1 2 3 4; do
-        if timeout 180 git -C "$dir" fetch -q --depth 1 origin "$want"; then
-            ok=1
-            break
-        fi
-        echo "git fetch attempt $attempt/4 failed for $dir" >&2
-        [ "$attempt" -eq 4 ] || sleep $((attempt * 10))
+    for url in "${urls[@]}"; do
+        git -C "$dir" remote remove origin 2>/dev/null || true
+        git -C "$dir" remote add origin "$url"
+        ok=0
+        for attempt in 1 2 3 4; do
+            if timeout 180 git -C "$dir" fetch -q --depth 1 origin "$want"; then
+                ok=1
+                break
+            fi
+            echo "git fetch attempt $attempt/4 failed for $dir from $url" >&2
+            [ "$attempt" -eq 4 ] || sleep $((attempt * 10))
+        done
+        [ "$ok" -eq 1 ] && break
+        echo "git fetch exhausted for $dir from $url" >&2
     done
-    [ "$ok" -eq 1 ] || die "git fetch failed after 4 attempts: $dir $want"
+    [ "$ok" -eq 1 ] || return 1
     git -C "$dir" checkout -q FETCH_HEAD
     got=$(git -C "$dir" rev-parse HEAD)
     [ "$got" = "$want" ] || die "$dir HEAD $got != $want"
     echo "git commit OK $dir $want"
 }
 echo "=== libssc 0.4.4"
-git_fetch_commit "libssc-0.4.4" "https://codeberg.org/DylanVanAssche/libssc.git" \
-    "0cf77b93b55752da34dca2dcecc06fca8665184b"
+LIBSSC_COMMIT=0cf77b93b55752da34dca2dcecc06fca8665184b
+if ! git_fetch_commit "libssc-0.4.4" "https://codeberg.org/DylanVanAssche/libssc.git" \
+        "$LIBSSC_COMMIT" "https://github.com/yzddmr6/libssc.git"; then
+    echo "libssc git sources unavailable; falling back to pinned Codeberg archive" >&2
+    fetch_archive libssc-0.4.4-codeberg.tar.gz \
+        "https://codeberg.org/DylanVanAssche/libssc/archive/$LIBSSC_COMMIT.tar.gz" \
+        9240970f6a70f4900ef2d8fad337dac815ea2602b3b395943326fb086f59d24dcf59b76bdbc6014ebd3c450eaad5393465ca038c165845ffe99bf8e282a5c170
+    unpack_into libssc-0.4.4-codeberg.tar.gz libssc-0.4.4
+fi
 echo "=== libqmi main"
 git_fetch_commit "libqmi-master" "https://gitlab.freedesktop.org/mobile-broadband/libqmi.git" \
     "1cad48593c8335b9b18992f97bf5320b110a112a"
