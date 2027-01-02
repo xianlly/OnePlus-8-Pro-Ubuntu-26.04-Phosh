@@ -23,30 +23,32 @@ This project is not affiliated with or supported by OnePlus or the Nura project.
 | Area | Current status |
 |---|---|
 | Device validation baseline | Local from-zero **v6**. The baseline phone is a OnePlus 8 Pro **IN2020 (CN)** with ColorOS `13.1.0.190(CN01)` + Magisk on Android **slot b**, Ubuntu 26.04 LTS resolute + Phosh on **slot a**, and a Samsung **AMS678UW01** panel. |
-| GitHub Actions | `build-release` run 10 ([53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313), commit `95ddea3`, `publish=false`) **succeeded end-to-end** and uploaded artifact **`oneplus-phosh-release-10`** (1,537,488,652 B). It was built from source on the runner and contains a validated `boot.img`, compressed sparse rootfs, `SHA256SUMS` and `BUILD-INFO.txt`. **No GitHub Release has been created yet**, and this new build has not undergone a hardware flashing test. See [docs/CI.md](docs/CI.md) for the run history. |
+| GitHub Actions | `build-release` run 11 ([53251298739](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53251298739), commit `13c0dd7`, `publish=true`) **succeeded end-to-end**, and its separate `publish` job **created the public prerelease [v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**. Run 10 ([53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313), artifact-only) had also succeeded. Run 11 rebuilt from source on the runner; its publish job downloaded that run's artifact, rechecked SHA-256 and published four assets. **The new image has not been hardware-flashed yet.** See [docs/CI.md](docs/CI.md) for the run history. |
 | Images described here | The flashing procedure, target layout and first-boot requirements below come from prior device validation. **No claim is made that a new GitHub Actions artifact has already been validated on a phone.** It is rebuilt from the current `main` and still needs an initial device acceptance run. |
 
 Existing device evidence is in the [feature matrix](docs/FEATURE-MATRIX.md), the
 [v6 closure record](docs/PROJECT-CLOSURE.md) and the
 [from-zero build record](docs/P2-FROM-ZERO.md). The old local v6 image is not an
-output of this workflow and was not uploaded as a repository Release. This
-project's release path is intended to publish only builds made from source on an
-Actions runner.
+output of this workflow and was not uploaded as a repository Release. The
+public `v0.1.0-rc.1` was built from source on an Actions runner.
 
 ## Downloads
 
-Releases: **[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases)**.
-**Until the first Release exists, an empty downloads page is expected.** You can
-build a candidate by hand using [Build and publish from source](#build-and-publish-from-source).
+Current public prerelease: **[v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**
+(created by `github-actions[bot]` on 2027-01-02, `prerelease=true`; not a stable
+release). The complete list is in [GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases).
+It was built from source by run 11 of `build-release` on the runner and published
+by its publish job. You can also build a later candidate by hand using
+[Build and publish from source](#build-and-publish-from-source).
 
-A Release built by `build-release` will contain:
+The four assets in `v0.1.0-rc.1`:
 
-| Asset | Purpose |
-|---|---|
-| `ubuntu-resolute-phosh.sparse.img.zst` | **Zstd-compressed Android sparse rootfs image.** Verify, decompress, then flash it with `fastboot flash debian`. It contains Ubuntu/Phosh; it is not an Android `super` image. |
-| `boot.img` | Ubuntu kernel, DTB and initramfs; flash it to `boot_a`. |
-| `SHA256SUMS` | SHA-256 checksums for the compressed rootfs, `boot.img` and `BUILD-INFO.txt`. |
-| `BUILD-INFO.txt` | Build source, input hashes and release-boundary notes. |
+| Asset | Size (bytes) | Purpose |
+|---|---:|---|
+| `ubuntu-resolute-phosh.sparse.img.zst` | 1,495,744,648 | **Zstd-compressed Android sparse rootfs image.** Verify, decompress, then flash it with `fastboot flash debian`. It contains Ubuntu/Phosh; it is not an Android `super` image. SHA-256 `00e00369c2cb411e4d7737687c1cefb12b0a6744000ad80826105487874532ec`. |
+| `boot.img` | 41,594,880 | Ubuntu kernel, DTB and initramfs; flash it to `boot_a`. SHA-256 `a403bd6a5c49ba553aeb2eccc5a652828a18c730eca7b4c8a8551eeac6ef0df1`. |
+| `SHA256SUMS` | 259 | SHA-256 checksums for the compressed rootfs, `boot.img` and `BUILD-INFO.txt`. |
+| `BUILD-INFO.txt` | 1,378 | Build source (commit `13c0dd7…`), input hashes and release-boundary notes. SHA-256 `647cc691d9723fa03d25300e47b392e5d543340eb036fade35f4c68bf32f7426`. |
 
 The Release **intentionally omits** `dtbo.img`, the Switch to Phosh APK and the
 old locally built v6 image. GitHub requires each Release asset to be under 2 GiB
@@ -295,23 +297,27 @@ it on hardware, then use `publish=true`, `draft=true`, `prerelease=true` for a
 prerelease. Detailed CI status and the pre-run checklist are in
 [docs/CI.md](docs/CI.md).
 
-**Independent check of run 10:** I downloaded the artifact. Its zip SHA-256
-`8c51db8b…974bf` matches the runner upload log, and all three entries in its
-`SHA256SUMS` match (`boot.img` `0958f607…1b`, `ubuntu-resolute-phosh.sparse.img.zst`
-`3f40ac6a…75d`, `BUILD-INFO.txt` `59485861…10b`). `zstd -t` passes; the
-decompressed sparse image has magic `3aff26ed` and is 4,224,078,712 B. `boot.img`
-is `ANDROID!` v2 (kernel 15,313,410 B, ramdisk 26,181,162 B, DTB 148,942 B).
-**This is not a Release:** no GitHub Release exists yet, and this new image has
-not been flashed to a phone. The old local v6 validation does not substitute for
-device validation of this artifact.
+**Public Release verification:** `v0.1.0-rc.1` was created by
+`github-actions[bot]` at 2027-01-02T05:24:56Z with `draft=false`,
+`prerelease=true`; the tag points at commit `13c0dd7…`. The workflow's publish job
+re-ran `sha256sum -c` on the two image assets and successfully created the
+Release. GitHub API asset digests match all three entries in the publicly
+downloaded `SHA256SUMS`. I also downloaded `SHA256SUMS`, `BUILD-INFO.txt` and
+`boot.img` from the public URLs: `boot.img` has SHA-256 `a403bd6a…0df1` and magic
+`ANDROID!`; `BUILD-INFO.txt` records `git_commit=13c0dd7…` and the initial
+`mobian/1234` account. The compressed rootfs has SHA-256 `00e00369…32ec` in both
+`SHA256SUMS` and the GitHub API digest. That complete 1.50 GB asset was not
+re-parsed in this README check; the run-10 artifact from the same pipeline was
+fully checked with `zstd -t` and the sparse magic (see [docs/CI.md](docs/CI.md)).
+**This is an experimental prerelease and none of this is a hardware flashing
+test.** The old local v6 validation does not validate this Release on a phone.
 
 ## Known limitations and follow-up work
 
-- **Actions publishing is still unfinished:** run 10 succeeded end-to-end and its
-  artifact and internal hashes/image structure were independently verified, but
-  no GitHub Release has yet been created through the workflow's `publish=true`
-  job. The new image has not been hardware-tested; the warnings and known
-  limitations below still apply.
+- **Actions publishing now works, but the new image is not hardware-tested:**
+  run 11's `publish=true` job created the public prerelease `v0.1.0-rc.1`, and
+  asset hashes were independently checked. It has not been flashed to a phone;
+  the warnings and known limitations below still apply.
 - **Partitioning guide is a placeholder:** [docs/PARTITIONING.md](docs/PARTITIONING.md)
   has no verified stock-ColorOS partition/backup/rollback procedure. At present
   this is only for devices that already have the `debian` partition from the

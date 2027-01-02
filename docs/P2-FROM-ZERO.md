@@ -15,9 +15,10 @@
 重新编译的内核开始，完整产出并刷入了 v5 candidate，两次冷启动和 Android 切换
 往返都通过。** 它不再使用 prepared P1 probe rootfs，也不再沿用旧的内核 staging。
 
-仍然有限制：本地构建使用了不入 Git 的 Nura firmware overlay、用户备份数据、本地
-Flatpak cache 和 WiFi profile；新增的 GitHub Actions workflow **尚未远程执行**，
-public OTA 路径还没有端到端跑过。详见末尾“仍未验证”。
+仍然有限制：v5 本地构建使用了不入 Git 的 Nura firmware overlay、用户备份数据、本地
+Flatpak cache 和 WiFi profile；这段 v5 记录出现时，GitHub Actions workflow 尚未远程
+执行。后续见文末 Actions 段：2027-01-02 第十一次 run 已成功创建公开预发布
+`v0.1.0-rc.1`，新镜像仍待真机刷写验收，public OTA 路径也仍未经设备端到端验证。
 
 ## 结果 / v5 初次 from-zero 候选（历史）
 
@@ -197,15 +198,17 @@ camera-spa → hexagonrpc → libfprint → 81voltd → qsee → usb-signaller �
   `build/p2-from-zero-build.sh`；安装 mmdebstrap、内核工具、dtc、mkbootimg 等，
   下载 kernel/pmaports 锁定 tar、构建并上传产物。**收尾时的这个版本只上传 artifact，
   不创建 Release。**
-- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29/30 和 2027-01-02 共十次
+- 收尾时没有配置 GitHub remote；之后已配置。**2026-12-28/29/30 和 2027-01-02 共十一次
   远程 run 均已实际运行**：前九次逐步解决归档、镜像、网络、userland 和 mkbootimg 工具
-  路径问题；**第十次 run 53244101313（提交 `95ddea3`，`publish=false`）全步骤成功**：
-  P1、内核、全部 12 个 userland 组件、overlay/initramfs、`boot.img`、raw/zstd/sparse、
-  发布打包全部成功，产出 artifact `oneplus-phosh-release-10`（1,537,488,652 B）。
-  下载后独立验证整包与内部 SHA-256、zstd 和 sparse/boot 结构均通过；该新构建尚未真机
-  验收，也未创建 GitHub Release。运行用 GitHub 托管 `ubuntu-24.04-arm`，日志显示 4 vCPU/
-  约15GiB RAM、`/dev/root` 145G（启动时可用 106G），失败不是磁盘不足。本地旧 from-zero
-  仍是 WSL x86_64+qemu 完成，不能替代新 Actions 产物真机验收。
+  路径问题；第十次 run 53244101313（提交 `95ddea3`，`publish=false`）全步骤成功并上传
+  artifact `oneplus-phosh-release-10`；第十一次 run 53251298739（提交 `13c0dd7`，
+  `publish=true`）再次从源码构建并**成功创建公开预发布
+  [v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**。
+  Release 由 publish job 下载本轮 artifact、重验后发布，共 4 个附件；boot.img 已从公开
+  URL 下载核对 digest，SHA256SUMS/BUILD-INFO 与 API digest 相符。**该新构建尚未真机
+  验收**。运行用 GitHub 托管 `ubuntu-24.04-arm`，日志显示 4 vCPU/约15GiB RAM、
+  `/dev/root` 145G（启动时可用 106G），失败不是磁盘不足。本地旧 from-zero 仍是
+  WSL x86_64+qemu 完成，不能替代新 Actions 产物真机验收。
 - **2026-12-28 更新**：workflow 已扩展为 `build-release`，新增
   `build/fetch-nura-firmware.sh` 从固定版本 Nura `v2026.11.29` release 下载并校验
   `oneplus-instantnoodlep-install.zip`，只提取 `/usr/lib/firmware`（483 文件/约 273MB）

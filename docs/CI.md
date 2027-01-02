@@ -1,12 +1,14 @@
 # GitHub Actions 构建与发布
 
 **状态（2027-01-02）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已十次在
-GitHub 实际运行。**第十次 [run 53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)
-（提交 `95ddea3`，`publish=false`）全部步骤成功**，产出并上传 artifact
-**`oneplus-phosh-release-10`**（artifact ID 18444709834，zip 1,537,488,652 B）。
-**尚无 GitHub Release**（publish job 跳过）；需再以新的 tag、`publish=true` 触发后由
-publish job 创建。该新构建尚未真机刷写验收。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已十一次在
+GitHub 实际运行。**第十一次 [run 53251298739](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53251298739)
+（提交 `13c0dd7`，`publish=true`、`draft=false`、`prerelease=true`）构建与 publish 两个
+job 全部成功**，创建公开预发布 **[v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**
+（Release ID 507272820，`github-actions[bot]`，4 个附件）。第十次 artifact-only run
+[53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)
+也已全步骤成功，产出 artifact `oneplus-phosh-release-10`（1,537,488,652 B，已完整独立
+校验）。**Release 附件哈希已核对，但该新镜像尚未真机刷写验收。**
 
 ## 工作流
 
@@ -285,7 +287,32 @@ publish job 创建。该新构建尚未真机刷写验收。
   sparse 魔数）；`unpack_bootimg` 读出 `ANDROID!` boot header v2、kernel 15,313,410 B、
   ramdisk 26,181,162 B、DTB 148,942 B，cmdline 保持目标 a 槽/固定 ext4 UUID。
   `BUILD-INFO.txt` 的 `git_commit=95ddea3f65bc404b67c261fc92f59a8d367f8746`，初始
-  `mobian/1234`。**这些验证不等于刷机；也未发布为 Release。**
+  `mobian/1234`。**这些验证不等于刷机；run10 的 artifact 当时未发布为 Release**；
+  随后第十一次 run 发布的是另一次源码构建，见下。
+- **第十一次 run / 首个公开 Release** [53251298739](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53251298739)：
+  `release_tag=v0.1.0-rc.1`，提交 `13c0dd7fdae93c858e46ccdce29d65fec720310c`，
+  `publish=true`、`draft=false`、`prerelease=true`。build job 全部成功：P1 rootfs
+  **107.3095 秒**；05:16:32Z 内核完成；05:17:25Z Stevia/runtime 包安装成功；05:22:09Z
+  `P2_FROM_ZERO_BUILD_DONE`；05:22:53Z `PREPARE_RELEASE_ASSETS_DONE`；
+  05:23:07Z **artifact `oneplus-phosh-release-11`**（ID 18448030636，1,537,344,286 B）
+  上传成功。
+- 独立 `publish` job（05:23:12Z–05:24:57Z）下载本轮 artifact，`sha256sum -c SHA256SUMS`
+  对 `boot.img`、`ubuntu-resolute-phosh.sparse.img.zst`、`BUILD-INFO.txt` 全部 OK；
+  验证 tag 不存在后执行 `gh release create ... --target 13c0dd7 --prerelease`（无 `--draft`）。
+  **Release 创建成功**：ID 507272820、tag `v0.1.0-rc.1`、公开
+  <https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1>、
+  draft=false、prerelease=true、author github-actions[bot]、发布时间
+  2027-01-02T05:24:56Z、tag 指向 `13c0dd7`。4 个附件：`ubuntu-resolute-phosh.sparse.img.zst`
+  1,495,744,648 B sha256 `00e00369c2cb411e4d7737687c1cefb12b0a6744000ad80826105487874532ec`；
+  `boot.img` 41,594,880 B sha256 `a403bd6a5c49ba553aeb2eccc5a652828a18c730eca7b4c8a8551eeac6ef0df1`；
+  `BUILD-INFO.txt` 1,378 B sha256 `647cc691d9723fa03d25300e47b392e5d543340eb036fade35f4c68bf32f7426`；
+  `SHA256SUMS` 259 B sha256 `fcf830b1ec6a4a024e9d5c8f856302ebe711b21d026b9ddc4f78cdc240a766d7`。
+- 公开发布后的独立核对：2027-01-02 从公开 URL 下载 `SHA256SUMS` 与 `BUILD-INFO.txt`
+  的 SHA-256 均与 GitHub API asset digest 一致；`SHA256SUMS` 三项与 API digest 一致。
+  又从公开 URL 下载 `boot.img`（41,594,880 B），其 SHA-256 等于 API digest/
+  `SHA256SUMS`，magic `ANDROID!`。`BUILD-INFO.txt` 记录 `git_commit=13c0dd7…` 与初始
+  `mobian/1234`。压缩 rootfs 的 1.50 GB 公开附件没有在本轮再次整文件下载，但 API
+  digest 与公开 `SHA256SUMS` 相符合；**均非真机验收**。
 
 ## 本地预检（2026-12-28）
 
@@ -312,14 +339,13 @@ publish job 创建。该新构建尚未真机刷写验收。
   `/var/tmp/mkbootimg-debian` 后 mkbootimg/unpack_bootimg `--help` 均正常，无 gki
   报错。已用 ShellCheck 0.10.0 `-S warning` 扫描 `build/*.sh`，仅剩两个 unused warning，
   无 SC2154 未定义变量；第十次远程 run 已证明显式 `MKBOOTIMG` 路径生效。
-- 上面是本地静态/单脚本检查加十次远程运行记录；已有成功的 artifact（不是 Release），
-  仍不能替代真机验收。
+- 上面是本地静态/单脚本检查加十一次远程运行/发布记录；已有成功的公开 prerelease
+  与 artifact，仍不能替代真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 第十次远程 run 已全步骤成功并产出经独立校验的 artifact；**尚无 GitHub Release**，
-  还需以 `publish=true` 的 workflow run 创建 draft/prerelease。该新镜像的真实硬件
-  启动/刷写验收未做；此前列出的局限性仍适用。
+- Actions 构建 → artifact → 公开 prerelease 的发布链路已跑通（`v0.1.0-rc.1`）；
+  **该新镜像的真实硬件启动/刷写验收未做**，此前列出的其它局限仍适用。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

@@ -13,17 +13,18 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28/29/30 及 2027-01-02 共十次远程 run**：前九次逐步解决归档、镜像、
-> 网络、userland 和 mkbootimg 工具路径问题；**2027-01-02 第十次 run 53244101313
-> 全步骤成功**，从干净 rootfs/锁定源码到 boot.img、ext4 raw/sparse、发布 artifact
-> 全部完成。`oneplus-phosh-release-10`（1,537,488,652 B）已下载并独立验证整包/内部
-> SHA-256、zstd 和 sparse/boot 头；尚未真机刷写，也尚未创建 GitHub Release。本地旧验证
-> 使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state seed；public
-> `ENABLE_OTA_FETCH=1` 路径仍未在设备上验证。from-zero rootfs 仍含 build deps。
+> remote。**2026-12-28/29/30 及 2027-01-02 共十一次远程 run**：前九次逐步解决归档、
+> 镜像、网络、userland 和 mkbootimg 工具路径问题；第十次 run 53244101313 全步骤成功并
+> 上传 artifact `oneplus-phosh-release-10`；**第十一次 run 53251298739（提交 `13c0dd7`，
+> `publish=true`）构建与 publish job 全部成功，创建公开预发布
+> [v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**。
+> Release 附件经 publish job 重验并已核对 API digest，但**新镜像尚未真机刷写**。
+> 本地旧验证使用了不入 Git 的 Nura firmware overlay/voice/sensor 备份/Flatpak state
+> seed；public `ENABLE_OTA_FETCH=1` 路径仍未在设备上验证。from-zero rootfs 仍含 build deps。
 >
-> **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
-> Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
-> 见 [CI.md](CI.md)，尚无成功 artifact 或 Release。
+> **发布链结果**：`build-release` 的固定 Nura release 固件提取、压缩 sparse 发布包与
+> 独立 Release job 已在 2027-01-02 的第十一次 run 全链路成功，公开预发布为
+> [v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)。详见 [CI.md](CI.md)。
 
 > **v4 历史记录（2026-12-26，已被 v5 取代）**：v3 用本地 sensor + Nura localhost
 > Range 代理引导 Flathub cache；v4 重编 `camera-spa` 链接 libcamera 0.8（231,808
@@ -163,10 +164,9 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
 - v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 及
-  2027-01-02 远程运行十次；**第十次完整成功并上传 artifact**。
+  2027-01-02 远程运行十一次；**第十一次完整成功并创建公开预发布 v0.1.0-rc.1**。
   `ENABLE_OTA_FETCH=1` 仍未经设备端到端验证；本地旧 from-zero 验证用了 owner
-  voice/sensor 备份、Flatpak state seed 和 WiFi，这些不入库。**尚无真机刷写验收或
-  GitHub Release。**
+  voice/sensor 备份、Flatpak state seed 和 WiFi，这些不入库。**尚无真机刷写验收。**
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。
 - v5 两次 boot + Android switch 已测，但旧 live 音频/通话/休眠/GNSS/蓝牙/指纹登记

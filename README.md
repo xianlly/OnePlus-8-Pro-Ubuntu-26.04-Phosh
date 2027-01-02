@@ -19,27 +19,29 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 第十次 run [53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)（提交 `95ddea3`，`publish=false`）**全步骤成功**，产出并上传 artifact **`oneplus-phosh-release-10`**（1,537,488,652 B）。它由 runner 从源码构建，含已验证的 `boot.img` 与压缩 sparse rootfs、`SHA256SUMS`、`BUILD-INFO.txt`。**GitHub Release 尚未创建**；该新构建也未做真机刷写验收。逐轮记录见 [docs/CI.md](docs/CI.md)。 |
+| GitHub Actions | `build-release` 第十一次 run [53251298739](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53251298739)（提交 `13c0dd7`，`publish=true`）**全步骤成功**，由独立 `publish` job **创建公开预发布 [v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**。第十次 artifact-only run（[53244101313](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53244101313)）也已全步骤成功；第十一次在 runner 上再次从源码构建，publish job 下载本轮 artifact、重验 SHA-256 后发布 4 个附件。**新镜像尚未真机刷写验收。** 逐轮记录见 [docs/CI.md](docs/CI.md)。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
 和 [from-zero 构建记录](docs/P2-FROM-ZERO.md)。历史 v6 本地镜像不是这个工作流的产物，
-也没有作为本仓库的 Release 上传；本项目的目标是让发布物只来自 Actions runner 的源码构建。
+也没有作为本仓库的 Release 上传；公开的 `v0.1.0-rc.1` 是由 Actions runner 源码构建的产物。
 
 ## 下载
 
-发布入口：[GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases)。
-**首次 Release 出现之前，下载区为空是预期状态**；可以按[从源码构建与发布](#从源码构建与发布)
-手动生成候选产物。
+当前公开预发布：**[v0.1.0-rc.1](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases/tag/v0.1.0-rc.1)**
+（由 `github-actions[bot]` 于 2027-01-02 创建；`prerelease=true`，不是稳定版）。完整
+发布列表见 [GitHub Releases](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/releases)。
+它由第十一次 `build-release` run 在 runner 上从源码构建、由其 publish job 发布；
+也可按[从源码构建与发布](#从源码构建与发布)手动生成后续候选。
 
-通过 `build-release` 发布的 Release 会包含：
+`v0.1.0-rc.1` 的 4 个附件：
 
-| 附件 | 用途 |
-|---|---|
-| `ubuntu-resolute-phosh.sparse.img.zst` | **zstd 压缩的 Android sparse rootfs 镜像**。校验后解压，再用 `fastboot flash debian` 刷入。它包含 Ubuntu/Phosh 系统，不是 Android 的 `super` 镜像。 |
-| `boot.img` | Ubuntu 内核、DTB 和 initramfs；刷到 `boot_a`。 |
-| `SHA256SUMS` | 上面系统压缩包、`boot.img` 和 `BUILD-INFO.txt` 的 SHA-256。 |
-| `BUILD-INFO.txt` | 构建来源、输入的哈希及发布边界说明。 |
+| 附件 | 大小（bytes） | 用途 |
+|---|---:|---|
+| `ubuntu-resolute-phosh.sparse.img.zst` | 1,495,744,648 | **zstd 压缩的 Android sparse rootfs 镜像**。校验后解压，再用 `fastboot flash debian` 刷入。它包含 Ubuntu/Phosh 系统，不是 Android 的 `super` 镜像。SHA-256 `00e00369c2cb411e4d7737687c1cefb12b0a6744000ad80826105487874532ec`。 |
+| `boot.img` | 41,594,880 | Ubuntu 内核、DTB 和 initramfs；刷到 `boot_a`。SHA-256 `a403bd6a5c49ba553aeb2eccc5a652828a18c730eca7b4c8a8551eeac6ef0df1`。 |
+| `SHA256SUMS` | 259 | 上面系统压缩包、`boot.img` 和 `BUILD-INFO.txt` 的 SHA-256。 |
+| `BUILD-INFO.txt` | 1,378 | 构建来源（commit `13c0dd7…`）、输入的哈希及发布边界说明。SHA-256 `647cc691d9723fa03d25300e47b392e5d543340eb036fade35f4c68bf32f7426`。 |
 
 Release **故意不包含** `dtbo.img` 或 Switch to Phosh APK，也不包含本地构建的旧 v6 镜像。
 GitHub 要求 Release 每个附件小于 2 GiB（[官方说明](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas)）；
@@ -237,19 +239,23 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**第十次 run 的独立校验**：我下载了该 artifact，整包 zip SHA-256
-`8c51db8b…974bf` 与 runner 上传日志一致；内部 `SHA256SUMS` 三项全部匹配
-（`boot.img` `0958f607…1b`、`ubuntu-resolute-phosh.sparse.img.zst` `3f40ac6a…75d`、
-`BUILD-INFO.txt` `59485861…10b`）。`zstd -t` 通过，解压出的 sparse 镜像魔数
-`3aff26ed`、大小 4,224,078,712 B；`boot.img` 为 `ANDROID!` v2（kernel 15,313,410 B、
-ramdisk 26,181,162 B、DTB 148,942 B）。**这不是 Release**：还没有创建 GitHub Release，
-也没有把这套新镜像刷入手机；旧本地 v6 的验证不能当成本次产物的真机验证。
+**公开 Release 的校验**：`v0.1.0-rc.1` 由 `github-actions[bot]` 于 2027-01-02T05:24:56Z
+创建，`draft=false`、`prerelease=true`，tag 指向提交 `13c0dd7…`。workflow 的 publish job
+已重新 `sha256sum -c` 两个镜像附件并成功创建 Release；GitHub API 的 asset digest 与
+公开下载的 `SHA256SUMS` 中三项逐一相同。我还从公开 URL 下载了 `SHA256SUMS`、
+`BUILD-INFO.txt`、`boot.img`：`boot.img` 的 SHA-256 为
+`a403bd6a…0df1`、魔数 `ANDROID!`；`BUILD-INFO.txt` 的 `git_commit=13c0dd7…` 且注明
+初始账号 `mobian/1234`。压缩 rootfs 的 SHA-256
+`00e00369…32ec` 同时出现在 `SHA256SUMS` 和 GitHub API digest 中（它的完整 1.50 GB
+文件未在此 README 中重新列出结构；第 10 次同流程 artifact 已做完整 zstd/sparse 校验，
+见 [docs/CI.md](docs/CI.md)）。**该 Release 是实验性预发布，且这些校验不等于真机刷写
+验收**；旧本地 v6 的验证不能当成本次 Release 的真机验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布仍未完成**：第十次远程 run 已全步骤成功，artifact 与内部哈希/镜像
-  结构均已独立验证；但还没有通过 workflow 的 `publish=true` job 创建 Release。该新镜像
-  尚未真机刷写验收；请仍按下面的警告与已知限制行事。
+- **Actions 发布链已跑通，但新镜像未真机验收**：第十一次 run 的 `publish=true` job
+  已创建公开预发布 `v0.1.0-rc.1`，附件哈希经独立核对；它还没有被刷入手机做硬件验收。
+  请仍按下面的警告与已知限制行事。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，
