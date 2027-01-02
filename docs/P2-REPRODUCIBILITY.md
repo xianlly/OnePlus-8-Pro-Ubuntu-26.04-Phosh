@@ -13,14 +13,14 @@
 > `547fc213…` 已刷，两次冷启动及 Switch to Phosh 2.1 往返通过；详见
 > [P2-FROM-ZERO.md](P2-FROM-ZERO.md)。新增
 > `.github/workflows/build-full-candidate.yml`；收尾时无 remote，之后已配置 GitHub
-> remote。**2026-12-28/29/30 六次远程 run 都成功完成 P1 rootfs、内核编译与 Nura 固件
-> 提取**：前三次依次解决 ModemManager、iio-sensor-proxy、pil-squasher 的上游归档变化；
-> 第四次通过全部 12 个 userland 源/补丁、runtime tools 构建和初始 Phosh 包安装，随后在
-> 临时 stonking 源硬编码 USTC 镜像处失败（已改用 `UBUNTU_MIRROR`）；第五、六次在内核后
-> 获取 libssc 时遇 Codeberg 504，4 次重试也失败；已加同 commit GitHub 镜像和固定哈希
-> archive 回退，重跑仍未完成。本地旧验证使用了不入 Git 的 Nura firmware
-> overlay/voice/sensor 备份/Flatpak state seed；public `ENABLE_OTA_FETCH=1` 路径尚未
-> 验证。from-zero rootfs 仍含 build deps。
+> remote。**2026-12-28/29/30 及 2027-01-02 共七次远程 run 都成功完成 P1 rootfs、内核
+> 编译与 Nura 固件提取**：前三次解决归档变化，第四次通过 userland 源/runtime tools 后
+> 遇硬编码 USTC stonking 镜像问题（已改用 `UBUNTU_MIRROR`），第五、六次遇 Codeberg
+> libssc 504；第七次官方 Codeberg 恢复并首次通过全部来源、stonking/Stevia 安装，
+> 编译安装八个 userland 组件后停在 `build_libfprint` 的未定义 `$b`，已用
+> `local b="$BUILD_ROOT/libfprint"` 修复，下次 run 尚未完成。本地旧验证使用了不入 Git 的
+> Nura firmware overlay/voice/sensor 备份/Flatpak state seed；public
+> `ENABLE_OTA_FETCH=1` 路径尚未验证。from-zero rootfs 仍含 build deps。
 >
 > **2026-12-28 发布链更新**：该 workflow 现由 `build-release` 显示名运行，新增固定
 > Nura release 的固件提取脚本、压缩 sparse 发布包与独立 Release job；首次远程 run
@@ -163,11 +163,11 @@ build/fetch-userland-sources.sh PMAPORTS_APPLIED_DIR
 ## 仍未完成（诚实边界）
 
 - 组件仍只 meson install 到 rootfs，没有生成 .deb。
-- v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 远程
-  运行六次，第四次已通过全部 userland 源、runtime tools 和初始 Phosh 包安装后在 stonking
-  的 USTC 镜像失败，第五、六次在 libssc 的 Codeberg 504 失败。stonking 源已改用
-  `UBUNTU_MIRROR`，git fetch 已加有限重试与 libssc 三级回退，下一轮尚未完成。公开 OTA
-  路径 `ENABLE_OTA_FETCH=1` 仍未做端到端验证；本地旧 from-zero 验证用了 owner
+- v5 from-zero 本地已跑通上述流水线；GitHub Actions workflow 已在 2026-12-28/29/30 及
+  2027-01-02 远程运行七次，第七次已通过全部 sources、runtime tools、Stevia 安装并编译
+  安装八个 userland 组件，随后停在 `build_libfprint` 的未定义 `$b`（已修复）。stonking
+  源已改用 `UBUNTU_MIRROR`，git fetch 有有限重试及 libssc 三级回退，下一轮尚未完成。
+  公开 OTA 路径 `ENABLE_OTA_FETCH=1` 仍未做端到端验证；本地旧 from-zero 验证用了 owner
   voice/sensor 备份、Flatpak state seed 和 WiFi，这些不入库。
 - rootfs 仍含编译工具链（1635 packages）；发布前应拆包/slim 清理，而不是直接发
   含 build deps 的 8GiB 镜像。

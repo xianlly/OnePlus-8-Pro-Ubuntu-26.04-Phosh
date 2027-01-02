@@ -1,14 +1,14 @@
 # GitHub Actions 构建与发布
 
 **状态（2027-01-02）**：仓库已配置公开的 GitHub remote；`repo-check` 会在 push/PR 上
-运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已六次在
-GitHub 实际运行（前四次 run 52302682952、52311851608、52549122770、52555651974；第五次
-52767157655；最新 [run 52773003671](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52773003671)，
-均 `publish=false`）：六次 P1 rootfs 与内核编译都成功；前三次依次解决 GitLab/codeload
-归档字节变化，第四次通过 userland/runtime tools 和初始包安装后在硬编码 USTC stonking
-镜像失败；该源已改用 `UBUNTU_MIRROR`。第五、六次在内核后获取 libssc 时被 Codeberg
-HTTP 504 阻断，第六次 4 次重试都失败；已加同 commit 镜像与固定哈希 archive 回退。
-**新一轮重跑尚未完成，尚无成功的 Actions artifact 或 Release**。
+运行。全量 `build-release` 工作流（文件仍名 `build-full-candidate.yml`）已七次在
+GitHub 实际运行（最新 [run 53232598851](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53232598851)，
+均 `publish=false`）。七次 P1 rootfs 与内核编译都成功；前四次解决归档/镜像问题，
+第五、六次遇到 libssc Codeberg 504，第七次官方 Codeberg 恢复，首次通过全部来源、
+runtime tools、`UBUNTU_MIRROR` 的 stonking/Stevia 安装，并成功编译安装 libssc、iio、
+libqmi、ModemManager、libcamera、camera-spa、hexagonrpc、libfprint；随后因
+`build-userland.sh` 的未定义 `$b` shell bug 退出。已修复；**下一轮重跑尚未完成，
+尚无成功的 Actions artifact 或 Release**。
 
 ## 工作流
 
@@ -222,7 +222,20 @@ HTTP 504 阻断，第六次 4 次重试都失败；已加同 commit 镜像与固
   `0cf77b93…` 和 tree `2c94245c…`），最后回退到 Codeberg archive
   `.../archive/0cf77b93….tar.gz`，固定 SHA-512
   `9240970f…a5c170`。该 archive 的 70 个文件/符号链接逐个对比本地固定 commit 的 git
-  树完全一致。`config/userland-sources.lock.json` 记录回退。第七次 run 待验证。
+  树完全一致。`config/userland-sources.lock.json` 记录回退。
+- **第七次 run** [53232598851](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53232598851)：
+  `release_tag=v0.1.0-test7`，提交 `d64fa80`。P1 rootfs **132.6703 秒**，内核成功；
+  **Codeberg 官方 libssc git 恢复直接成功**（1.35 秒，`git commit OK libssc-0.4.4
+  0cf77b93…`），三级 archive/mirror 回退这次没有被触发。随后 runtime tools fetch/build、
+  stonking 官方 ports（`http://ports.ubuntu.com/ubuntu-ports`）、
+  `INSTALL_PHOSH_RUNTIME_PACKAGES_DONE` 都成功；userland 成功编译安装 libssc、iio、libqmi、
+  modemmanager、libcamera、camera-spa、hexagonrpc、libfprint。然后在 `build_libfprint`
+  的 `strings … > "$b/strings.txt"` 处报 `line 142: b: unbound variable`（`set -u`）
+  退出；libfprint 的 meson 编译和安装本身已完成。本轮没有 artifact、Release/tag。
+- 该 bug 修复：`build_libfprint` 顶部声明 `local b="$BUILD_ROOT/libfprint"`，与其它
+  userland 函数使用的局部构建目录一致。全文件检查其它 `$b` 引用均在各自局部作用域内。
+  剩余 4 个 userland 组件（81voltd、qsee、usb-signaller、NetworkManager）及后续
+  overlay/initramfs/打包尚待第八次 run。
 
 ## 本地预检（2026-12-28）
 
@@ -244,16 +257,15 @@ HTTP 504 阻断，第六次 4 次重试都失败；已加同 commit 镜像与固
 - 本地下载并比对了 libssc 回退 archive（155,242 B，SHA-512 已固定，70 个条目与固定
   commit 的本地 git 树完全一致）；通过 GitHub API 确认三个候选镜像都含同一 commit/tree。
   2027-01-02 本机 `git ls-remote`/git fetch 到 GitHub 曾连接重置（CI 里 GitHub 网络一直
-  正常），因此镜像实际 fetch 由下一次 run 验证。
-- 上面是本地静态/单脚本检查加六次远程运行记录；仍没有成功的 artifact 或 Release，
+  正常）。第七次远程 run 中官方 Codeberg 恢复并直接成功，未实际触发镜像/archive 回退。
+- 上面是本地静态/单脚本检查加七次远程运行记录；仍没有成功的 artifact 或 Release，
   不能替代完整远程构建与真机验收。
 
 ## 仍未完成 / 后续工作
 
-- 六次远程 run 的 P1/内核均成功；第五、六次在 libssc 的 Codeberg 504 失败，4 次重试
-  也用尽；已加同 commit GitHub 镜像与固定哈希 archive 回退。需下一轮验证 libssc 回退、
-  runtime tools、`UBUNTU_MIRROR` 的 Stevia/UIM 安装、userland 编译、镜像打包、artifact
-  与 Release。尚无 artifact/Release。
+- 七次远程 run 的 P1/内核均成功；第七次已通过 source/runtime tools/Stevia 安装及 8 个
+  userland 组件，因 `build_libfprint` 的未定义 `$b` 退出，已修复。需下一轮验证余下 4 个
+  userland 组件、overlay/initramfs、镜像打包、artifact 与 Release。尚无 artifact/Release。
 - 分区创建/备份/回滚教程仍是占位：[PARTITIONING.md](PARTITIONING.md)，没有可照抄的
   原厂 ColorOS 分区步骤；此流程只适用于已有 `debian` 分区的设备。
 - 发布尚无自动生成/适配新 boot 的 Switch to Phosh APK。现有 2.2 预检 hash 绑定旧

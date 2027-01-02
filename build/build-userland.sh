@@ -137,6 +137,7 @@ build_hexagonrpc() {
     ls -l /usr/bin/sscregistrygen
 }
 build_libfprint() {
+    local b="$BUILD_ROOT/libfprint"
     meson_phase libfprint "$SRC_DIR/libfprint-src" -Ddrivers=goodixoplus -Dgtk-examples=false \
         -Ddoc=false -Dudev_hwdb=disabled -Dudev_rules=disabled -Dinstalled-tests=false
     strings /usr/lib/aarch64-linux-gnu/libfprint-2.so.2.0.0 > "$b/strings.txt"

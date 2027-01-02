@@ -19,7 +19,7 @@
 | 项目 | 现状 |
 |---|---|
 | 真机验证基线 | 本地 from-zero **v6**。基线机器是 OnePlus 8 Pro **IN2020（CN）**，ColorOS `13.1.0.190(CN01)` + Magisk 在 Android **slot b**，Ubuntu 26.04 LTS resolute + Phosh 在 **slot a**；面板为 Samsung **AMS678UW01**。 |
-| GitHub Actions | `build-release` 已六次在 GitHub 实际运行（均 `publish=false`；[最新 run 52773003671](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/52773003671)，逐轮记录见 [docs/CI.md](docs/CI.md)）。前四次逐步解决了上游归档与 USTC 镜像问题；第五、六次在 P1/内核成功后因 Codeberg 对 libssc git 持续返回 HTTP 504 失败（第 6 次已实际重试 4 次）。现已为 libssc 加三级回退：Codeberg git → 同 commit 的 GitHub 镜像 → 固定 SHA-512 的 Codeberg archive；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
+| GitHub Actions | `build-release` 已七次在 GitHub 实际运行（均 `publish=false`；[最新 run 53232598851](https://github.com/xianlly/OnePlus-8-Pro-Ubuntu-26.04-Phosh/actions/runs/53232598851)，逐轮记录见 [docs/CI.md](docs/CI.md)）。第七次首次走通 libssc、runtime tools、`UBUNTU_MIRROR` 的 stonking/Stevia 安装，并成功编译安装 libssc、iio、libqmi、ModemManager、libcamera、camera-spa、hexagonrpc、libfprint；随后因 `build-userland.sh` 里一个未定义 `$b` 的 shell bug 退出。已修为局部构建目录变量；**下一轮重跑尚未完成，目前没有成功的 Actions 产物或 Release**。 |
 | 本 README 的镜像 | 下文刷入步骤、目标布局和首次启动要求来自已有真机验证；**没有声称某个新的 GitHub Actions 产物已真机验证**。新镜像会在当前 `main` 上重新编译，仍需首次实机验收。 |
 
 已有真机记录见[功能验收矩阵](docs/FEATURE-MATRIX.md)、[v6 项目收尾记录](docs/PROJECT-CLOSURE.md)
@@ -237,18 +237,17 @@ fastboot reboot
 `draft=true`、`prerelease=true` 创建预发布。更详细的 CI 状态和运行前清单见
 [docs/CI.md](docs/CI.md)。
 
-**目前仍未验证**：第六次远程 run 的 P1 与内核成功，但获取 libssc 时 Codeberg 连续
-4 次返回 HTTP 504，重试未能解决；已加同 commit 的 GitHub 镜像与固定哈希 Codeberg
-archive 回退，并逐文件确认 archive 等于该 commit 源码树。上一轮的 `UBUNTU_MIRROR`
-stonking 修复仍未在新 run 实际执行到；下一轮重跑尚未完成，尚无 artifact 或 Release。
-旧的本地 v6 真机验证不能替代对新 Actions 产物的验证。
+**目前仍未验证**：第七次远程 run 已通过全部 userland 源、runtime tools、Stevia/UIM
+安装以及前 8 个 userland 组件的编译安装，随后在 `build_libfprint` 的未定义 `$b` 处失败；
+已修为 `local b="$BUILD_ROOT/libfprint"`。后 4 个组件、镜像打包、artifact 与 Release
+仍待下一轮重跑；尚无 artifact 或 Release。旧的本地 v6 真机验证不能替代对新 Actions
+产物的验证。
 
 ## 已知限制与后续工作
 
-- **Actions 发布链尚未跑通**：六次远程 run 已逐步解决归档、镜像与网络问题；最新一次
-  在 libssc 的 Codeberg HTTP 504 上耗尽 4 次重试，已加同 commit 镜像与固定哈希 archive
-  回退。仍需重跑完成 userland 源、runtime tools、Stevia/UIM 安装、userland 编译、镜像
-  打包、artifact 与 Release。尚无 Release。
+- **Actions 发布链尚未跑通**：七次远程 run 已逐步解决归档、镜像与网络问题；最新一次
+  已通过 sources/runtime tools/Stevia 安装和 8 个 userland 组件，因 libfprint 后未定义
+  `$b` 退出。已修复；仍需重跑完成余下 userland、镜像打包、artifact 与 Release。尚无 Release。
 - **分区教程还是占位**：[docs/PARTITIONING.md](docs/PARTITIONING.md) 没有从原厂 ColorOS
   分区/备份/回滚的已验证步骤。当前只适用于已经在维护者基线上有 `debian` 分区的设备。
 - **Switch APK 不配套**：现有预检绑定旧 `boot_a`/`dtbo_a`；新 boot 必须重建并验证 APK，
